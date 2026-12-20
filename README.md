@@ -51,3 +51,20 @@ Cómo funciona: cada hogar (cuenta) ve solo sus filas (RLS, probado en `src/clou
 - **MI EVOLUCIÓN**: S1, S2… por semana, variación % contra la semana anterior y contra S1, gráfico por índice y comparación lado a lado de la foto frontal.
 
 Pendiente [FALTA]: las maquetas `10-progreso`, `11-analizando` y `12-resultado` no están en el repo; la pantalla sigue la descripción del SPEC §3.3. "Analizando…" por etapas y el informe con Claude son de la fase 6.
+
+## Fase 6 · Análisis con IA (Edge Function `analyze-body`)
+
+Al pulsar **ANÁLISIS**: se guardan las medidas, se pregunta si reemplazar el programa (solo si el vigente lleva menos de 3 semanas), se muestran las etapas reales y se llega al **Resultado** (informe, zonas, variaciones y calendario de 4 semanas). Si la IA falla o no hay sesión, igual se guardan las medidas y el plan se arma con el énfasis por defecto.
+
+**Privacidad.** Las 3 fotos se reducen a ~1024 px y se reenvían de tu celular a la Edge Function y de ahí a Anthropic; **no se guardan en la nube**. Solo se guarda el informe (JSON). La pantalla lo informa antes de pulsar ANÁLISIS. La petición no lleva tu correo ni tu nombre. Los textos del informe se rechazan si mencionan % de grasa, IMC, kilos o diagnósticos.
+
+**Desplegar la función** (requiere la CLI de Supabase y las migraciones 0001–0004 ya ejecutadas):
+```bash
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # solo aquí; nunca en .env.local ni en el frontend
+supabase functions deploy analyze-body
+```
+Opcional: `supabase secrets set ANTHROPIC_MODEL=<modelo con visión>` (por defecto `claude-sonnet-5-5`). Exige sesión iniciada (Cuenta y respaldo).
+
+Si cambias `src/analysis/report-core.ts` o `handler-core.ts`, ejecuta `node scripts/sync-function.mjs` para copiarlos a `supabase/functions/_shared/` (un test avisa si quedan desfasados).
+
+Sin probar desde esta sesión: la llamada real a Anthropic y el despliegue en Supabase (no hay acceso a esos hosts ni Deno); la función `index.ts` no se pudo ejecutar localmente.

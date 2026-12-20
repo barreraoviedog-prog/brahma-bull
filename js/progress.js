@@ -3,6 +3,9 @@ import { measurePhoto } from '../src/analysis/client';
 import { buildMeasurement, evolution, weekLabels } from '../src/analysis/evolution';
 import { photos } from '../src/analysis/photos';
 import { beepTick } from './audio.js';
+import { runAnalysisFlow, needsReplaceConfirm, STAGES } from '../src/analysis/flow';
+import { shrinkToBase64 } from '../src/analysis/shrink';
+import { DAYS } from '../src/engine/calendar';
 
 const VIEWS = [['front', 'FRONTAL'], ['side', 'LATERAL'], ['back', 'TRASERA']];
 const fmtV = (v) => (v == null ? '—' : v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -10,7 +13,7 @@ const fmtP = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${v.toLocaleString(
 const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' });
 
 /** Progreso (SPEC §3.3): Nueva medición, Mi evolución. Photos stay on the device; only relative numbers are saved/synced. */
-export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, silhouette, stage, afterSave, pick }) {
+export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, silhouette, stage, afterSave, pick, analyzeAi, cloudOn }) {
   const urls = new Set();
   const track = (u) => { urls.add(u); return u; };
   const freeShots = () => { for (const v of VIEWS) { const u = S.meas?.shots[v[0]]?.url; if (u) { URL.revokeObjectURL(u); urls.delete(u); } } };
@@ -57,7 +60,8 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
         <div class="m-cards">${cards}</div>
         <p class="m-protocol">Mismo lugar, luz y hora. Celular a la altura del ombligo, a 2,5–3 m, en vertical y apoyado. Ropa ajustada, fondo liso, cuerpo entero. Frontal y trasera con los brazos algo separados; de lado, con los brazos al frente o cruzados.</p>
         <div class="m-qr"><div class="m-qr-img">${qrSvg(url)}</div><span>Abre esta pantalla en el celular para usar su cámara</span></div>
-        <div class="m-actions"><button class="bigbtn primary t sm" data-f data-act="analyze" ${ready ? '' : 'disabled'}>ANÁLISIS</button>
+        <div class="m-actions"><p class="m-privacy">${cloudOn() ? 'Al pulsar ANÁLISIS, las 3 fotos (reducidas, sin datos de ubicación) se envían a Anthropic para generar el informe. No se guardan en la nube; solo queda el informe.' : 'Sin sesión en Cuenta y respaldo, las fotos no salen de este dispositivo y no habrá informe de IA: solo tus medidas y un plan con el énfasis por defecto.'}</p>
+          <button class="bigbtn primary t sm" data-f data-act="analyze" ${ready ? '' : 'disabled'}>ANÁLISIS</button>
           <button class="smallbtn" data-f data-act="measBack">Cancelar</button></div></div>`;
     },
     evolution() {
@@ -76,8 +80,40 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
         <div class="ev-table"><div class="ev-row ev-head"><span></span><span>Valor</span><span>vs anterior</span><span>vs S1</span><span></span></div>${trs}</div>
         <div class="ev-cmp"><figure><img id="cmp-a" alt="" onerror="this.closest('figure').classList.add('nophoto')"><figcaption>${labels[at]}</figcaption></figure><figure><img id="cmp-b" alt="" onerror="this.closest('figure').classList.add('nophoto')"><figcaption>${labels[ms.length - 1]} · hoy</figcaption></figure></div>
         <div class="ev-actions"><button class="smallbtn" data-f data-act="newMeas">Nueva medición</button>
+          ${repo.getAnalysis(cur.id) ? `<button class="smallbtn" data-f data-act="report" data-id="${esc(cur.id)}">Ver informe</button>` : ''}
           <button class="smallbtn ${S.confirmDel ? 'danger' : ''}" data-f data-act="delMeas">${S.confirmDel ? '¿Seguro? Borra la medición y sus fotos' : 'Borrar esta medición'}</button>
           <button class="smallbtn" data-f data-act="progress">Volver</button></div></div>`;
+    },
+    replaceAsk() {
+      return `<div class="screen pgs"><h1 class="t prog-h">¿PLAN NUEVO?</h1>
+        <p class="prog-p">Tu programa actual lleva menos de 3 semanas. Si generas uno nuevo desde este análisis, reemplaza al vigente (tus registros no se pierden).</p>
+        <div class="prog-btns"><button class="bigbtn primary t sm" data-f data-act="replaceYes" data-autofocus>SÍ, PLAN NUEVO</button><button class="bigbtn t sm" data-f data-act="replaceNo">NO, MANTENER EL MÍO</button></div></div>`;
+    },
+    analyzing() {
+      const cur = S.an?.stage ?? 0;
+      const li = STAGES.map((t, i) => `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}"><i>${i < cur ? '✓' : i === cur ? '…' : ''}</i>${t}</li>`).join('');
+      return `<div class="screen pgs"><h1 class="t prog-h">ANALIZANDO…</h1><ul class="an-list">${li}</ul></div>`;
+    },
+    result() {
+      const id = S.resId; const mine = S.res?.id === id ? S.res : { report: repo.getAnalysis(id)?.report ?? null };
+      const rep = mine.report; const ms = list(); const at = ms.findIndex((x) => x.id === id);
+      const rows = at >= 0 ? evolution(ms, at).filter((r) => r.vsPrev != null || r.vsBase != null).slice(0, 4) : [];
+      const POS = { abdomen: [100, 128], cintura: [100, 112], pecho: [100, 86], espalda: [100, 80], brazos: [58, 100], gluteos: [100, 150], piernas: [100, 200] };
+      const dots = (rep?.zonas ?? []).map((z) => { const [x, y] = POS[z.zona] ?? [100, 120]; const both = z.zona === 'brazos'; return `<circle cx="${x}" cy="${y}" r="15" fill="${z.prioridad === 'alta' ? 'var(--hdr)' : 'var(--num)'}" opacity=".85"/>${both ? `<circle cx="${200 - x}" cy="${y}" r="15" fill="${z.prioridad === 'alta' ? 'var(--hdr)' : 'var(--num)'}" opacity=".85"/>` : ''}`; }).join('');
+      const zonas = (rep?.zonas ?? []).map((z) => `<div class="zn ${z.prioridad}"><b>${esc(z.zona)}</b> · ${esc(z.tipo)} · prioridad ${esc(z.prioridad)}</div>`).join('');
+      const pr = repo.getProgram(prof().id);
+      const cal = pr ? pr.weeks.map((w) => `<div class="cal-w"><b>S${w.n}${w.deload ? ' · descarga' : ''}</b>${DAYS.map((d) => `<i class="k-${w.days[d].kind}" title="${esc(w.days[d].focus)}"></i>`).join('')}</div>`).join('') : '';
+      return `<div class="screen res">
+        <h1 class="t prog-h">RESULTADO · ${esc(prof().name)}</h1>
+        <svg class="res-sil" viewBox="0 0 200 260" fill="none" stroke="#777" stroke-width="12" stroke-linecap="round"><circle cx="100" cy="38" r="22"/><path d="M100 70v82M100 90l-46 34M100 90l46 34M100 152l-34 82M100 152l34 82"/>${dots}</svg>
+        <div class="res-main">
+          ${rep ? `<p class="res-txt">${esc(rep.resumen)}</p><div class="zns">${zonas}</div>
+            ${rep.observaciones_postura.length ? `<p class="res-sub">Postura: ${esc(rep.observaciones_postura.join(' '))}</p>` : ''}${rep.advertencias.length ? `<p class="res-sub bad">${esc(rep.advertencias.join(' '))}</p>` : ''}`
+            : `<p class="res-txt bad">${esc(mine.aiError ?? 'No hay informe para esta medición.')}</p><p class="res-sub">Se muestran solo tus métricas${S.res?.id === id ? '; el plan usa el énfasis por defecto.' : '.'}</p>`}
+          <div class="res-var">${rows.map((r) => `<span><b>${esc(r.label)}</b> ${fmtP(r.vsPrev)} vs anterior · ${fmtP(r.vsBase)} vs S1</span>`).join('') || '<span>Primera medición: aún no hay con qué comparar.</span>'}</div>
+          ${cal ? `<div class="cal"><p class="res-sub">Programa de 4 semanas desde el ${esc(longDate(pr.startDate))}</p>${cal}<p class="cal-key"><i class="k-training"></i> entreno <i class="k-active-rest"></i> descanso activo <i class="k-rest"></i> descanso</p></div>` : ''}
+        </div>
+        <div class="res-act"><button class="bigbtn primary t sm" data-f data-act="seePlan" data-autofocus>VER PLAN DE HOY</button><button class="smallbtn" data-f data-act="evolution">Mi evolución</button></div></div>`;
     },
     pairProgress() {
       const col = (id) => { const ms = repo.getMeasurements(id); const l = ms[ms.length - 1]; return `<div class="pp-col" data-theme="${id}"><h2 class="t">${PROFILES[id].name}</h2>
@@ -133,6 +169,18 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     camRoot.querySelector('[data-cam="go"]').focus();
   }
 
+  async function startFlow(id, replace) {
+    S.an = { stage: 0, id }; S.screen = 'analyzing'; render();
+    const getPhotos = async () => {
+      try { const out = {}; for (const [k] of VIEWS) { const b = await photos.get(id, k); if (!b) return null; out[k] = await shrinkToBase64(b); } return out; } catch { return null; }
+    };
+    try {
+      const res = await runAnalysisFlow({ repo, profileId: prof().id, measurementId: id, today: today(), replace, getPhotos, ai: (req) => analyzeAi(prof().id, id, req), onStage: (i) => { S.an.stage = i; if (S.screen === 'analyzing') render(); } });
+      S.res = { id, ...res };
+    } catch (e) { S.res = { id, report: null, aiError: e.message }; }
+    S.screen = 'result'; render(); afterSave?.();
+  }
+
   const actions = {
     progress() { S.confirmDel = false; S.screen = 'progress'; render(); },
     progressOf(d) { pick(d.id); S.screen = 'progress'; render(); },
@@ -148,8 +196,13 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
       const meas = buildMeasurement({ id, profile: prof().id, date: m.date || today(), front: m.shots.front.result, side: m.shots.side.result, back: m.shots.back.result, waistCm: waist >= 40 && waist <= 200 ? waist : undefined, heightCm });
       repo.saveMeasurement(meas);
       try { for (const [k] of VIEWS) await photos.put(id, k, m.shots[k].blob); } catch { toast('No se pudieron guardar las fotos en este dispositivo; las medidas sí.'); }
-      freeShots(); S.meas = null; S.evAt = list().findIndex((x) => x.id === id); S.screen = 'evolution'; render(); afterSave?.();
+      freeShots(); S.meas = null; S.resId = id; afterSave?.();
+      if (needsReplaceConfirm(repo.getProgram(prof().id), today())) { S.screen = 'replaceAsk'; render(); } else startFlow(id, true);
     },
+    replaceYes() { startFlow(S.resId, true); },
+    replaceNo() { startFlow(S.resId, false); },
+    seePlan() { S.today = pick(prof().id); S.screen = 'plan'; render(); },
+    report(d) { S.resId = d.id; S.res = null; S.screen = 'result'; render(); },
     evolution() { S.confirmDel = false; S.evAt = list().length - 1; S.screen = 'evolution'; render(); },
     selWeek(d) { S.evAt = Number(d.i); S.confirmDel = false; render(); },
     async delMeas() {

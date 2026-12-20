@@ -317,3 +317,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #cam-count { position: absolute; left: 0; right: 0; top: 28%; text-align: center; font-size: 38vmin; color: #fff; text-shadow: 0 0 40px #000; }
 .cam-bar .bigbtn { height: auto; font-size: 5.5vmin; padding: 1.6vmin 4vmin; } .cam-bar .smallbtn { font-size: 3.4vmin; padding: 1.6vmin 3vmin; }
 .cam-bar { position: absolute; left: 0; right: 0; bottom: 4vmin; display: flex; flex-wrap: wrap; gap: 3vmin; justify-content: center; align-items: center; }
+
+/* ---------- Analizando y Resultado (fase 6) ---------- */
+.m-privacy { font-size: 22px; line-height: 1.2; color: #bbb; width: 560px; }
+.an-list { position: absolute; left: 100px; top: 260px; list-style: none; display: flex; flex-direction: column; gap: 26px; font-size: 54px; color: #666; }
+.an-list li { display: flex; gap: 26px; align-items: center; } .an-list i { width: 60px; font-style: normal; text-align: center; } .an-list .done { color: #ddd; } .an-list .done i { color: var(--num); } .an-list .now { color: var(--num); }
+.res-sil { position: absolute; left: 80px; top: 190px; height: 640px; }
+.res-main { position: absolute; left: 520px; top: 170px; width: 1320px; display: flex; flex-direction: column; gap: 22px; }
+.res-txt { font-size: 38px; line-height: 1.25; color: #eee; } .res-sub { font-size: 28px; color: #bbb; line-height: 1.25; }
+.zns { display: flex; flex-wrap: wrap; gap: 14px; } .zn { font-size: 28px; padding: 8px 20px; border-radius: 30px; border: 3px solid var(--num); text-transform: capitalize; } .zn.alta { border-color: var(--hdr); background: rgba(255,255,255,.06); }
+.res-var { display: flex; flex-direction: column; gap: 6px; font-size: 26px; color: #ddd; } .res-var b { color: var(--num); }
+.cal { display: flex; flex-direction: column; gap: 8px; } .cal-w { display: flex; align-items: center; gap: 10px; font-size: 24px; } .cal-w b { width: 230px; } .cal-w i, .cal-key i { display: inline-block; width: 70px; height: 30px; border-radius: 8px; vertical-align: middle; }
+.k-training { background: var(--hdr); } .k-active-rest { background: var(--num); } .k-rest { background: #333; } .cal-key { font-size: 22px; color: #aaa; } .cal-key i { width: 30px; margin: 0 6px 0 14px; }
+.res-act { position: absolute; left: 80px; top: 900px; display: flex; gap: 30px; align-items: center; } .res-act .bigbtn { height: 130px; font-size: 56px; }

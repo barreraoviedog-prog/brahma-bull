@@ -130,7 +130,8 @@ async function runSync() {
 /* ---------- progress (fase 5) ---------- */
 const prog = makeProgress({ S, repo, render: () => render(), esc, toast: (m) => toast(m), today, PROFILES, silhouette, stage,
   afterSave: () => { void account.syncNow(); },
-  pick: (id) => { S.last = id; S.profile = PROFILES[id]; S.today = todayPlan(repo, id, today()); } });
+  analyzeAi: (pid, mid, req) => account.analyze(pid, mid, req), cloudOn: () => account.state.signedIn,
+  pick: (id) => { S.last = id; S.profile = PROFILES[id]; S.today = todayPlan(repo, id, today()); return S.today; } });
 
 /* ---------- screens ---------- */
 const screens = {
@@ -730,7 +731,7 @@ function back() {
   if (S.screen === 'settings') actions.settingsBack();
   else if (S.screen === 'progress') actions.progBack();
   else if (S.screen === 'measure') actions.measBack();
-  else if (S.screen === 'evolution') actions.progress();
+  else if (S.screen === 'evolution' || S.screen === 'result') actions.progress();
   else if (S.screen === 'pairProgress') actions.pairBack();
   else if (S.screen === 'onb') actions.onbBack();
   else if (S.screen === 'home') actions.switch();
