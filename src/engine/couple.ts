@@ -2,7 +2,7 @@ import { EXERCISES } from './exercises';
 import type { DayPlan, Item, Level, ProfileId } from './types';
 
 /** Level version of a shared warm-up exercise (SPEC §10.3.1: "flexiones de rodillas en el nivel principiante"). */
-const FOR_LEVEL: Record<Level, Record<string, string>> = { principiante: { flexiones: 'flexiones-rodillas' }, intermedio: { 'flexiones-rodillas': 'flexiones' } };
+const FOR_LEVEL: Record<Level, Record<string, string>> = { principiante: {}, intermedio: {} };
 const forLevel = (id: string, lvl: Level) => FOR_LEVEL[lvl][id] ?? id;
 
 /** Warm-up and HIIT are shared: both do the same exercises, each in their own level version. */

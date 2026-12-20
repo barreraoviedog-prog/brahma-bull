@@ -14,6 +14,9 @@ const RAW = `https://raw.githubusercontent.com/namnq/workout-free-videos/${SHA}`
 export const NAMNQ: Record<string, string> = {
   'flexiones': 'push-up', 'puente-gluteo': 'bodyweight-glute-bridge', 'sentadilla-salto': 'bodyweight-jump-squat',
   'sentadilla-goblet': 'dumbbell-goblet-squat', 'patada-gluteo': 'glute-kick-back', 'dead-bug': 'dead-bug', 'rotacion-toracica': 'quadruped-extension-rotation',
+  'sentadilla-profunda': 'deep-squat-prying', 'zancada-lateral-alcance': 'alternating-lateral-lunge-with-overhead-reach', 'zancada-cruzada': 'curtsy-lunge', 'circulos-cadera': 'fire-hydrant-circles',
+  'abdominales': 'sit-up', 'elevacion-piernas-suelo': 'lying-floor-leg-raise', 'plancha-lateral-cadera': 'side-plank-with-hip-dip', 'superman': 'superman', 'cruce-cadera-90-90': '90-90-hip-crossover',
+  'balanceo-rana': 'rocking-frog-stretch', 'caminata-cuna': 'cradle-walk-to-forward-lunge', 'movilidad-cadera-rodillas': 'kneeling-posterior-hip-capsule-mobilization',
 };
 async function main() {
   const db: any[] = await (await fetch(`${RAW}/data/exercises.json`)).json();

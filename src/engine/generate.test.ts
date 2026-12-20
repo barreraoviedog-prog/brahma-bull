@@ -80,10 +80,10 @@ describe('equipamiento', () => {
     const p = generateProgram(prof('memo', {}, { mat: false }), START);
     for (const i of items(p)) expect(EXERCISES[i.exerciseId].equipo).not.toContain('colchoneta');
   });
-  it('principiante no recibe ejercicios de nivel intermedio y usa flexiones de rodillas', () => {
+  it('principiante no recibe ejercicios de nivel intermedio y usa flexiones completas', () => {
     const p = generateProgram(prof('memo', { level: 'principiante' }), START);
     for (const i of items(p)) expect(EXERCISES[i.exerciseId].nivel).toBe('principiante');
-    expect(items(p).map((i) => i.exerciseId)).toContain('flexiones-rodillas');
+    expect(items(p).map((i) => i.exerciseId)).toContain('flexiones');
   });
 });
 
@@ -126,15 +126,15 @@ describe('Review Focus', () => {
 describe('correctivos de postura en el calentamiento', () => {
   const warm = (p: Program, w: number, d: string) => p.weeks[w].days[d].blocks.find((b) => b.key === 'calentamiento')!.items.map((i) => i.exerciseId);
   it('agrega los correctivos del perfil al calentamiento de los días de entrenamiento (4 semanas), al final', () => {
-    const p = generateProgram(prof('memo', { correctives: ['gato-vaca', 'rotacion-toracica'] }), START);
-    for (let w = 0; w < 4; w++) for (const d of ['lun', 'mar', 'mie', 'vie']) { const ids = warm(p, w, d); expect(ids.slice(-2)).toEqual(['gato-vaca', 'rotacion-toracica']); }
+    const p = generateProgram(prof('memo', { correctives: ['superman', 'rotacion-toracica'] }), START);
+    for (let w = 0; w < 4; w++) for (const d of ['lun', 'mar', 'mie', 'vie']) { const ids = warm(p, w, d); expect(ids.slice(-2)).toEqual(['superman', 'rotacion-toracica']); }
   });
   it('sin colchoneta se omiten los que la requieren; sin correctivos nada cambia; máximo 2', () => {
-    const noMat = generateProgram(prof('memo', { correctives: ['gato-vaca'] }, { mat: false }), START);
-    expect(warm(noMat, 0, 'lun')).not.toContain('gato-vaca');
+    const noMat = generateProgram(prof('memo', { correctives: ['superman'] }, { mat: false }), START);
+    expect(warm(noMat, 0, 'lun')).not.toContain('superman');
     const none = generateProgram(prof('memo'), START);
     expect(warm(generateProgram(prof('memo', { correctives: [] }), START), 0, 'lun')).toEqual(warm(none, 0, 'lun'));
-    expect(warm(generateProgram(prof('memo', { correctives: ['gato-vaca', 'rotacion-toracica', 'circulos-hombros'] }), START), 0, 'lun').length).toBe(warm(none, 0, 'lun').length + 2);
+    expect(warm(generateProgram(prof('memo', { correctives: ['superman', 'rotacion-toracica', 'movilidad-cadera-rodillas'] }), START), 0, 'lun').length).toBe(warm(none, 0, 'lun').length + 2);
   });
   it('un id desconocido no rompe el plan', () => { expect(() => generateProgram(prof('memo', { correctives: ['no-existe'] }), START)).not.toThrow(); });
 });

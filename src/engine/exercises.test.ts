@@ -20,6 +20,6 @@ describe('catálogo', () => {
   });
   it('cubre todos los tipos y los ejercicios de las maquetas', () => {
     for (const t of ['calentamiento', 'fuerza', 'hiit', 'movilidad']) expect(ALL_EXERCISES.some((e) => e.tipo === t)).toBe(true);
-    for (const id of ['press-banca-suelo', 'remo-mancuerna', 'curl-biceps', 'extension-triceps', 'puente-gluteo-mancuerna', 'sentadilla-sumo', 'zancada-atras', 'bicicleta-abdominal']) expect(EXERCISES[id]).toBeDefined();
+    for (const id of ['press-banca-suelo', 'remo-mancuerna', 'curl-biceps', 'extension-triceps', 'zancada-cruzada', 'circulos-cadera', 'zancada-atras', 'abdominales']) expect(EXERCISES[id]).toBeDefined();
   });
 });

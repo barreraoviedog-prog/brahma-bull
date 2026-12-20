@@ -30,12 +30,12 @@ const { chromium } = require('playwright');
     // 3) Monday full session: animation/image in every exercise
     for (const who of ['memo', 'jahziel']) {
       await go('2026-12-21'); await page.click(`[data-id=${who}]`); await later(); await page.click('[data-act=plan]'); await page.waitForTimeout(300);
-      const thumbs = await page.$$eval('.plan-list .row .th', (e) => e.map((x) => !!x.querySelector('img') && !x.querySelector('svg'))); const okT = thumbs.length > 0 && thumbs.every(Boolean);
+      const thumbs = await page.$$eval('.plan-list .row .th', (e) => e.map((x) => (!!x.querySelector('img, video')) && !x.querySelector('svg'))); const okT = thumbs.length > 0 && thumbs.every(Boolean);
       if (who === 'memo') await page.screenshot({ path: `${S}/f-${tag}-plan-${who}.png` });
       await page.click('[data-act=start]'); const seen = new Set(); let sil = 0, shot = 0;
       for (let i = 0; i < 90; i++) {
         await page.waitForTimeout(70);
-        const st = await page.evaluate(() => ({ screen: window.__bb.S.screen, sil: !!document.querySelector('#stage .sil'), name: document.querySelector('#stage .exname')?.textContent?.trim() ?? '', img: !!document.querySelector('#stage .wcard .anim img') }));
+        const st = await page.evaluate(() => ({ screen: window.__bb.S.screen, sil: !!document.querySelector('#stage .sil'), name: document.querySelector('#stage .exname')?.textContent?.trim() ?? '', img: !!document.querySelector('#stage .wcard .anim img, #stage .wcard .anim video') }));
         if (st.screen !== 'session') break; if (st.sil || !st.img) { sil++; console.log('  sin animación en', st.name); }
         if (st.name && !seen.has(st.name)) { seen.add(st.name); if (shot < 2 && who === 'memo') await page.screenshot({ path: `${S}/f-${tag}-sesion-${shot++}.png` }); }
         await page.keyboard.press('ArrowRight');

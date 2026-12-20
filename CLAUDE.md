@@ -39,7 +39,7 @@ App web (PWA) de entrenamiento en casa para 2 perfiles (MEMO y JAHZIEL), más un
 - Música: sin barra de reproducción; solo tema de entrada + mezcla; M/N; aviso de 3 s. El token de Drive vive en memoria.
 - Análisis: la foto real es la base; nunca monigote. Nada de % de grasa, IMC, kg ni diagnóstico (texto rechazado por Zod). Fotos privadas; la API key de Anthropic solo en la Edge Function.
 - MediaPipe: delegado GPU primero (el CPU aborta con máscaras en tasks-vision 1.5.0).
-- Ejercicios: animaciones = videos de wger.de (CC-BY-SA, `npm run wger`), mínimo 6 cuadros (`MIN_FRAMES`); los que no llegan se mantienen con 2 cuadros de free-exercise-db y salen en el informe. No publicar GIF de Gym visual sin licencia. Teclas L (0,5×), P (pausa), ▲▼ (cuadro a cuadro).
+- Ejercicios: animaciones = videos de wger.de (CC-BY-SA, `npm run wger`), mínimo 6 cuadros (`MIN_FRAMES`); un ejercicio solo entra al catálogo si tiene animación real (namnq CC0 / wger CC-BY-SA); los que no, se reemplazan por equivalentes (SPEC §16.11). No publicar GIF de Gym visual sin licencia. Teclas L (0,5×), P (pausa), ▲▼ (cuadro a cuadro).
 - Responsive: bajo 768 px vertical, `#stage.pt` (1080 px de ancho); las pantallas en `PORTRAIT_SCREENS` (js/app.js) tienen diseño vertical.
 - Cada commit lleva el trailer Co-Authored-By y Claude-Session.
 - Guías de medición: avatar del perfil (`public/brand/avatar-{perfil}-{vista}.png`, generado con `npm run avatars`), gris al 38 % con contorno `var(--hdr)`. Si falta, silueta genérica en el color del perfil; nunca monigotes de puntos.

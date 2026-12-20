@@ -543,3 +543,10 @@ brahma-bull/
 - Auditoría de licencias: Alejor-Dev/ejercicios-dataset («solo educativo, uso comercial prohibido»), Naillel/dataset-ejercicios (© Gym visual) y omercotkd/exercises-gifs («no soy dueño del contenido») NO conceden derechos de redistribución sobre los medios; no se incorporan a un sitio público.
 - Pendientes (18): sin fuente libre exacta; no se reemplazan por ejercicios distintos ni se simulan (sin zoom, sin interpolación). Siguen con 2 cuadros hasta conseguir animaciones con licencia o propias.
 
+### 16.11 Catálogo con animación en el 100 % (v1.4)
+- Decisión del usuario: en vez de grabar o licenciar, los ejercicios sin animación se **reemplazan por equivalentes de la misma función** que sí tienen video CC0 (namnq) o CC-BY-SA (wger). El catálogo queda en **34 ejercicios, 34 animados** (`docs/ejercicios-animaciones.md`).
+- Reemplazos por función: calentamiento → sentadilla profunda con apoyo, zancada lateral con alcance, flexiones; HIIT → sentadilla con salto, zancada lateral, abdominales, elevación de piernas, flexiones, plancha lateral; glúteos (JAHZIEL) → zancada cruzada, círculos de cadera, patada; core → abdominales, elevación de piernas, plancha lateral, dead bug; movilidad → rotación torácica, cruce 90/90, balanceo de rana, caminata de cuna, movilidad de cadera.
+- Retirados (sin fuente libre exacta): sentadilla, sentadilla rápida, flexiones de rodillas, jumping jacks, rodillas altas, círculos de brazos, escaladores, burpee, puente con mancuerna, sentadilla sumo, abducción tumbada, bicicleta abdominal, plancha, gato–vaca, apertura de cadera, postura del niño, isquios, círculos de hombros. Los correctivos posturales pasan a superman / rotación torácica / movilidad de cadera.
+- Las flexiones completas sirven para ambos niveles (no hay video de flexiones de rodillas).
+- Regla permanente: un ejercicio solo entra al catálogo si tiene animación real (≥ 6 cuadros; ideal ≥ 24 fps) con licencia que permita publicarla.
+

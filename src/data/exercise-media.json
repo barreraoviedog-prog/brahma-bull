@@ -1,24 +1,4 @@
 {
- "sentadilla": {
-  "source": "free-exercise-db",
-  "fed": "Bodyweight_Squat",
-  "frames": [
-   "exercises/img/sentadilla_0.jpg",
-   "exercises/img/sentadilla_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "sentadilla-rapida": {
-  "source": "free-exercise-db",
-  "fed": "Bodyweight_Squat",
-  "frames": [
-   "exercises/img/sentadilla-rapida_0.jpg",
-   "exercises/img/sentadilla-rapida_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
  "flexiones": {
   "source": "namnq/workout-free-videos",
   "fed": "Pushups",
@@ -35,46 +15,6 @@
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/push-up.mp4"
- },
- "flexiones-rodillas": {
-  "source": "free-exercise-db",
-  "fed": "Pushups",
-  "frames": [
-   "exercises/img/flexiones-rodillas_0.jpg",
-   "exercises/img/flexiones-rodillas_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "jumping-jacks": {
-  "source": "free-exercise-db",
-  "fed": "Star_Jump",
-  "frames": [
-   "exercises/img/jumping-jacks_0.jpg",
-   "exercises/img/jumping-jacks_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "rodillas-altas": {
-  "source": "free-exercise-db",
-  "fed": "Single_Leg_Butt_Kick",
-  "frames": [
-   "exercises/img/rodillas-altas_0.jpg",
-   "exercises/img/rodillas-altas_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "circulos-brazos": {
-  "source": "free-exercise-db",
-  "fed": "Arm_Circles",
-  "frames": [
-   "exercises/img/circulos-brazos_0.jpg",
-   "exercises/img/circulos-brazos_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
  },
  "puente-gluteo": {
   "source": "namnq/workout-free-videos",
@@ -93,16 +33,6 @@
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-glute-bridge.mp4"
  },
- "escaladores": {
-  "source": "free-exercise-db",
-  "fed": "Mountain_Climbers",
-  "frames": [
-   "exercises/img/escaladores_0.jpg",
-   "exercises/img/escaladores_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
  "sentadilla-salto": {
   "source": "namnq/workout-free-videos",
   "fed": "Freehand_Jump_Squat",
@@ -119,16 +49,6 @@
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-jump-squat.mp4"
- },
- "burpee-sin-salto": {
-  "source": "free-exercise-db",
-  "fed": "Knee_Tuck_Jump",
-  "frames": [
-   "exercises/img/burpee-sin-salto_0.jpg",
-   "exercises/img/burpee-sin-salto_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
  },
  "press-banca-suelo": {
   "source": "wger",
@@ -355,16 +275,6 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "videoUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4"
  },
- "puente-gluteo-mancuerna": {
-  "source": "free-exercise-db",
-  "fed": "Barbell_Glute_Bridge",
-  "frames": [
-   "exercises/img/puente-gluteo-mancuerna_0.jpg",
-   "exercises/img/puente-gluteo-mancuerna_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
  "hip-thrust": {
   "source": "wger",
   "fed": "Barbell_Hip_Thrust",
@@ -380,16 +290,6 @@
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "videoUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4"
- },
- "sentadilla-sumo": {
-  "source": "free-exercise-db",
-  "fed": "Plie_Dumbbell_Squat",
-  "frames": [
-   "exercises/img/sentadilla-sumo_0.jpg",
-   "exercises/img/sentadilla-sumo_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
  },
  "zancada-atras": {
   "source": "wger",
@@ -424,36 +324,6 @@
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/glute-kick-back.mp4"
  },
- "abduccion-lateral": {
-  "source": "free-exercise-db",
-  "fed": "Side_Leg_Raises",
-  "frames": [
-   "exercises/img/abduccion-lateral_0.jpg",
-   "exercises/img/abduccion-lateral_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "bicicleta-abdominal": {
-  "source": "free-exercise-db",
-  "fed": "Air_Bike",
-  "frames": [
-   "exercises/img/bicicleta-abdominal_0.jpg",
-   "exercises/img/bicicleta-abdominal_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
- "plancha": {
-  "source": "free-exercise-db",
-  "fed": "Plank",
-  "frames": [
-   "exercises/img/plancha_0.jpg",
-   "exercises/img/plancha_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
- },
  "dead-bug": {
   "source": "namnq/workout-free-videos",
   "fed": "Dead_Bug",
@@ -470,16 +340,6 @@
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dead-bug.mp4"
- },
- "gato-vaca": {
-  "source": "free-exercise-db",
-  "fed": "Cat_Stretch",
-  "frames": [
-   "exercises/img/gato-vaca_0.jpg",
-   "exercises/img/gato-vaca_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
  },
  "rotacion-toracica": {
   "source": "namnq/workout-free-videos",
@@ -498,54 +358,136 @@
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/quadruped-extension-rotation.mp4"
  },
- "apertura-cadera": {
-  "source": "free-exercise-db",
-  "fed": "Kneeling_Hip_Flexor",
-  "frames": [
-   "exercises/img/apertura-cadera_0.jpg",
-   "exercises/img/apertura-cadera_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
+ "sentadilla-profunda": {
+  "video": "exercises/vid/sentadilla-profunda.mp4",
+  "frameCount": 192,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "deep-squat-prying",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/deep-squat-prying.mp4"
  },
- "postura-nino": {
-  "source": "free-exercise-db",
-  "fed": "Childs_Pose",
-  "frames": [
-   "exercises/img/postura-nino_0.jpg",
-   "exercises/img/postura-nino_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
+ "zancada-lateral-alcance": {
+  "video": "exercises/vid/zancada-lateral-alcance.mp4",
+  "frameCount": 192,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "alternating-lateral-lunge-with-overhead-reach",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/alternating-lateral-lunge-with-overhead-reach.mp4"
  },
- "estiramiento-isquios": {
-  "source": "free-exercise-db",
-  "fed": "Seated_Floor_Hamstring_Stretch",
-  "frames": [
-   "exercises/img/estiramiento-isquios_0.jpg",
-   "exercises/img/estiramiento-isquios_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
+ "zancada-cruzada": {
+  "video": "exercises/vid/zancada-cruzada.mp4",
+  "frameCount": 136,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "curtsy-lunge",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/curtsy-lunge.mp4"
  },
- "circulos-hombros": {
-  "source": "free-exercise-db",
-  "fed": "Shoulder_Circles",
-  "frames": [
-   "exercises/img/circulos-hombros_0.jpg",
-   "exercises/img/circulos-hombros_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
+ "circulos-cadera": {
+  "video": "exercises/vid/circulos-cadera.mp4",
+  "frameCount": 164,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "fire-hydrant-circles",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/fire-hydrant-circles.mp4"
  },
- "plancha-lateral": {
-  "source": "free-exercise-db",
-  "fed": "Plank",
-  "frames": [
-   "exercises/img/plancha-lateral_0.jpg",
-   "exercises/img/plancha-lateral_1.jpg"
-  ],
-  "gif": null,
-  "frameCount": 2
+ "abdominales": {
+  "video": "exercises/vid/abdominales.mp4",
+  "frameCount": 120,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "sit-up",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/sit-up.mp4"
+ },
+ "elevacion-piernas-suelo": {
+  "video": "exercises/vid/elevacion-piernas-suelo.mp4",
+  "frameCount": 192,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "lying-floor-leg-raise",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/lying-floor-leg-raise.mp4"
+ },
+ "plancha-lateral-cadera": {
+  "video": "exercises/vid/plancha-lateral-cadera.mp4",
+  "frameCount": 96,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "side-plank-with-hip-dip",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/side-plank-with-hip-dip.mp4"
+ },
+ "superman": {
+  "video": "exercises/vid/superman.mp4",
+  "frameCount": 192,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "superman",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/superman.mp4"
+ },
+ "cruce-cadera-90-90": {
+  "video": "exercises/vid/cruce-cadera-90-90.mp4",
+  "frameCount": 108,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "90-90-hip-crossover",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/90-90-hip-crossover.mp4"
+ },
+ "balanceo-rana": {
+  "video": "exercises/vid/balanceo-rana.mp4",
+  "frameCount": 156,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "rocking-frog-stretch",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/rocking-frog-stretch.mp4"
+ },
+ "caminata-cuna": {
+  "video": "exercises/vid/caminata-cuna.mp4",
+  "frameCount": 260,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "cradle-walk-to-forward-lunge",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/cradle-walk-to-forward-lunge.mp4"
+ },
+ "movilidad-cadera-rodillas": {
+  "video": "exercises/vid/movilidad-cadera-rodillas.mp4",
+  "frameCount": 156,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "kneeling-posterior-hip-capsule-mobilization",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/kneeling-posterior-hip-capsule-mobilization.mp4"
  }
 }

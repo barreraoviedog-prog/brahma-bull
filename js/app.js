@@ -76,6 +76,7 @@ function exImages(ex, who = S.profile?.id) {
 }
 const gifOf = (ex) => MEDIA[ex.id]?.gif ?? null;
 const thumb = (ex, who) => {
+  const mv = MEDIA[ex.id]; if (!framesFor(FRAMES, ex.id, who) && mv?.video && mv.frameCount >= MIN_FRAMES) return `<video src="${mv.video}#t=1" muted playsinline preload="metadata"></video>`;
   if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<img src="${gifOf(ex)}" alt="">`;
   const f = exImages(ex, who);
   return f ? `<img src="${f[0]}" alt="">` : silhouette();

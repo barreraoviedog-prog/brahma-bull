@@ -5,16 +5,14 @@ import { ALL_EXERCISES } from '../src/engine/exercises.ts';
 import { MIN_FRAMES } from '../src/data/media-rules.ts';
 
 const EN: Record<string, string> = {
-  'sentadilla': 'Bodyweight squat', 'flexiones-rodillas': 'Knee push-up', 'flexiones': 'Push-up', 'jumping-jacks': 'Jumping jacks', 'rodillas-altas': 'High knees',
-  'circulos-brazos': 'Arm circles', 'puente-gluteo': 'Bodyweight glute bridge', 'escaladores': 'Mountain climbers', 'sentadilla-salto': 'Bodyweight jump squat',
-  'sentadilla-rapida': 'Fast bodyweight squat', 'burpee-sin-salto': 'Burpee without jump', 'press-banca-suelo': 'Dumbbell floor press', 'aperturas-suelo': 'Dumbbell floor fly',
+  'flexiones': 'Push-up', 'puente-gluteo': 'Bodyweight glute bridge', 'sentadilla-salto': 'Bodyweight jump squat', 'press-banca-suelo': 'Dumbbell floor press (video: bench)', 'aperturas-suelo': 'Dumbbell floor fly (video: bench)',
   'remo-mancuerna': 'One-arm dumbbell row', 'remo-inclinado-dos-manos': 'Bent-over two-dumbbell row', 'remo-inclinado-barra': 'Bent-over barbell row', 'pullover-suelo': 'Dumbbell pullover',
   'press-hombro-sentado': 'Seated dumbbell shoulder press', 'press-hombro-de-pie': 'Standing dumbbell shoulder press', 'elevaciones-laterales': 'Dumbbell lateral raise',
   'curl-biceps': 'Dumbbell biceps curl', 'curl-martillo': 'Dumbbell hammer curl', 'extension-triceps': 'Dumbbell triceps extension', 'sentadilla-goblet': 'Dumbbell goblet squat',
-  'peso-muerto-rumano': 'Dumbbell Romanian deadlift', 'puente-gluteo-mancuerna': 'Dumbbell glute bridge', 'hip-thrust': 'Hip thrust', 'sentadilla-sumo': 'Dumbbell sumo squat',
-  'zancada-atras': 'Dumbbell reverse lunge', 'patada-gluteo': 'Glute kickback (quadruped)', 'abduccion-lateral': 'Side-lying hip abduction', 'bicicleta-abdominal': 'Bicycle crunch',
-  'plancha': 'Plank', 'plancha-lateral': 'Side plank', 'dead-bug': 'Dead bug', 'gato-vaca': 'Cat-cow', 'rotacion-toracica': 'Quadruped thoracic rotation', 'apertura-cadera': 'Kneeling hip flexor stretch',
-  'postura-nino': "Child's pose", 'estiramiento-isquios': 'Seated hamstring stretch', 'circulos-hombros': 'Shoulder circles',
+  'peso-muerto-rumano': 'Romanian deadlift', 'hip-thrust': 'Hip thrust (video: barbell)', 'zancada-atras': 'Dumbbell lunge (video: standing)', 'patada-gluteo': 'Glute kickback (quadruped)',
+  'dead-bug': 'Dead bug', 'rotacion-toracica': 'Quadruped thoracic rotation', 'sentadilla-profunda': 'Deep squat prying', 'zancada-lateral-alcance': 'Alternating lateral lunge with overhead reach',
+  'zancada-cruzada': 'Curtsy lunge', 'circulos-cadera': 'Fire hydrant circles', 'abdominales': 'Sit-up', 'elevacion-piernas-suelo': 'Lying floor leg raise', 'plancha-lateral-cadera': 'Side plank with hip dip',
+  'superman': 'Superman', 'cruce-cadera-90-90': '90/90 hip crossover', 'balanceo-rana': 'Rocking frog stretch', 'caminata-cuna': 'Cradle walk to forward lunge', 'movilidad-cadera-rodillas': 'Kneeling posterior hip capsule mobilization',
 };
 const media = JSON.parse(readFileSync('src/data/exercise-media.json', 'utf8'));
 const rows = ALL_EXERCISES.map((e) => {

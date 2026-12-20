@@ -7,7 +7,7 @@ import {
 import { INTRO_MS } from '../js/session.js';
 
 const catalog = {
-  a: { tempo_s: 3 }, b: { tempo_s: 3 }, c: { tempo_s: 3 }, 'bicicleta-abdominal': { tempo_s: 2 },
+  a: { tempo_s: 3 }, b: { tempo_s: 3 }, c: { tempo_s: 3 }, 'abdominales': { tempo_s: 2 },
   big: { tempo_s: 3, parejaOk: false, variantePareja: 'small' }, small: { tempo_s: 3 },
 };
 const it = (exerciseId, sets, reps, restSec = 60, extra = {}) => ({ exerciseId, sets, reps, restSec, ...extra });
@@ -28,7 +28,7 @@ test('warmup/HIIT are shared; strength pairs by index; the shorter plan gets a c
   const str = pairs.filter((p) => p.block === 'fuerza');
   assert.equal(str.length, 3);
   assert.equal(str[2].b.filler, true);
-  assert.equal(str[2].b.exerciseId, 'bicicleta-abdominal');
+  assert.equal(str[2].b.exerciseId, 'abdominales');
   assert.equal(str[2].b.sets, str[2].a.sets);
 });
 

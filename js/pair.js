@@ -6,7 +6,7 @@ import { repTargetMs, INTRO_MS, ADD_REST_MS } from './session.js';
 export const PAIR_CAP_MS = 90000; // rep-based sets: shared rest starts at the latest after 90 s
 export const PUMP_FACTOR = 0.7; // extra "serie de bombeo": -30 % reps
 const TOGETHER = new Set(['calentamiento', 'hiit', 'movilidad']); // time-based blocks: both lanes advance together
-const FILLER = { exerciseId: 'bicicleta-abdominal', reps: 12, restSec: 60, filler: true }; // core filler (SPEC §10.3.2)
+const FILLER = { exerciseId: 'abdominales', reps: 12, restSec: 60, filler: true }; // core filler (SPEC §10.3.2)
 
 /** Swap an exercise for its couple variant when it does not fit the couple space (SPEC §10.3.4). */
 function fit(item, catalog) {

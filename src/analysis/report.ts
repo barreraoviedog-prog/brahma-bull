@@ -22,8 +22,8 @@ export function musculoEmphasis(musculo: Report['musculo'], base: Partial<Record
 
 /** Posture finding → a corrective drill that already exists in the catalog (never invented). */
 const CORRECTIVE: Record<string, string> = {
-  hombros_desnivelados: 'circulos-hombros', pelvis_desnivelada: 'apertura-cadera', cabeza_adelantada: 'rotacion-toracica',
-  hombros_redondeados: 'rotacion-toracica', hiperlordosis_lumbar: 'gato-vaca', rodillas_hacia_adentro: 'apertura-cadera',
+  hombros_desnivelados: 'rotacion-toracica', pelvis_desnivelada: 'movilidad-cadera-rodillas', cabeza_adelantada: 'rotacion-toracica',
+  hombros_redondeados: 'rotacion-toracica', hiperlordosis_lumbar: 'superman', rodillas_hacia_adentro: 'movilidad-cadera-rodillas',
 };
 const SEV = { marcada: 3, moderada: 2, leve: 1 } as const;
 /** Up to 2 different correctives, most severe finding first. */

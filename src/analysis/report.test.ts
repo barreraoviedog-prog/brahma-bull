@@ -75,11 +75,11 @@ describe('músculo bajo y postura → plan', () => {
     const out = applyReport(p, { ...good, enfasis_sugerido: {}, musculo: [{ grupo: 'hombros', nivel: 'bajo' }],
       postura: [{ hallazgo: 'hombros_desnivelados', severidad: 'leve' }, { hallazgo: 'hiperlordosis_lumbar', severidad: 'marcada' }, { hallazgo: 'cabeza_adelantada', severidad: 'moderada' }] });
     expect(out.emphasis.hombros).toBeCloseTo((p.emphasis.hombros ?? 1) * 1.2, 6);
-    expect(out.correctives).toEqual(['gato-vaca', 'rotacion-toracica']);
+    expect(out.correctives).toEqual(['superman', 'rotacion-toracica']);
     expect(out.correctives!.every((id) => !!EXERCISES[id])).toBe(true);
   });
   it('sin hallazgos: correctivos vacíos (se limpian los anteriores)', () => {
-    expect(applyReport({ ...defaultProfile('memo'), correctives: ['gato-vaca'] }, { ...good, postura: [] }).correctives).toEqual([]);
+    expect(applyReport({ ...defaultProfile('memo'), correctives: ['superman'] }, { ...good, postura: [] }).correctives).toEqual([]);
   });
 });
 

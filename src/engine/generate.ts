@@ -75,15 +75,15 @@ function strengthItem(e: Exercise, c: Ctx, week: number): Item {
   const g = e.musculos[0];
   const base = Math.min(4, 3 + ((c.p.emphasis[g] ?? 1) > 1 ? 1 : 0));
   const it: Item = { exerciseId: e.id, sets: setsForWeek(base, week), restSec: BIG.includes(g) ? 75 : 60 };
-  if (e.id === 'plancha') { it.workSec = 30 + week * 5; it.restSec = 45; } else it.reps = repsForWeek(week);
+  it.reps = repsForWeek(week);
   if (e.equipo.includes('mancuernas')) { const kg = loadFor(e, c); if (kg != null) { it.loadKg = kg; it.load = loadLabel(kg); } }
   else if (e.equipo.includes('barra') && c.p.equipment.barbell) { it.loadKg = c.p.equipment.barbell.barKg; it.load = `Barra ${String(it.loadKg).replace('.', ',')} kg`; }
   return it;
 }
 
 const WARM = {
-  upper: (lvl: string) => [['circulos-brazos', 12], [lvl === 'principiante' ? 'flexiones-rodillas' : 'flexiones', 8], ['jumping-jacks', 20]] as const,
-  lower: () => [['sentadilla', 12], ['puente-gluteo', 12], ['jumping-jacks', 20]] as const,
+  upper: (_lvl: string) => [['zancada-lateral-alcance', 10], ['flexiones', 8], ['sentadilla-profunda', 10]] as const,
+  lower: () => [['sentadilla-profunda', 10], ['puente-gluteo', 12], ['zancada-lateral-alcance', 10]] as const,
 };
 
 function warmup(tpl: DayTpl, c: Ctx): Block {
@@ -93,7 +93,7 @@ function warmup(tpl: DayTpl, c: Ctx): Block {
     const e = EXERCISES[id];
     if (e && usable(e, c)) items.push({ exerciseId: id, sets: 2, reps, restSec: 15 });
   }
-  if (!items.length) items.push({ exerciseId: 'jumping-jacks', sets: 2, reps: 20, restSec: 15 });
+  if (!items.length) items.push({ exerciseId: 'sentadilla-profunda', sets: 2, reps: 10, restSec: 15 });
   // Posture correctives (from the body analysis): at most 2, timed, only if usable and not already there.
   for (const id of (c.p.correctives ?? []).slice(0, 2)) {
     const e = EXERCISES[id];
@@ -103,7 +103,7 @@ function warmup(tpl: DayTpl, c: Ctx): Block {
 }
 
 function hiit(tpl: DayTpl, c: Ctx, taken: Set<string>): Block {
-  const order = ['escaladores', 'rodillas-altas', 'jumping-jacks', 'sentadilla-salto', 'burpee-sin-salto'];
+  const order = ['sentadilla-salto', 'zancada-lateral-alcance', 'abdominales', 'elevacion-piernas-suelo', 'flexiones', 'plancha-lateral-cadera'];
   const n = tpl.hiit === 'long' ? 4 : 2;
   const items = order.map((id) => EXERCISES[id]).filter((e) => usable(e, c) && !taken.has(e.id)).slice(0, n)
     .map((e): Item => ({ exerciseId: e.id, sets: 3, workSec: 30, restSec: 20 }));
