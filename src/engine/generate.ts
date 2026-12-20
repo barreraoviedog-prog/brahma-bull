@@ -94,6 +94,11 @@ function warmup(tpl: DayTpl, c: Ctx): Block {
     if (e && usable(e, c)) items.push({ exerciseId: id, sets: 2, reps, restSec: 15 });
   }
   if (!items.length) items.push({ exerciseId: 'jumping-jacks', sets: 2, reps: 20, restSec: 15 });
+  // Posture correctives (from the body analysis): at most 2, timed, only if usable and not already there.
+  for (const id of (c.p.correctives ?? []).slice(0, 2)) {
+    const e = EXERCISES[id];
+    if (e && usable(e, c) && !items.some((i) => i.exerciseId === id)) items.push({ exerciseId: id, sets: 2, workSec: 30, restSec: 15 });
+  }
   return { key: 'calentamiento', label: 'CALENTAMIENTO', items };
 }
 

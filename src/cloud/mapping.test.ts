@@ -13,6 +13,12 @@ describe('mapping filas ↔ modelo', () => {
     expect(e).toMatchObject({ sturdy_chair: false, bench: true, space_m: [3, 1.5] });
     expect(rowsToProfile(p as any, e as any)).toEqual(profile);
   });
+  it('correctivos de postura: ida y vuelta; vacíos no aparecen al volver', () => {
+    const withC = { ...profile, correctives: ['gato-vaca', 'rotacion-toracica'] };
+    const { profile: p, equipment: e } = profileToRows(withC);
+    expect(p.correctives).toEqual(['gato-vaca', 'rotacion-toracica']); expect(rowsToProfile(p as any, e as any)).toEqual(withC);
+    const r = profileToRows({ ...profile, correctives: [] }); expect(rowsToProfile(r.profile as any, r.equipment as any).correctives).toBeUndefined();
+  });
   it('sin altura ni limitaciones ⇒ null en la fila y ausentes al volver (nunca se inventan)', () => {
     const bare = { ...profile, heightCm: undefined, limitations: undefined };
     const { profile: p, equipment: e } = profileToRows(bare);

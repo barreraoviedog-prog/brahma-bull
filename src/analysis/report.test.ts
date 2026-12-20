@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { parseReport, buildPrompt, toEmphasis, applyReport, FORBIDDEN, type Report } from './report';
+import { parseReport, buildPrompt, toEmphasis, applyReport, musculoEmphasis, FORBIDDEN, type Report } from './report';
+import { EXERCISES } from '../engine/exercises';
 import { defaultProfile } from '../engine/generate';
 import type { Measurement } from '../engine/types';
 
 const good: Report = {
   resumen: 'Tus hombros se ven más anchos que la cintura. Sigue con la rutina y cuida la postura.',
-  zonas: [{ zona: 'espalda', prioridad: 'alta', tipo: 'crecer' }, { zona: 'abdomen', prioridad: 'media', tipo: 'reducir' }],
+  zonas: [{ zona: 'espalda', nivel_relativo: 72, vista: 'trasera', prioridad: 'alta', tipo: 'crecer' }, { zona: 'abdomen', nivel_relativo: 48, vista: 'lateral', prioridad: 'media', tipo: 'reducir' }],
+  postura: [{ hallazgo: 'hombros_desnivelados', severidad: 'leve', grados: 3 }, { hallazgo: 'cabeza_adelantada', severidad: 'moderada' }],
+  musculo: [{ grupo: 'pecho', nivel: 'medio' }, { grupo: 'espalda', nivel: 'bajo' }],
   observaciones_postura: ['Hombros algo adelantados en la vista lateral.'],
   enfasis_sugerido: { pecho: 1.2, espalda: 1.2, brazos: 1.1, core: 1.1 }, advertencias: [],
 };
@@ -18,7 +21,7 @@ describe('parseReport', () => {
   it('rechaza JSON roto, campos faltantes y zonas inventadas', () => {
     expect(parseReport('no es json').ok).toBe(false);
     expect(parseReport(JSON.stringify({ ...good, resumen: undefined })).ok).toBe(false);
-    expect(parseReport(JSON.stringify({ ...good, zonas: [{ zona: 'cerebro', prioridad: 'alta', tipo: 'crecer' }] })).ok).toBe(false);
+    expect(parseReport(JSON.stringify({ ...good, zonas: [{ zona: 'cerebro', nivel_relativo: 50, vista: 'frontal' }] })).ok).toBe(false);
     expect(parseReport(JSON.stringify({ ...good, enfasis_sugerido: { pecho: 9 } })).ok).toBe(false);
   });
   it('rechaza % de grasa, IMC, kilos y diagnósticos en cualquier texto', () => {
@@ -27,6 +30,22 @@ describe('parseReport', () => {
       expect(parseReport(JSON.stringify({ ...good, observaciones_postura: [bad] })).ok, bad).toBe(false);
     }
     expect(FORBIDDEN.test('Baja la cintura relativa un 3 %')).toBe(false);
+  });
+  it('nivel_relativo debe estar entre 0 y 100; hallazgos, vistas y niveles fuera del catálogo se rechazan', () => {
+    const z = good.zonas[0];
+    expect(parseReport(JSON.stringify({ ...good, zonas: [{ ...z, nivel_relativo: 101 }] })).ok).toBe(false);
+    expect(parseReport(JSON.stringify({ ...good, zonas: [{ ...z, vista: 'arriba' }] })).ok).toBe(false);
+    expect(parseReport(JSON.stringify({ ...good, postura: [{ hallazgo: 'escoliosis', severidad: 'leve' }] })).ok).toBe(false);
+    expect(parseReport(JSON.stringify({ ...good, musculo: [{ grupo: 'pecho', nivel: 'enorme' }] })).ok).toBe(false);
+  });
+  it('postura, musculo y observaciones son opcionales (respuesta parcial → listas vacías)', () => {
+    const { postura, musculo, observaciones_postura, ...rest } = good; void postura; void musculo; void observaciones_postura;
+    const r = parseReport(JSON.stringify(rest)); expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.report.postura).toEqual([]); expect(r.report.musculo).toEqual([]); expect(r.report.observaciones_postura).toEqual([]); }
+  });
+  it('el prompt pide los campos nuevos y mantiene el descargo médico y la prohibición de % de grasa', () => {
+    const sys = buildPrompt({ profile: defaultProfile('memo'), current: meas('2026-12-21', 1.5), history: [] }).system;
+    for (const k of ['nivel_relativo', 'postura', 'musculo', 'No es un porcentaje de grasa', 'no un diagnóstico médico']) expect(sys).toContain(k);
   });
   it('listas largas se rechazan (acotadas)', () => { expect(parseReport(JSON.stringify({ ...good, zonas: Array(20).fill(good.zonas[0]) })).ok).toBe(false); });
 });
@@ -43,6 +62,24 @@ describe('toEmphasis / applyReport', () => {
   it('applyReport devuelve un perfil nuevo con el énfasis ajustado y el objetivo intacto', () => {
     const p = defaultProfile('memo'); const out = applyReport(p, good);
     expect(out.goal).toBe(p.goal); expect(out.emphasis.espalda).toBeGreaterThanOrEqual(p.emphasis.espalda ?? 1); expect(p.emphasis).toEqual(defaultProfile('memo').emphasis);
+  });
+});
+
+describe('músculo bajo y postura → plan', () => {
+  it('músculo "bajo" sube el énfasis semanal de ese grupo (×1,2, acotado); medio/bueno no lo tocan', () => {
+    const e = musculoEmphasis([{ grupo: 'espalda', nivel: 'bajo' }, { grupo: 'brazos', nivel: 'bajo' }, { grupo: 'pecho', nivel: 'bueno' }, { grupo: 'core', nivel: 'medio' }], { espalda: 1.5, pecho: 1 });
+    expect(e.espalda).toBeCloseTo(1.6, 6); expect(e.biceps).toBeCloseTo(1.2, 6); expect(e.triceps).toBeCloseTo(1.2, 6); expect(e.pecho).toBe(1); expect(e.core).toBeUndefined();
+  });
+  it('applyReport suma el énfasis por músculo bajo y deja 1–2 correctivos del catálogo, los más severos primero', () => {
+    const p = defaultProfile('memo');
+    const out = applyReport(p, { ...good, enfasis_sugerido: {}, musculo: [{ grupo: 'hombros', nivel: 'bajo' }],
+      postura: [{ hallazgo: 'hombros_desnivelados', severidad: 'leve' }, { hallazgo: 'hiperlordosis_lumbar', severidad: 'marcada' }, { hallazgo: 'cabeza_adelantada', severidad: 'moderada' }] });
+    expect(out.emphasis.hombros).toBeCloseTo((p.emphasis.hombros ?? 1) * 1.2, 6);
+    expect(out.correctives).toEqual(['gato-vaca', 'rotacion-toracica']);
+    expect(out.correctives!.every((id) => !!EXERCISES[id])).toBe(true);
+  });
+  it('sin hallazgos: correctivos vacíos (se limpian los anteriores)', () => {
+    expect(applyReport({ ...defaultProfile('memo'), correctives: ['gato-vaca'] }, { ...good, postura: [] }).correctives).toEqual([]);
   });
 });
 

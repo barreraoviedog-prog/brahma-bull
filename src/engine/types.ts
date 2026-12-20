@@ -31,6 +31,8 @@ export interface ProfileData {
   level: Level; heightCm?: number; limitations?: string; equipment: Equipment; onboardedAt: string;
   /** ISO timestamp of the last local edit; used for last-write-wins when syncing (phase 4). */
   updatedAt?: string;
+  /** Corrective drill ids (from the posture analysis) added to the warm-up of training days. */
+  correctives?: string[];
 }
 export interface Week { n: number; deload: boolean; days: Record<string, DayPlan> }
 export interface Program { profile: ProfileId; startDate: string; weeks: Week[]; updatedAt?: string }
@@ -57,5 +59,5 @@ export interface Measurement {
 /** AI report of one measurement (phase 6). Only text and numbers; never photos. */
 export interface Analysis {
   measurementId: string; profile: ProfileId; createdAt: string;
-  report: { resumen: string; zonas: { zona: string; prioridad: string; tipo: string }[]; observaciones_postura: string[]; enfasis_sugerido: Record<string, number | undefined>; advertencias: string[] };
+  report: { resumen: string; zonas: { zona: string; nivel_relativo?: number; vista?: string; prioridad?: string; tipo?: string }[]; postura?: { hallazgo: string; severidad: string; grados?: number }[]; musculo?: { grupo: string; nivel: string }[]; observaciones_postura: string[]; enfasis_sugerido: Record<string, number | undefined>; advertencias: string[] };
 }

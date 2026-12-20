@@ -122,3 +122,19 @@ describe('Review Focus', () => {
     expect(ladder(eq())).toContain(it.loadKg);
   });
 });
+
+describe('correctivos de postura en el calentamiento', () => {
+  const warm = (p: Program, w: number, d: string) => p.weeks[w].days[d].blocks.find((b) => b.key === 'calentamiento')!.items.map((i) => i.exerciseId);
+  it('agrega los correctivos del perfil al calentamiento de los días de entrenamiento (4 semanas), al final', () => {
+    const p = generateProgram(prof('memo', { correctives: ['gato-vaca', 'rotacion-toracica'] }), START);
+    for (let w = 0; w < 4; w++) for (const d of ['lun', 'mar', 'mie', 'vie']) { const ids = warm(p, w, d); expect(ids.slice(-2)).toEqual(['gato-vaca', 'rotacion-toracica']); }
+  });
+  it('sin colchoneta se omiten los que la requieren; sin correctivos nada cambia; máximo 2', () => {
+    const noMat = generateProgram(prof('memo', { correctives: ['gato-vaca'] }, { mat: false }), START);
+    expect(warm(noMat, 0, 'lun')).not.toContain('gato-vaca');
+    const none = generateProgram(prof('memo'), START);
+    expect(warm(generateProgram(prof('memo', { correctives: [] }), START), 0, 'lun')).toEqual(warm(none, 0, 'lun'));
+    expect(warm(generateProgram(prof('memo', { correctives: ['gato-vaca', 'rotacion-toracica', 'circulos-hombros'] }), START), 0, 'lun').length).toBe(warm(none, 0, 'lun').length + 2);
+  });
+  it('un id desconocido no rompe el plan', () => { expect(() => generateProgram(prof('memo', { correctives: ['no-existe'] }), START)).not.toThrow(); });
+});

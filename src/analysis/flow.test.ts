@@ -10,7 +10,7 @@ const mem = () => { const m = new Map<string, string>(); return { getItem: (k: s
 const eq = { dumbbells: [4, 6, 8, 10].map((kg) => ({ kg, pairs: 1, adjustable: false })), barbell: null, mat: true, bench: true, chair: true, space: [3, 1.5] as [number, number] };
 const profile = () => ({ ...defaultProfile('memo'), equipment: eq, onboardedAt: '2026-12-01' });
 const m = (id: string, date: string): Measurement => ({ id, profile: 'memo', date, front: null, side: null, back: null, reliable: true, indices: { hombroCintura: 1.5 } });
-const report: Report = { resumen: 'Buen avance.', zonas: [{ zona: 'espalda', prioridad: 'alta', tipo: 'crecer' }], observaciones_postura: [], enfasis_sugerido: { espalda: 1.2 }, advertencias: [] };
+const report: Report = { resumen: 'Buen avance.', zonas: [{ zona: 'espalda', nivel_relativo: 70, vista: 'trasera', prioridad: 'alta', tipo: 'crecer' }], postura: [], musculo: [], observaciones_postura: [], enfasis_sugerido: { espalda: 1.2 }, advertencias: [] };
 const photos = async () => ({ front: '/9j/AA', side: '/9j/AA', back: '/9j/AA' });
 
 function setup() { const repo = createLocalRepo(mem()); repo.saveProfile(profile()); repo.saveMeasurement(m('old', '2026-12-07')); repo.saveMeasurement(m('cur', '2026-12-21')); return repo; }

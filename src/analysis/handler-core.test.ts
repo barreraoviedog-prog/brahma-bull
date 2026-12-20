@@ -7,7 +7,7 @@ const req = (): AnalyzeRequest => ({
   current: { date: '2026-12-21', reliable: true, indices: { hombroCintura: 1.5 } }, history: [],
   images: { front: img, side: img, back: img },
 });
-const goodJson = JSON.stringify({ resumen: 'Buen avance, sigue así.', zonas: [{ zona: 'espalda', prioridad: 'alta', tipo: 'crecer' }], observaciones_postura: [], enfasis_sugerido: { espalda: 1.2 }, advertencias: [] });
+const goodJson = JSON.stringify({ resumen: 'Buen avance, sigue así.', zonas: [{ zona: 'espalda', nivel_relativo: 70, vista: 'trasera', prioridad: 'alta', tipo: 'crecer' }], observaciones_postura: [], enfasis_sugerido: { espalda: 1.2 }, advertencias: [] });
 
 describe('handleAnalyze', () => {
   it('camino feliz: llama al modelo con las 3 imágenes en orden y devuelve el informe validado', async () => {
