@@ -26,6 +26,7 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync('supabase/migrations/0001_init.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/0003_measurements.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/0004_analyses.sql', 'utf8'));
 });
 
 describe('RLS por hogar', () => {
@@ -92,5 +93,15 @@ describe('RLS por hogar', () => {
     await expect(as(A, `insert into measurements (profile_id, client_id, date, waist_cm) values ($1,'y','2026-12-21',500)`, [pA])).rejects.toThrow();
     await expectDenied(as(null, 'select * from measurements'));
     const d = await as(B, `delete from measurements where profile_id = $1`, [pA]); expect(d.affectedRows).toBe(0);
+  });
+  it('análisis: aislados por hogar, uno por medición y el programa puede apuntar a él', async () => {
+    const ins = `insert into analyses (profile_id, measurement_client_id, report, model) values ($1,'m1','{"resumen":"ok"}','claude-sonnet-5-5') on conflict (profile_id, measurement_client_id) do update set report = excluded.report returning id`;
+    const id = ((await as(A, ins, [pA])).rows[0] as any).id; await as(A, ins, [pA]);
+    expect(((await as(A, 'select count(*)::int as n from analyses')).rows[0] as any).n).toBe(1);
+    expect(((await as(B, 'select count(*)::int as n from analyses')).rows[0] as any).n).toBe(0);
+    await expectDenied(as(A, `insert into analyses (profile_id, measurement_client_id, report, model) values ($1,'x','{}','m')`, [pB]));
+    await expectDenied(as(null, 'select * from analyses'));
+    await as(A, `insert into programs (profile_id, start_date, weeks, analysis_id) values ($1,'2026-12-21','[]',$2) on conflict (profile_id) do update set analysis_id = excluded.analysis_id`, [pA, id]);
+    expect(((await as(A, 'select analysis_id from programs where profile_id = $1', [pA])).rows[0] as any).analysis_id).toBe(id);
   });
 });
