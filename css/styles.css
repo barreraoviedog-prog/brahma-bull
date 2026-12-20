@@ -259,3 +259,25 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .anim { will-change: transform; } .anim .arrows { display: none; position: absolute; right: 30px; bottom: 24px; font-size: 90px; color: var(--hdr); }
 .anim.reduced .arrows { display: block; }
+
+/* ---- Onboarding ---- */
+.onb .plan-head h1 { font-size: 64px; color: var(--hdr); }
+.onb-h { position: absolute; left: 60px; top: 190px; font-size: 92px; color: var(--num); }
+.onb-body { position: absolute; left: 60px; top: 330px; width: 1800px; display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+.onb-row { display: flex; gap: 30px; }
+.onb-row .bigbtn { width: 880px; height: 220px; font-size: 62px; line-height: 1; justify-content: center; text-align: center; }
+.bigbtn.sel { border-color: var(--num); box-shadow: 0 0 0 4px var(--num) inset; }
+.onb-p { font-size: 36px; color: #ddd; }
+.onb-small { font-size: 30px; color: #aaa; }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; max-width: 1760px; }
+.chip { font-size: 40px; padding: 14px 34px; border: 3px solid #666; border-radius: 40px; background: #111; color: #ddd; }
+.chip.on { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+.stepper { display: flex; align-items: center; gap: 40px; } .stepper .chip { width: 130px; font-size: 70px; text-align: center; } .stepper .val { font-size: 120px; color: var(--num); min-width: 340px; text-align: center; }
+.limit { width: 1500px; font: inherit; font-size: 44px; padding: 22px 28px; border-radius: 22px; border: 3px solid #666; background: #111; color: #fff; }
+.onb-foot { position: absolute; left: 60px; right: 60px; bottom: 56px; display: flex; gap: 30px; align-items: center; }
+.onb-next { margin-left: auto; height: 130px; width: 760px; font-size: 64px; justify-content: center; }
+.pp-notes { position: absolute; left: 60px; right: 60px; bottom: 14px; font-size: 26px; color: #bbb; }
+.today small { font-size: 26px; color: #ccc; font-weight: 500; }
+
+#music-root[data-screen="plan"], #music-root[data-screen="pairPlan"], #music-root[data-screen="onb"] { top: 20px; bottom: auto; }
+.pp-notes { width: 470px; font-size: 24px; line-height: 1.15; bottom: 10px; right: auto; }

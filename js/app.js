@@ -10,6 +10,11 @@ import { startMusic, mountMusicPlayer, cache } from '../src/music/player';
 import { syncMusic, TokenExpiredError } from '../src/music/sync';
 import { requestAccessToken, createDriveClient } from '../src/music/drive';
 import { readMusicConfig } from '../src/music/config';
+import { createLocalRepo } from '../src/store/repo';
+import { todayPlan } from '../src/store/service';
+import { todayISO } from '../src/engine/calendar';
+import { coupleDay } from '../src/engine/couple';
+import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS, EMPHASIS_OPTIONS, stepHeight } from '../src/onboarding/model';
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
 
@@ -21,7 +26,10 @@ const S = { screen: 'select', profile: null, sess: null, items: null, result: nu
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const planOf = () => S.profile.plan;
+const repo = createLocalRepo();
+const FECHA = location.hash.match(/fecha=(\d{4}-\d{2}-\d{2})/)?.[1]; // #fecha=2026-12-24: pretend it is that day (testing)
+const today = () => FECHA ?? todayISO();
+const planOf = () => S.today.day; // the DayPlan of the profile for today's date (engine, SPEC §10)
 const warned = new Set();
 
 const ICON = {
@@ -123,6 +131,42 @@ const screens = {
     </div>`;
   },
 
+  onb() {
+    const o = S.onb; const d = o.draft; const who = PROFILES[o.id];
+    const chip = (act, attrs, label, on) => `<button class="chip ${on ? 'on' : ''}" data-f data-act="${act}" ${attrs}>${label}</button>`;
+    const titles = ['¿CUÁL ES TU OBJETIVO?', 'TU EQUIPO', 'TU NIVEL', 'ESTATURA (OPCIONAL)', 'LIMITACIONES O LESIONES'];
+    const bodies = [
+      `<div class="onb-row">
+         <button class="bigbtn t sm ${d.goal.includes('pecho') ? 'sel' : ''}" data-f data-act="onbPreset" data-k="pecho-espalda-brazos" data-autofocus>PERDER GRASA + PECHO, ESPALDA Y BRAZOS</button>
+         <button class="bigbtn t sm ${d.goal.includes('abdomen') ? 'sel' : ''}" data-f data-act="onbPreset" data-k="abdomen-gluteos">PERDER GRASA + ABDOMEN Y GLÚTEOS</button></div>
+       <p class="onb-p">O elige tú dónde quieres más trabajo:</p>
+       <div class="chips">${EMPHASIS_OPTIONS.map((e) => chip('onbEmph', `data-k="${e.g}"`, e.label, !!d.emphasis[e.g])).join('')}</div>`,
+      `<p class="onb-p">Mancuernas que tienes (kg, un par de cada una):</p>
+       <div class="chips">${KG_OPTIONS.map((kg) => chip('onbKg', `data-k="${kg}"`, `${kg} kg`, d.kgs.includes(kg))).join('')}</div>
+       <p class="onb-p">${d.kgs.length ? '' : 'Sin mancuernas: solo habrá ejercicios con el peso del cuerpo. '}Otros equipos:</p>
+       <div class="chips">${chip('onbTog', 'data-k="mat"', 'Colchoneta', d.mat)}${chip('onbTog', 'data-k="bench"', 'Banco', d.bench)}${chip('onbTog', 'data-k="chair"', 'Silla firme', d.chair)}${chip('onbTog', 'data-k="barbell"', 'Barra (20 kg)', d.barbell)}</div>
+       <p class="onb-small">Espacio: 3 × 1,5 m. Discos de la barra: [FALTA: se agregan después].</p>`,
+      `<div class="onb-row">
+         <button class="bigbtn t sm ${d.level === 'principiante' ? 'sel' : ''}" data-f data-act="onbLevel" data-k="principiante" data-autofocus>PRINCIPIANTE</button>
+         <button class="bigbtn t sm ${d.level === 'intermedio' ? 'sel' : ''}" data-f data-act="onbLevel" data-k="intermedio">INTERMEDIO</button></div>`,
+      `<div class="stepper"><button class="chip" data-f data-act="onbH" data-k="-1" data-autofocus>−</button>
+         <div class="val t" id="hval">${d.heightCm ? `${d.heightCm} cm` : '—'}</div><button class="chip" data-f data-act="onbH" data-k="1">+</button></div>
+       <p class="onb-small">Sirve para el índice cintura/estatura. Puedes omitirlo.</p>`,
+      `<input id="lim" class="limit" data-f type="text" maxlength="200" placeholder="Ej: dolor de rodilla izquierda (opcional)" value="${esc(d.limitations)}">
+       <p class="onb-small">Si tienes alguna condición médica, consulta a un profesional antes de empezar.</p>`,
+    ];
+    const last = o.step === 4;
+    return `<div class="screen onb">
+      <div class="plan-head"><img src="${who.bull}" alt=""><div class="sep"></div><h1 class="t">${who.name} · PASO ${o.step + 1} DE 5</h1></div>
+      <h2 class="t onb-h">${titles[o.step]}</h2>
+      <div class="onb-body">${bodies[o.step]}</div>
+      <div class="onb-foot">
+        <button class="smallbtn" data-f data-act="onbBack">${o.step === 0 ? 'Cancelar' : 'Atrás'}</button>
+        ${o.step === 3 ? '<button class="smallbtn" data-f data-act="onbSkipH">Omitir</button>' : ''}
+        <button class="bigbtn primary t sm onb-next" data-f data-act="${last ? 'onbSave' : 'onbNext'}">${last ? 'GUARDAR Y EMPEZAR' : 'SIGUIENTE'}</button>
+      </div></div>`;
+  },
+
   settings() {
     const { missing } = readMusicConfig();
     const y = S.sync;
@@ -146,8 +190,11 @@ const screens = {
       <img class="bg" src="${p.banner}" alt="">
       <div class="home-right">
         <button class="bigbtn t" data-f data-act="progress">PROGRESO</button>
-        <button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>
-        <p class="today">Hoy: <b>Plan de ejemplo · ${esc(planOf().focus)}</b></p>
+        ${planOf().kind === 'rest'
+          ? '<button class="bigbtn primary t" data-f data-act="restInfo" data-autofocus>DESCANSO</button>'
+          : '<button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>'}
+        <p class="today">Hoy: <b>${esc(planOf().focus)}</b> · Semana ${S.today.week + 1}${S.today.deload ? ' (descarga)' : ''}</p>
+        <button class="smallbtn" data-f data-act="editProfile">Editar perfil y equipo</button>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
       </div>
     </div>`;
@@ -168,7 +215,7 @@ const screens = {
     return `<div class="screen frame">
       <div class="plan-head"><img src="${p.bull}" alt=""><div class="sep"></div>
         <h1 class="t">PLAN DE HOY</h1><div class="sep"></div>
-        <h2 class="t">Ejemplo · ${esc(planOf().focus)} · ${Math.round(m.total / 60000)} min</h2></div>
+        <h2 class="t">${esc(planOf().focus)} · ${Math.round(m.total / 60000)} min</h2></div>
       <div class="plan-list">${rows}</div>
       <div class="plan-panel"><img src="${p.panel}" alt=""></div>
       <button class="start t" data-f data-act="start" data-autofocus>${ICON.play}EMPEZAR</button>
@@ -235,7 +282,7 @@ const screens = {
       <div class="home-right" style="top:230px">
         <button class="bigbtn primary t sm" data-f data-act="pairPlan" data-autofocus>ENTRENAR JUNTOS</button>
         <button class="bigbtn t sm" data-f data-act="pairProgress">PROGRESO DE AMBOS</button>
-        <p class="today">Hoy · <b style="color:#FFD400">MEMO: ${esc(PROFILES.memo.plan.focus)}</b><br><b style="color:#FF4FA3">JAHZIEL: ${esc(PROFILES.jahziel.plan.focus)}</b></p>
+        <p class="today">Hoy · <b style="color:#FFD400">MEMO: ${esc(S.pt.m.day.focus)}</b><br><b style="color:#FF4FA3">JAHZIEL: ${esc(S.pt.j.day.focus)}</b>${S.pt.couple.ok ? '' : `<br><small>${esc(restMsg())}</small>`}</p>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
       </div></div>`;
   },
@@ -260,7 +307,8 @@ const screens = {
     });
     return `<div class="screen">
       <div class="plan-head pp-head"><img src="assets/brand/logo.png" alt="" style="height:96px"><div class="sep"></div>
-        <h1 class="t">PLAN DE HOY · EN PAREJA</h1><div class="sep"></div><h2 class="t">Ejemplo · ${Math.round(m.total / 60000)} min</h2></div>
+        <h1 class="t">PLAN DE HOY · EN PAREJA</h1><div class="sep"></div><h2 class="t">${Math.round(m.total / 60000)} min</h2></div>
+      ${S.pt.couple.notes.length ? `<div class="pp-notes">${esc(S.pt.couple.notes.slice(0, 2).join(' · '))}${S.pt.couple.notes.length > 2 ? ` · +${S.pt.couple.notes.length - 2} más` : ''}</div>` : ''}
       <div class="pp-list">${html}</div>
       <button class="pstart t" data-f data-act="startPair" data-autofocus>${ICON.play}EMPEZAR JUNTOS</button>
     </div>`;
@@ -364,7 +412,7 @@ const autoIf = (c) => (c ? 'data-autofocus' : '');
 
 /* ---------- PAREJA model & control ---------- */
 function pairModel() {
-  const pairs = P.buildPairs(PROFILES.memo.plan, PROFILES.jahziel.plan, CATALOG);
+  const pairs = P.buildPairs(S.pt.couple.plans.memo, S.pt.couple.plans.jahziel, CATALOG);
   const steps = P.buildPairSteps(pairs, CATALOG);
   const per = pairs.map((p, i) => steps.filter((x) => x.kind === 'work' && x.pair === i).reduce((a, x) => a + x.targetMs, 0)
     + Math.max(p.a.restSec ?? 60, p.b.restSec ?? 60) * 1000 * p.sets);
@@ -384,6 +432,7 @@ function startPair() {
 }
 
 function endPair(finished) {
+  logPair(finished);
   window.__sessionActive = false;
   keepAwake(false);
   if (finished) { S.result = P.stats(S.pair, S.pairs); S.screen = 'pairDone'; beepGo(); } else S.screen = 'pairPlan';
@@ -475,7 +524,23 @@ function startSession() {
   render();
 }
 
+function logSolo(completed) {
+  const st = S.sess; if (!st || !st.setsDone.length) return;
+  repo.addLog({ date: today(), profile: S.profile.id, day: S.today.dayKey, week: S.today.week, completed, mode: 'solo',
+    sets: S.items.map((it, i) => ({ exerciseId: it.exerciseId, planned: it.sets, done: st.setsDone.filter((k) => k.startsWith(`${i}:`)).length, reps: it.reps, loadKg: it.loadKg })) });
+}
+function logPair(completed) {
+  const st = S.pair; if (!st) return;
+  LANES.forEach((who, l) => {
+    if (!st.done[l].length) return;
+    const t = S.pt[who === 'memo' ? 'm' : 'j'];
+    repo.addLog({ date: today(), profile: who, day: t.dayKey, week: t.week, completed, mode: 'pareja',
+      sets: S.pairs.map((p, i) => ({ it: l ? p.b : p.a, i })).filter((x) => !x.it.filler)
+        .map(({ it, i }) => ({ exerciseId: it.exerciseId, planned: it.sets, done: st.done[l].filter((k) => k.startsWith(`${i}:`)).length, reps: it.reps, loadKg: it.loadKg })) });
+  });
+}
 function endSession(finished) {
+  logSolo(finished);
   window.__sessionActive = false;
   keepAwake(false);
   if (finished) {
@@ -543,9 +608,54 @@ setInterval(() => {
   }
 }, 100);
 
+
+/* ---------- onboarding (SPEC §6) ---------- */
+function startOnb(id) {
+  S.profile = PROFILES[id];
+  S.onb = { id, step: 0, draft: newDraft(id, repo.getProfile(id)) };
+  S.screen = 'onb'; render();
+}
+const lvls = () => ({ memo: repo.getProfile('memo')?.level ?? 'principiante', jahziel: repo.getProfile('jahziel')?.level ?? 'principiante' });
+function restMsg() {
+  const r = S.pt.couple.resting ?? [];
+  const nm = r.map((w) => PROFILES[w].name).join(' y ');
+  return `${nm} ${r.length > 1 ? 'no entrenan' : 'no entrena'} fuerza hoy (descanso o movilidad). Cada uno sigue su día.`;
+}
+function onbActions() {
+  const set = (fn) => { S.onb.draft = fn(S.onb.draft); render(); };
+  return {
+    onbPreset: (d) => set((x) => applyPreset(x, d.k)),
+    onbEmph: (d) => set((x) => toggleEmphasis(x, d.k)),
+    onbKg: (d) => set((x) => toggleKg(x, Number(d.k))),
+    onbTog: (d) => set((x) => ({ ...x, [d.k]: !x[d.k] })),
+    onbLevel: (d) => set((x) => ({ ...x, level: d.k })),
+    onbH: (d) => set((x) => ({ ...x, heightCm: stepHeight(x.heightCm, Number(d.k)) })),
+    onbSkipH() { S.onb.draft = { ...S.onb.draft, heightCm: undefined }; actions.onbNext(); },
+    onbNext() { S.onb.step = Math.min(4, S.onb.step + 1); render(); },
+    onbBack() { if (S.onb.step === 0) { S.onb = null; S.profile = null; S.screen = 'select'; render(); } else { S.onb.step -= 1; render(); } },
+    onbSave() {
+      const id = S.onb.id;
+      repo.saveProfile(toProfile(S.onb.draft, today()));
+      repo.clearProgram(id); // equipment/level changed ⇒ new 4-week program
+      S.onb = null;
+      actions.pick({ id });
+      toast('Perfil guardado · programa de 4 semanas listo');
+    },
+  };
+}
+
 /* ---------- actions ---------- */
 const actions = {
-  pick(d) { S.profile = PROFILES[d.id]; S.last = d.id; S.screen = 'home'; render(); startMusic(d.id); },
+  pick(d) {
+    S.last = d.id; S.profile = PROFILES[d.id];
+    startMusic(d.id);
+    S.today = todayPlan(repo, d.id, today());
+    if (!S.today) { startOnb(d.id); return; } // first time: onboarding (SPEC §6)
+    S.screen = 'home'; render();
+  },
+  restInfo() { toast('Hoy toca descanso total. Mañana sigue el plan 💪'); },
+  editProfile() { startOnb(S.profile.id); },
+  ...onbActions(),
   settings() { S.screen = 'settings'; render(); refreshLib(); },
   settingsBack() { S.screen = 'select'; render(); },
   sync() { runSync(); },
@@ -560,12 +670,18 @@ const actions = {
   skip() { if (S.screen === 'pairSession') applyPair(P.skip); else apply(skip); },
   listo() { apply(listo); },
   plus() { if (S.screen === 'pairSession') applyPair(P.addRest); else apply(addRest); },
-  finish() { S.screen = 'home'; render(); },
-  pickPair() { S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); startMusic('pair'); },
+  finish() { S.today = todayPlan(repo, S.profile.id, today()); S.screen = 'home'; render(); },
+  pickPair() {
+    const m = todayPlan(repo, 'memo', today()); const j = todayPlan(repo, 'jahziel', today());
+    const missing = !m ? 'memo' : !j ? 'jahziel' : null;
+    if (missing) { toast(`Primero completa el perfil de ${PROFILES[missing].name}`); setTimeout(() => startOnb(missing), 900); return; }
+    S.pt = { m, j, couple: coupleDay(m.day, j.day, lvls()) };
+    S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); startMusic('pair');
+  },
   pairProgress() { toast('PROGRESO DE AMBOS llega en la fase 5 (medición con fotos)'); },
-  pairPlan() { S.screen = 'pairPlan'; render(); },
+  pairPlan() { if (!S.pt.couple.ok) { toast(restMsg()); return; } S.screen = 'pairPlan'; render(); },
   startPair() { startPair(); },
-  pairFinish() { S.screen = 'pairHome'; render(); },
+  pairFinish() { S.pt = { ...S.pt, m: todayPlan(repo, 'memo', today()), j: todayPlan(repo, 'jahziel', today()) }; S.pt.couple = coupleDay(S.pt.m.day, S.pt.j.day, lvls()); S.screen = 'pairHome'; render(); },
   plisto(d) { applyPair((s) => P.listo(s, Number(d.lane))); },
 };
 
@@ -577,6 +693,7 @@ stage.addEventListener('click', (e) => {
 
 function back() {
   if (S.screen === 'settings') actions.settingsBack();
+  else if (S.screen === 'onb') actions.onbBack();
   else if (S.screen === 'home') actions.switch();
   else if (S.screen === 'plan') { S.screen = 'home'; render(); }
   else if (S.screen === 'done') actions.finish();
@@ -585,8 +702,10 @@ function back() {
   else if (S.screen === 'pairDone') actions.pairFinish();
 }
 
+stage.addEventListener('input', (e) => { if (e.target.id === 'lim' && S.onb) S.onb.draft.limitations = e.target.value; });
 window.addEventListener('keydown', (e) => {
   unlock();
+  if (e.target?.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); return; } // typing: arrows/keys belong to the field
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const pairMode = S.screen === 'pairSession' && S.pair;
   const running = (S.screen === 'session' && S.sess && !S.sess.paused) || (pairMode && !S.pair.paused);

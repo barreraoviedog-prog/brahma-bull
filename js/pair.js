@@ -28,7 +28,10 @@ export function buildPairs(planA, planB, catalog) {
     const label = (planA ?? planB).blocks.find((b) => b.key === key)?.label ?? key.toUpperCase();
     if (TOGETHER.has(key)) {
       const shared = A.length >= B.length ? A : B; // same exercises for both
-      shared.forEach((it) => pairs.push(mkPair(key, label, fit(it, catalog), fit(it, catalog), true)));
+      shared.forEach((it) => {
+        const lane = (l) => (it.perLane ? { ...it, exerciseId: it.perLane[l] } : it); // each person's level version (SPEC §10.3.1)
+        pairs.push(mkPair(key, label, fit(lane(0), catalog), fit(lane(1), catalog), true));
+      });
     } else {
       const n = Math.max(A.length, B.length);
       for (let i = 0; i < n; i++) {

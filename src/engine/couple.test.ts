@@ -12,6 +12,21 @@ const P = (id: 'memo' | 'jahziel'): ProfileData => ({ ...defaultProfile(id), lev
 const A = generateProgram(P('memo'), '2026-12-21'); const B = generateProgram(P('jahziel'), '2026-12-21');
 const ids = (d: DayPlan) => d.blocks.flatMap((b) => b.items.map((i) => i.exerciseId));
 
+describe('calentamiento compartido por nivel', () => {
+  it('mismos ejercicios para los dos; flexiones normales para intermedio y de rodillas para principiante', () => {
+    const r = coupleDay(A.weeks[0].days.lun, B.weeks[0].days.lun, { memo: 'intermedio', jahziel: 'principiante' });
+    const warmA = r.plans!.memo.blocks[0].items.map((i) => i.exerciseId); const warmB = r.plans!.jahziel.blocks[0].items.map((i) => i.exerciseId);
+    expect(warmA).toEqual(warmB);
+    const pairs = buildPairs(r.plans!.memo, r.plans!.jahziel, CATALOG);
+    const fl = pairs.find((p: any) => p.block === 'calentamiento' && p.a.exerciseId.startsWith('flexiones'));
+    expect([fl!.a.exerciseId, fl!.b.exerciseId]).toEqual(['flexiones', 'flexiones-rodillas']);
+  });
+  it('si los dos son del mismo nivel no hay variante por carril', () => {
+    const r = coupleDay(A.weeks[0].days.lun, B.weeks[0].days.lun, { memo: 'intermedio', jahziel: 'intermedio' });
+    for (const i of r.plans!.memo.blocks[0].items) expect(i.perLane).toBeUndefined();
+  });
+});
+
 describe('coupleDay', () => {
   it('un perfil en descanso total ⇒ no hay sesión de pareja y dice quién descansa', () => {
     const r = coupleDay(A.weeks[0].days.dom, B.weeks[0].days.lun);

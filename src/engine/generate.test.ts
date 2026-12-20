@@ -45,6 +45,15 @@ describe('estructura', () => {
   });
 });
 
+describe('sin repetidos (también intermedio: flexiones en calentamiento y en fuerza)', () => {
+  it('ningún ejercicio se repite en un día para ningún nivel ni perfil', () => {
+    for (const id of ['memo', 'jahziel'] as const) for (const level of ['principiante', 'intermedio'] as const) {
+      const p = generateProgram(prof(id, { level }), START);
+      for (const w of p.weeks) for (const d of Object.values(w.days)) { const ids = d.blocks.flatMap((b) => b.items.map((i) => i.exerciseId)); expect(new Set(ids).size, `${id} ${level} ${d.focus}`).toBe(ids.length); }
+    }
+  });
+});
+
 describe('equipamiento', () => {
   it('nunca propone un peso que no existe en equipment', () => {
     const l = [5, 9, 14];

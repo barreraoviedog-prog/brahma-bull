@@ -57,8 +57,8 @@ function usable(e: Exercise, c: Ctx): boolean {
 }
 function withBench(e: Exercise, c: Ctx): Exercise | null {
   if (!e.requiereBanco || c.hasBench) return e;
-  const v = e.variantes?.sinBanco && EXERCISES[e.variantes.sinBanco];
-  return v ?? null;
+  const v = e.variantes?.sinBanco;
+  return v ? EXERCISES[v] : null;
 }
 function candidates(group: Group, c: Ctx, offset: number): Exercise[] {
   const pool = ALL_EXERCISES.filter((e) => e.tipo === 'fuerza' && e.musculos.includes(group));
@@ -114,7 +114,8 @@ function mobility(c: Ctx): Block {
 function buildDay(tpl: DayTpl, c: Ctx, week: number): DayPlan {
   if (tpl.kind === 'rest') return { key: 'rest', focus: tpl.focus, kind: 'rest', blocks: [] };
   if (tpl.kind === 'active-rest') return { key: 'mov', focus: tpl.focus, kind: 'active-rest', blocks: [mobility(c)] };
-  const used = new Set<string>();
+  const warm = warmup(tpl, c);
+  const used = new Set<string>(warm.items.map((i) => i.exerciseId));
   const items: Item[] = [];
   for (const g of tpl.slots ?? []) {
     for (const cand of candidates(g, c, tpl.offset ?? 0)) {
@@ -124,7 +125,6 @@ function buildDay(tpl: DayTpl, c: Ctx, week: number): DayPlan {
       used.add(e.id); items.push(strengthItem(e, c, week)); break;
     }
   }
-  const warm = warmup(tpl, c);
   const blocks: Block[] = [warm];
   if (items.length) blocks.push({ key: 'fuerza', label: 'FUERZA', items });
   blocks.push(hiit(tpl, c, new Set([...used, ...warm.items.map((i) => i.exerciseId)])));

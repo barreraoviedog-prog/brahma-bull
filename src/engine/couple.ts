@@ -1,5 +1,26 @@
 import { EXERCISES } from './exercises';
-import type { DayPlan, Item, ProfileId } from './types';
+import type { DayPlan, Item, Level, ProfileId } from './types';
+
+/** Level version of a shared warm-up exercise (SPEC §10.3.1: "flexiones de rodillas en el nivel principiante"). */
+const FOR_LEVEL: Record<Level, Record<string, string>> = { principiante: { flexiones: 'flexiones-rodillas' }, intermedio: { 'flexiones-rodillas': 'flexiones' } };
+const forLevel = (id: string, lvl: Level) => FOR_LEVEL[lvl][id] ?? id;
+
+/** Warm-up and HIIT are shared: both do the same exercises, each in their own level version. */
+function unifyShared(memo: DayPlan, jahziel: DayPlan, levels: Record<ProfileId, Level>): [DayPlan, DayPlan] {
+  const A = { ...memo, blocks: memo.blocks.map((b) => ({ ...b, items: [...b.items] })) };
+  const B = { ...jahziel, blocks: jahziel.blocks.map((b) => ({ ...b, items: [...b.items] })) };
+  for (const key of ['calentamiento', 'hiit'] as const) {
+    const a = A.blocks.find((b) => b.key === key); const b = B.blocks.find((x) => x.key === key);
+    if (!a || !b) continue;
+    const src = a.items.length >= b.items.length ? a : b;
+    const mk = (it: Item): Item => {
+      const m = forLevel(it.exerciseId, levels.memo); const j = forLevel(it.exerciseId, levels.jahziel);
+      return { ...it, exerciseId: m, ...(m !== j ? { perLane: [m, j] as [string, string] } : {}) };
+    };
+    a.items = src.items.map(mk); b.items = a.items.map((it) => ({ ...it }));
+  }
+  return [A, B];
+}
 
 export interface CoupleResult {
   ok: boolean;
@@ -24,17 +45,18 @@ function adaptSpace(plan: DayPlan, who: string, notes: string[]): DayPlan {
       }
       if (used.has(id)) continue;                       // never repeat an exercise inside a day
       used.add(id);
-      blocks[bi].items.push({ ...it, exerciseId: id });
+      blocks[bi].items.push(id === it.exerciseId ? { ...it } : { ...it, exerciseId: id, perLane: undefined });
     }
   });
   return { ...plan, blocks: blocks.filter((b) => b.items.length) };
 }
 
-export function coupleDay(memo: DayPlan, jahziel: DayPlan): CoupleResult {
+export function coupleDay(memo: DayPlan, jahziel: DayPlan, levels: Record<ProfileId, Level> = { memo: 'principiante', jahziel: 'principiante' }): CoupleResult {
   const resting: ProfileId[] = [];
   if (memo.kind !== 'training') resting.push('memo');
   if (jahziel.kind !== 'training') resting.push('jahziel');
   if (resting.length) return { ok: false, resting, notes: [] };
   const notes: string[] = [];
-  return { ok: true, plans: { memo: adaptSpace(memo, 'MEMO', notes), jahziel: adaptSpace(jahziel, 'JAHZIEL', notes) }, notes };
+  const [A, B] = unifyShared(memo, jahziel, levels);
+  return { ok: true, plans: { memo: adaptSpace(A, 'MEMO', notes), jahziel: adaptSpace(B, 'JAHZIEL', notes) }, notes };
 }

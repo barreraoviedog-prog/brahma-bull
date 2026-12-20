@@ -17,3 +17,9 @@ Notas: el permiso es `drive.readonly` (Google no ofrece uno limitado a carpetas;
 
 ## Desarrollo
 `npm run dev` · `npm test` · `npm run build`
+
+## Fase 3 · Programa, calendario y onboarding
+- Al elegir un perfil por primera vez se abre el onboarding (objetivo, equipo, nivel, estatura, limitaciones). Se edita después con "Editar perfil y equipo" en el Inicio.
+- El motor (`src/engine/`) genera un programa de 4 semanas (la 4 es de descarga) y el día mostrado sale de la fecha en `America/Santiago`. Para probar otro día: `#fecha=2026-12-24` en la URL (y `#rapido` acelera el reloj).
+- Los datos se guardan en el dispositivo (`localStorage`); en la fase 4 pasan a Supabase.
+- Cuadros de ejercicios que faltan: `docs/cuadros-faltantes.md`.

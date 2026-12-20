@@ -22,7 +22,7 @@ export interface Equipment {
   space: [number, number];
 }
 
-export interface Item { exerciseId: string; sets: number; reps?: number; workSec?: number; restSec: number; load?: string; loadKg?: number }
+export interface Item { exerciseId: string; sets: number; reps?: number; workSec?: number; restSec: number; load?: string; loadKg?: number; perLane?: [string, string] }
 export interface Block { key: 'calentamiento' | 'fuerza' | 'hiit' | 'movilidad'; label: string; items: Item[] }
 export interface DayPlan { key: string; focus: string; kind: 'training' | 'active-rest' | 'rest'; blocks: Block[]; notes?: string[] }
 
