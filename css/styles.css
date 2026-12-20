@@ -281,3 +281,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 #music-root[data-screen="plan"], #music-root[data-screen="pairPlan"], #music-root[data-screen="onb"] { top: 20px; bottom: auto; }
 .pp-notes { width: 470px; font-size: 24px; line-height: 1.15; bottom: 10px; right: auto; }
+.acc-card { position: absolute; left: 1230px; top: 220px; width: 630px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.acc-h { font-size: 56px; color: var(--hdr); }
+.acc-in { width: 600px; font-size: 38px; }
+.acc-status { font-size: 30px; min-height: 40px; }

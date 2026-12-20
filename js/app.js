@@ -12,6 +12,8 @@ import { requestAccessToken, createDriveClient } from '../src/music/drive';
 import { readMusicConfig } from '../src/music/config';
 import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
+import { createAccount } from '../src/cloud/account';
+import { readCloudConfig } from '../src/cloud/config';
 import { todayISO } from '../src/engine/calendar';
 import { coupleDay } from '../src/engine/couple';
 import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS, EMPHASIS_OPTIONS, stepHeight } from '../src/onboarding/model';
@@ -27,6 +29,12 @@ const S = { screen: 'select', profile: null, sess: null, items: null, result: nu
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const repo = createLocalRepo();
+/* Cuenta y respaldo (fase 4): optional; without Supabase settings the app stays local-only. */
+let accSignedIn = false;
+const account = createAccount({ repo, cfg: readCloudConfig(), onChange: (st) => {
+  const el = stage.querySelector('#acc-status'); if (el) el.textContent = st.text;
+  if (st.signedIn !== accSignedIn) { accSignedIn = st.signedIn; if (S.screen === 'settings') { render(); refreshLib(); } }
+} });
 const FECHA = location.hash.match(/fecha=(\d{4}-\d{2}-\d{2})/)?.[1]; // #fecha=2026-12-24: pretend it is that day (testing)
 const today = () => FECHA ?? todayISO();
 const planOf = () => S.today.day; // the DayPlan of the profile for today's date (engine, SPEC §10)
@@ -169,10 +177,10 @@ const screens = {
 
   settings() {
     const { missing } = readMusicConfig();
-    const y = S.sync;
+    const y = S.sync; const A = account.state;
     return `<div class="screen settings">
       <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL" style="left:60px;top:40px;height:110px">
-      <h1 class="t set-h">AJUSTES · MÚSICA</h1>
+      <h1 class="t set-h">AJUSTES</h1>
       <div class="set-card">
         <p class="set-p">Tus MP3 se descargan de Google Drive a este dispositivo (solo lectura) y se reproducen sin internet.
           Tema de entrada: el archivo que empieza por <b>tema-entrada</b>. El resto es la playlist.</p>
@@ -181,6 +189,17 @@ const screens = {
         <p id="sync-status" class="set-status">${esc(syncText())}</p>
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
+      </div>
+      <div class="acc-card">
+        <h2 class="t acc-h">CUENTA Y RESPALDO</h2>
+        ${!A.configured ? `<p class="set-warn">[FALTA: VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY] Sin esto, tus datos quedan solo en este dispositivo.</p>`
+          : A.signedIn ? `<p class="set-p">Tus perfiles, programas y registros se respaldan solos al terminar cada sesión.</p>
+            <button class="bigbtn primary t sm" data-f data-act="accSync" ${A.busy ? 'disabled' : ''}>RESPALDAR AHORA</button>
+            <button class="smallbtn" data-f data-act="accOut">Cerrar sesión</button>`
+          : `<p class="set-p">Entra con tu correo para respaldar y usar el mismo plan en el celular y la TV. Te enviamos un enlace; no hay contraseña.</p>
+            <input id="acc-email" class="limit acc-in" data-f type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl">
+            <button class="bigbtn primary t sm" data-f data-act="accLink" ${A.busy ? 'disabled' : ''}>ENVIAR ENLACE</button>`}
+        <p id="acc-status" class="set-status acc-status">${esc(A.text)}</p>
       </div></div>`;
   },
 
@@ -438,6 +457,7 @@ function endPair(finished) {
   if (finished) { S.result = P.stats(S.pair, S.pairs); S.screen = 'pairDone'; beepGo(); } else S.screen = 'pairPlan';
   S.pair = null;
   render();
+  void account.syncNow();
 }
 
 function applyPair(fn) {
@@ -553,6 +573,7 @@ function endSession(finished) {
   }
   S.sess = null;
   render();
+  void account.syncNow();
 }
 
 /** Apply a pure transition and repaint only if the step changed. */
@@ -660,6 +681,9 @@ const actions = {
   settings() { S.screen = 'settings'; render(); refreshLib(); },
   settingsBack() { S.screen = 'select'; render(); },
   sync() { runSync(); },
+  accLink() { account.sendLink(stage.querySelector('#acc-email')?.value ?? ''); },
+  accSync() { account.syncNow(); },
+  accOut() { account.signOut(); },
   switch() { S.profile = null; S.screen = 'select'; render(); },
   progress() { toast('PROGRESO (fotos y medición) llega en la fase 5'); },
   plan() { S.screen = 'plan'; render(); },
@@ -744,6 +768,7 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 mountMusicPlayer(musicRoot);
+void account.init();
 fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); });
 render();
 

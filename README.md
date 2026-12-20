@@ -23,3 +23,19 @@ Notas: el permiso es `drive.readonly` (Google no ofrece uno limitado a carpetas;
 - El motor (`src/engine/`) genera un programa de 4 semanas (la 4 es de descarga) y el día mostrado sale de la fecha en `America/Santiago`. Para probar otro día: `#fecha=2026-12-24` en la URL (y `#rapido` acelera el reloj).
 - Los datos se guardan en el dispositivo (`localStorage`); en la fase 4 pasan a Supabase.
 - Cuadros de ejercicios que faltan: `docs/cuadros-faltantes.md`.
+
+## Fase 4 · Cuenta y respaldo (Supabase)
+
+Opcional: sin estas variables la app funciona igual, solo en el dispositivo.
+
+1. Crea un proyecto en supabase.com. En **Authentication → URL Configuration** agrega la dirección donde alojas la app (la misma HTTPS del paso de despliegue) como *Site URL* y *Redirect URL*.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/0001_init.sql` y `supabase/migrations/0002_storage.sql`.
+3. Copia *Project URL* y la clave **anon** (Settings → API) en `.env.local`:
+   ```
+   VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+   VITE_SUPABASE_ANON_KEY=...
+   ```
+   Nunca pongas la clave `service_role` en el frontend.
+4. Vuelve a construir (`npm run build`) y despliega. En **Ajustes → Cuenta y respaldo** escribe tu correo, abre el enlace que llega y la app respalda sola al terminar cada sesión.
+
+Cómo funciona: cada hogar (cuenta) ve solo sus filas (RLS, probado en `src/cloud/rls.test.ts` con Postgres en WASM). Perfil y programa: gana la edición más reciente. Registros: unión por id, sin duplicar. Si no hay internet, todo queda en el dispositivo y se sube después. El bucket `body-photos` queda privado (URLs firmadas de 5 min) para la fase 5.
