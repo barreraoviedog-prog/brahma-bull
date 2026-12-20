@@ -68,3 +68,15 @@ Opcional: `supabase secrets set ANTHROPIC_MODEL=<modelo con visión>` (por defec
 Si cambias `src/analysis/report-core.ts` o `handler-core.ts`, ejecuta `node scripts/sync-function.mjs` para copiarlos a `supabase/functions/_shared/` (un test avisa si quedan desfasados).
 
 Sin probar desde esta sesión: la llamada real a Anthropic y el despliegue en Supabase (no hay acceso a esos hosts ni Deno); la función `index.ts` no se pudo ejecutar localmente.
+
+## Fase 7 · PWA y pulido
+
+- **Instalable**: manifest con íconos 192/512 (`any` y `maskable`), sin orientación forzada. En el celular: abrir la URL HTTPS → "Instalar app / Agregar a pantalla de inicio".
+- **Sin internet**: `npm run build` genera `dist/sw.js` (versionado por hash) que precachea la app, los avatares y las fuentes (3,4 MB). Tras la primera carga, abrir la app y hacer una sesión completa funciona sin conexión. Una versión nueva se activa al reabrir la app, nunca a mitad de una sesión. La música tiene su propia caché y el service worker no la toca.
+- **Medición sin internet**: el modelo y el wasm (~22 MB) se bajan aparte con **Ajustes → Medición sin internet → Preparar**.
+- **Fuentes** Barlow empaquetadas (no depende de Google Fonts).
+- **Aviso semanal**: en el inicio del perfil aparece "Toca medirte esta semana" mientras no haya una medición de la semana (lunes a domingo).
+- **Sin PIN ni login por QR**: la app es de uso exclusivo de Memo y su pareja; se entra eligiendo el perfil. (Decisión del usuario.)
+- Accesibilidad: todo lo navegable tiene nombre y foco visible; se respeta `prefers-reduced-motion`; el texto principal es ≥ 28 px (algunos textos secundarios densos quedan en 24–26 px).
+
+Sin probar desde esta sesión: instalación en un celular o TV reales y Lighthouse completo (solo se validó el manifest por reglas y el modo sin internet con Playwright).

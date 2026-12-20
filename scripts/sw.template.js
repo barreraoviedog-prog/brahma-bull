@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request; const u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return; // Google / Drive / Supabase go to the network
   e.respondWith((async () => {
-    const hit = await caches.match(r, { ignoreSearch: true });
+    const hit = await caches.match(r, { ignoreSearch: true, ignoreVary: true }) // fonts load in CORS mode (Origin header): without ignoreVary a 'Vary: Origin' response misses offline;
     if (hit) return hit;
     try { return await fetch(r); }
     catch {

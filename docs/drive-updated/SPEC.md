@@ -60,7 +60,7 @@ La primera vez que se entra a un perfil, antes del Inicio, aparece el **Onboardi
 
 ### 3.1 Selección de perfil (`design-refs/00-seleccion-perfil.png`)
 - Logo arriba y **tres tarjetas**: MEMO (marco rojo/amarillo), **PAREJA** al centro (los dos avatares juntos, marco mitad rojo/amarillo y mitad rosado/violeta) y JAHZIEL (marco rosado/violeta).
-- PIN de 4 dígitos opcional por perfil. PAREJA no pide PIN si ninguno de los dos perfiles lo tiene; si alguno lo tiene, pide ese PIN.
+- **Sin PIN**: la app es de uso exclusivo de Memo y su pareja; se entra eligiendo el perfil (decisión del usuario, fase 7).
 - **Al elegir una tarjeta empieza a sonar su canción** (§8.1). El clic cuenta como gesto del usuario, así que el navegador permite el autoplay.
 - PAREJA solo se habilita cuando **los dos perfiles completaron su onboarding**. Si falta alguno, la tarjeta muestra "Falta configurar a …".
 
@@ -511,4 +511,3 @@ brahma-bull/
 - Las fotos corporales son datos sensibles: bucket privado, URLs firmadas cortas, borrado completo bajo demanda y nada de fotos en logs ni analítica.
 - Las imágenes se envían a la API de Anthropic solo al pulsar ANÁLISIS, y la pantalla lo informa.
 - Las claves (Anthropic, Supabase service role) viven solo en los secrets de la Edge Function.
-- El PIN de perfil se guarda con hash (bcrypt/argon2 en la Edge Function, o `crypto.subtle` con sal en el cliente).

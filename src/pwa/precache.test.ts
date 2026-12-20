@@ -26,6 +26,7 @@ describe('renderSw', () => {
     expect(out).toContain('const VERSION = "abc123"'); expect(out).toContain('["./","index.html"]'); expect(out).not.toContain('__');
     expect(() => new Function(out)).not.toThrow();
   });
+  it('las fuentes (modo CORS) se sirven offline: la coincidencia ignora Vary', () => { expect(out).toContain('ignoreVary: true'); });
   it('reglas de seguridad: ignora otros orígenes, no usa skipWaiting y no toca la caché de música', () => {
     expect(out).toContain('u.origin !== location.origin'); expect(out).not.toMatch(/skipWaiting\(/); expect(out).not.toMatch(/caches\.(open|delete)\([^)]*music/);
   });
