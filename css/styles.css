@@ -460,3 +460,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pt .ph-title { left: 0; right: 0; text-align: center; top: 30px; font-size: 120px; }
 .pt .ph-img { top: 190px; width: 500px; height: 580px; } .pt .ph-a { left: 30px; } .pt .ph-b { left: 550px; }
 .pt .ph-img + .home-right, .pt .home-right[style] { top: 810px !important; }
+
+/* ---- Primeros pasos ---- */
+.fs-list { position: absolute; left: 60px; top: 180px; width: 1330px; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.fs { display: flex; gap: 24px; align-items: center; padding: 10px 24px; border-radius: 20px; border: 3px solid #333; background: #111; }
+.fs i { font-style: normal; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; flex: none; background: #333; color: #bbb; }
+.fs b { display: block; font-size: 38px; } .fs span { display: block; font-size: 27px; line-height: 1.25; color: #ccc; margin-top: 4px; font-weight: 500; }
+.fs.ok { border-color: #2fbf5b; } .fs.ok i { background: #2fbf5b; color: #04210e; }
+.fs.bad { border-color: #ff5a5a; } .fs.bad i { background: #ff5a5a; color: #2a0000; }
+.fs-act { position: absolute; left: 1440px; top: 190px; width: 430px; display: flex; flex-direction: column; gap: 24px; } .fs-act .bigbtn { width: 430px; height: 130px; font-size: 46px; justify-content: center; padding: 0; }
+.fs-note { position: absolute; left: 1440px; top: 520px; width: 430px; font-size: 28px; line-height: 1.25; }

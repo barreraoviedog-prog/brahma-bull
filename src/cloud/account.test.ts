@@ -81,4 +81,32 @@ describe('account', () => {
     c.functions.invoke.mockResolvedValueOnce({ data: { ok: false, code: 'invalid_report', message: 'x' }, error: null });
     expect(await a.analyze('memo', 'm1', {} as never)).toMatchObject({ ok: false, code: 'invalid_report' });
   });
+  describe('checkBackend (Primeros pasos)', () => {
+    const signed = async (invoke: (...a: unknown[]) => Promise<{ data: any; error: any }>) => {
+      const c = fakeClient({ user: {} }); c.functions.invoke = vi.fn(invoke);
+      const a = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => c as never, makeRemote: () => emptyRemote() });
+      await a.init(); return { a, c };
+    };
+    it('sin sesión: unknown, sin llamar a la función', async () => {
+      const c = fakeClient(null); const a = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => c as never, makeRemote: () => emptyRemote() });
+      await a.init(); expect(await a.checkBackend()).toEqual({ fn: 'unknown', hasKey: false }); expect(c.functions.invoke).not.toHaveBeenCalled();
+    });
+    it('función desplegada con la clave: ok', async () => {
+      const { a, c } = await signed(async () => ({ data: { ok: true, pong: true, hasKey: true }, error: null }));
+      expect(await a.checkBackend()).toEqual({ fn: 'ok', hasKey: true });
+      expect(JSON.stringify(c.functions.invoke.mock.calls)).not.toMatch(/@|photo|images/);
+    });
+    it('función desplegada pero sin ANTHROPIC_API_KEY: ok con hasKey=false', async () => {
+      const { a } = await signed(async () => ({ data: { ok: true, pong: true, hasKey: false }, error: null }));
+      expect(await a.checkBackend()).toEqual({ fn: 'ok', hasKey: false });
+    });
+    it('404: la función no está desplegada', async () => {
+      const { a } = await signed(async () => ({ data: null, error: { context: { status: 404 } } }));
+      expect((await a.checkBackend()).fn).toBe('missing');
+    });
+    it('otro error: error', async () => {
+      const { a } = await signed(async () => ({ data: null, error: new Error('network') }));
+      expect((await a.checkBackend()).fn).toBe('error');
+    });
+  });
 });

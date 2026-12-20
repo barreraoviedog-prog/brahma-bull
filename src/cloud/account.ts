@@ -72,5 +72,15 @@ export function createAccount(d: AccountDeps) {
     return data?.ok ? { ok: true, report: data.report } : { ok: false, code: data?.code ?? 'function_error', message: data?.message ?? 'No se pudo generar el informe ahora.' };
   }
 
-  return { state, init, syncNow, sendLink, signOut, analyze };
+  /** "Primeros pasos": is the Edge Function deployed and does it hold the Anthropic secret? Sends no photos and no personal data. */
+  async function checkBackend(): Promise<{ fn: 'unknown' | 'ok' | 'missing' | 'error'; hasKey: boolean }> {
+    if (!client || !state.signedIn) return { fn: 'unknown', hasKey: false };
+    try {
+      const { data, error } = await client.functions.invoke('analyze-body', { body: { ping: true } });
+      if (error) return { fn: (error as { context?: { status?: number } }).context?.status === 404 ? 'missing' : 'error', hasKey: false };
+      return data?.pong ? { fn: 'ok', hasKey: !!data.hasKey } : { fn: 'error', hasKey: false };
+    } catch { return { fn: 'error', hasKey: false }; }
+  }
+
+  return { state, init, syncNow, sendLink, signOut, analyze, checkBackend };
 }

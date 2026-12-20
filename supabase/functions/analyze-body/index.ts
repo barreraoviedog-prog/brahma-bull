@@ -31,8 +31,10 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await sb.auth.getUser(); if (!user) return json({ ok: false, code: 'unauthorized', message: 'Sesión inválida' }, 401);
 
-  let body: { profile?: string; measurementId?: string; request?: AnalyzeRequest };
+  let body: { profile?: string; measurementId?: string; request?: AnalyzeRequest; ping?: boolean };
   try { body = await req.json(); } catch { return json({ ok: false, code: 'bad_request', message: 'JSON inválido' }, 400); }
+  // Health check for the app's "Primeros pasos": reports only whether the secret exists, never its value.
+  if (body.ping === true) return json({ ok: true, pong: true, hasKey: !!Deno.env.get('ANTHROPIC_API_KEY') });
   const result = await handleAnalyze(body.request as AnalyzeRequest, callAnthropic);
   if (!result.ok) return json(result, result.code === 'bad_request' ? 400 : 502);
 

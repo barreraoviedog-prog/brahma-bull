@@ -26,6 +26,7 @@ import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS,
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
 import MEDIA from '../src/data/exercise-media.json';
+import { buildChecklist } from '../src/onboarding/firststeps';
 
 const stage = document.getElementById('stage');
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
@@ -40,7 +41,7 @@ const repo = createLocalRepo();
 let accSignedIn = false;
 const account = createAccount({ repo, cfg: readCloudConfig(), onChange: (st) => {
   const el = stage.querySelector('#acc-status'); if (el) el.textContent = st.text;
-  if (st.signedIn !== accSignedIn) { accSignedIn = st.signedIn; if (S.screen === 'settings') { render(); refreshLib(); } }
+  if (st.signedIn !== accSignedIn) { accSignedIn = st.signedIn; if (S.screen === 'settings') { render(); refreshLib(); } else if (S.screen === 'firstSteps') void fsCheck(); }
 } });
 const FECHA = location.hash.match(/fecha=(\d{4}-\d{2}-\d{2})/)?.[1]; // #fecha=2026-12-24: pretend it is that day (testing)
 const today = () => FECHA ?? todayISO();
@@ -291,6 +292,7 @@ const screens = {
         <p id="sync-status" class="set-status">${esc(syncText())}</p>
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
+        <button class="smallbtn" data-f data-act="firstSteps">Primeros pasos (estado de la configuración)</button>
         <p class="set-credits"><b>Créditos</b> · Imágenes de ejercicios: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
       </div>
@@ -309,6 +311,20 @@ const screens = {
         <button class="smallbtn" data-f data-act="prepOff">Preparar</button>
         <p id="off-status" class="set-status acc-status">${esc(S.off.text)}</p>
       </div></div>`;
+  },
+
+  firstSteps() {
+    const steps = buildChecklist(fsFacts());
+    const done = steps.filter((x) => x.status === 'ok').length;
+    const icon = { ok: '✓', bad: '✕', pending: '…' };
+    return `<div class="screen settings">
+      <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL" style="left:60px;top:40px;height:110px">
+      <h1 class="t set-h">PRIMEROS PASOS · ${done}/${steps.length}</h1>
+      <ol class="fs-list">${steps.map((x) => `<li class="fs ${x.status}"><i>${icon[x.status]}</i><div><b>${esc(x.title)}</b>${x.hint && x.status === 'bad' ? `<span>${esc(x.hint)}</span>` : ''}</div></li>`).join('')}</ol>
+      <div class="fs-act"><button class="bigbtn primary t sm" data-f data-act="fsRecheck" data-autofocus ${S.fs.busy ? 'disabled' : ''}>${S.fs.busy ? 'REVISANDO…' : 'VOLVER A REVISAR'}</button>
+        <button class="smallbtn" data-f data-act="fsBack">Volver a Ajustes</button></div>
+      <p class="set-credits fs-note">La clave de Anthropic vive solo en Supabase (secreto de la función). Aquí nunca se pide ni se muestra.</p>
+    </div>`;
   },
 
   home() {
@@ -551,6 +567,18 @@ const screens = {
     </div>`;
   },
 };
+
+S.fs = { fn: 'unknown', hasKey: false, busy: false };
+function fsFacts() {
+  return { googleConfigured: readMusicConfig().missing.length === 0, googleLinked: gLinked() || gValid(), songs: S.sync.lib?.length ?? 0,
+    supabaseConfigured: account.state.configured, signedIn: account.state.signedIn, fn: S.fs.fn, hasKey: S.fs.hasKey };
+}
+async function fsCheck() {
+  S.fs.busy = true; render();
+  try { await refreshLib(); } catch { /* ignore */ }
+  const r = await account.checkBackend(); S.fs.fn = r.fn; S.fs.hasKey = r.hasKey; S.fs.busy = false;
+  if (S.screen === 'firstSteps') render();
+}
 
 function ring(kind, label = 'TRABAJO') {
   return `<div class="ring ${kind}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="ar" id="arc" cx="50" cy="50" r="44" stroke-dashoffset="0"/></svg>
@@ -838,6 +866,9 @@ const actions = {
   settings() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
   prepOff() { prepOffline(); },
   settingsBack() { S.screen = 'select'; render(); },
+  firstSteps() { S.screen = 'firstSteps'; render(); void fsCheck(); },
+  fsRecheck() { void fsCheck(); },
+  fsBack() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
   sync() { runSync(false); },
   gConnect() { closeGNotice(); void runSync(false); },
   gLater() { closeGNotice(); },
@@ -906,7 +937,8 @@ function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
 function back() {
   if (stage.querySelector('#cast-ov')) { closeCast(); return; }
   if (stage.querySelector('#g-ov')) { closeGNotice(); return; }
-  if (S.screen === 'settings') actions.settingsBack();
+  if (S.screen === 'firstSteps') actions.fsBack();
+  else if (S.screen === 'settings') actions.settingsBack();
   else if (S.screen === 'progress') actions.progBack();
   else if (S.screen === 'measure') actions.measBack();
   else if (S.screen === 'evolution' || S.screen === 'result') actions.progress();

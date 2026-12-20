@@ -26,6 +26,9 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: 556225154009-ep46u5j8f3o9laf57941b6os9broi1dm.apps.googleusercontent.com
           VITE_DRIVE_FOLDER_MEMO: 1phqCb8YUsUvoJZZ5cSVnNIwTb-5vaQz3
           VITE_DRIVE_FOLDER_JAHZIEL: 1L3zJIIgStIMSS2U8nVqH6zSGNgOX4Xrr
+          # Repository variables (Settings > Secrets and variables > Actions > Variables). URL and anon key are public by design; never the service_role key.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
