@@ -21,7 +21,7 @@ export function buildMeasurement(i: BuildInput): Measurement {
   const s = i.side?.verdict.ok ? i.side.side : null;
   const b = i.back?.verdict.ok ? i.back.front : null;
   const m: Measurement = {
-    id: i.id, profile: i.profile, date: i.date, front: f, side: s, back: b,
+    id: i.id, profile: i.profile, date: i.date, front: f ? { ...f } : null, side: s ? { ...s } : null, back: b ? { ...b } : null,
     reliable: !!(f && s && b), indices: indices(f, s, i.waistCm, i.heightCm) as unknown as Record<string, number | null>,
   };
   if (i.waistCm) m.waistCm = i.waistCm;
