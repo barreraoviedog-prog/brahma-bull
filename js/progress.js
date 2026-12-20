@@ -60,7 +60,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
         <div class="m-cards">${cards}</div>
         <p class="m-protocol">Mismo lugar, luz y hora. Celular a la altura del ombligo, a 2,5–3 m, en vertical y apoyado. Ropa ajustada, fondo liso, cuerpo entero. Frontal y trasera con los brazos algo separados; de lado, con los brazos al frente o cruzados.</p>
         <div class="m-qr"><div class="m-qr-img">${qrSvg(url)}</div><span>Abre esta pantalla en el celular para usar su cámara</span></div>
-        <div class="m-actions"><p class="m-privacy">${cloudOn() ? 'Al pulsar ANÁLISIS, las 3 fotos (reducidas, sin datos de ubicación) se envían a Anthropic para generar el informe. No se guardan en la nube; solo queda el informe.' : 'Sin sesión en Cuenta y respaldo, las fotos no salen de este dispositivo y no habrá informe de IA: solo tus medidas y un plan con el énfasis por defecto.'}</p>
+        <div class="m-actions"><p class="m-privacy">${cloudOn() ? 'Al pulsar ANÁLISIS, las 3 fotos (reducidas, sin ubicación) se envían a Anthropic. No se guardan en la nube.' : 'Sin sesión, las fotos no salen de este dispositivo y no habrá informe de IA.'}</p>
           <button class="bigbtn primary t sm" data-f data-act="analyze" ${ready ? '' : 'disabled'}>ANÁLISIS</button>
           <button class="smallbtn" data-f data-act="measBack">Cancelar</button></div></div>`;
     },

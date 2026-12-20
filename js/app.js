@@ -329,13 +329,13 @@ const screens = {
   /* ======== PAREJA ======== */
   pairHome() {
     return `<div class="screen">
-      <div class="ph-title t"><span style="color:#FFD400">MEMO</span> <span style="color:#fff">&amp;</span> <span style="color:#FF4FA3">JAHZIEL</span></div>
+      <div class="ph-title t"><span class="who-m">MEMO</span> &amp; <span class="who-j">JAHZIEL</span></div>
       <div class="ph-img ph-a"><img src="${PROFILES.memo.card}" alt="MEMO"></div>
       <div class="ph-img ph-b"><img src="${PROFILES.jahziel.card}" alt="JAHZIEL"></div>
       <div class="home-right" style="top:230px">
         <button class="bigbtn primary t sm" data-f data-act="pairPlan" data-autofocus>ENTRENAR JUNTOS</button>
         <button class="bigbtn t sm" data-f data-act="pairProgress">PROGRESO DE AMBOS</button>
-        <p class="today">Hoy · <b style="color:#FFD400">MEMO: ${esc(S.pt.m.day.focus)}</b><br><b style="color:#FF4FA3">JAHZIEL: ${esc(S.pt.j.day.focus)}</b>${S.pt.couple.ok ? '' : `<br><small>${esc(restMsg())}</small>`}</p>
+        <p class="today">Hoy · <b class="who-m">MEMO: ${esc(S.pt.m.day.focus)}</b><br><b class="who-j">JAHZIEL: ${esc(S.pt.j.day.focus)}</b>${S.pt.couple.ok ? '' : `<br><small>${esc(restMsg())}</small>`}</p>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
       </div></div>`;
   },
