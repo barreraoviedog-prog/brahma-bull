@@ -516,3 +516,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cues { position: absolute; left: 1145px; top: 282px; margin: 0; padding: 0 0 0 26px; max-width: 740px; font-size: 25px; line-height: 1.22; color: #ddd; }
 
 .th video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+.pgs .pp-cols { top: 220px; } .pgs .pp-cols .pp-av { height: 190px; margin: 0; } .pgs .pp-col { gap: 14px; } .pgs .pp-col .bigbtn { width: 460px; justify-content: center; }
+.pgs .pp-cols + .prog-btns { top: 940px; left: 80px; } .pgs .pp-cols + .prog-btns .smallbtn { padding-top: 6px; padding-bottom: 6px; }

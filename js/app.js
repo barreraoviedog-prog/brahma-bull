@@ -66,18 +66,18 @@ function silhouette(color = 'var(--hdr)') {
 
 let FRAMES = {}; // manifest of delivered exercise images (public/assets/ex/manifest.json, built by `npm run frames`)
 /** Media priority: your own avatar frames → local Gym visual GIF (optional, never published) → free-exercise-db pictures → silhouette. */
+const ownFrames = (ex, who = S.profile?.id) => { const f = framesFor(FRAMES, ex.id, who); return f && f.length >= MIN_FRAMES ? f : null; };
 function exImages(ex, who = S.profile?.id) {
-  const f = framesFor(FRAMES, ex.id, who);
-  if (f) return f;
-  const m = MEDIA[ex.id];
-  if (m?.frames) return [m.frames[0], m.frames[1], m.frames[1]]; // start, end, end → the animator crossfades 1→2→3→2→1
+  const f = ownFrames(ex, who);
+  if (f) return f; // own avatar frames count only with ≥ 6 (fewer are ignored; N-frame playback is future work)
+  // free-exercise-db stills (2 frames) are NOT used to display exercises (rule: ≥ 6 frames); only own avatar frames with ≥ 6 count, see framesFor.
   if (!warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] sin animación para "${ex.id}"; usando silueta genérica`); }
   return null;
 }
 const gifOf = (ex) => MEDIA[ex.id]?.gif ?? null;
 const thumb = (ex, who) => {
-  const mv = MEDIA[ex.id]; if (!framesFor(FRAMES, ex.id, who) && mv?.video && mv.frameCount >= MIN_FRAMES) return `<video src="${mv.video}#t=1" muted playsinline preload="metadata"></video>`;
-  if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<img src="${gifOf(ex)}" alt="">`;
+  const mv = MEDIA[ex.id]; if (!ownFrames(ex, who) && mv?.video && mv.frameCount >= MIN_FRAMES) return `<video src="${mv.video}#t=1" muted playsinline preload="metadata"></video>`;
+  if (!ownFrames(ex, who) && gifOf(ex)) return `<img src="${gifOf(ex)}" alt="">`;
   const f = exImages(ex, who);
   return f ? `<img src="${f[0]}" alt="">` : silhouette();
 };
@@ -85,10 +85,10 @@ const thumb = (ex, who) => {
 /** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s (driven by src/anim), animated silhouette if frames are missing. */
 function animator(ex, { still = false } = {}, who) {
   const mv = MEDIA[ex.id];
-  if (!framesFor(FRAMES, ex.id, who) && mv?.video && mv.frameCount >= MIN_FRAMES) { // real animation (≥ 6 frames): continuous loop, L = slow motion, P = pause, ▲▼ = frame by frame
+  if (!ownFrames(ex, who) && mv?.video && mv.frameCount >= MIN_FRAMES) { // real animation (≥ 6 frames): continuous loop, L = slow motion, P = pause, ▲▼ = frame by frame
     return `<div class="anim vid"><video src="${mv.video}" loop muted playsinline ${still ? '' : 'autoplay'} preload="auto" aria-label="${esc(ex.nombre)}"></video></div>`;
   }
-  if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<div class="anim gif"><img src="${gifOf(ex)}" alt="${esc(ex.nombre)}"></div>`; // GIF loops by itself
+  if (!ownFrames(ex, who) && gifOf(ex)) return `<div class="anim gif"><img src="${gifOf(ex)}" alt="${esc(ex.nombre)}"></div>`; // GIF loops by itself
   const f = exImages(ex, who);
   const st = still ? ' data-still="1"' : '';
   if (!f) {

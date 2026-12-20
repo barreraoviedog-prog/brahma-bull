@@ -186,6 +186,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     pairProgress() {
       const col = (id) => { const ms = repo.getMeasurements(id); const l = ms[ms.length - 1]; return `<div class="pp-col" data-theme="${id}"><h2 class="t">${PROFILES[id].name}</h2><span class="pp-av">${avatarGuide(id, 'front')}</span>
         <p>${l ? `Última: ${esc(longDate(l.date))} · ${ms.length} mediciones` : 'Sin mediciones'}</p>
+        <button class="bigbtn t sm" data-f data-act="newMeasOf" data-id="${id}">NUEVA MEDICIÓN</button>
         <button class="smallbtn" data-f data-act="progressOf" data-id="${id}">Abrir progreso de ${PROFILES[id].name}</button></div>`; };
       return `<div class="screen pgs"><h1 class="t prog-h">PROGRESO DE AMBOS</h1><p class="prog-p">Las mediciones son individuales: abre el progreso de cada uno.</p>
         <div class="pp-cols">${col('memo')}${col('jahziel')}</div><div class="prog-btns"><button class="smallbtn" data-f data-act="pairBack" data-autofocus>Volver</button></div></div>`;
@@ -252,6 +253,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
   const actions = {
     progress() { S.confirmDel = false; S.screen = 'progress'; render(); },
     progressOf(d) { pick(d.id); S.screen = 'progress'; render(); },
+    newMeasOf(d) { pick(d.id); actions.newMeas(); },
     progBack() { S.screen = 'home'; render(); },
     newMeas() { freeShots(); S.meas = { date: today(), waist: '', shots: {}, busy: null }; S.screen = 'measure'; render(); },
     measBack() { closeCam(); freeShots(); S.meas = null; S.screen = 'progress'; render(); },

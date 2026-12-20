@@ -1,4 +1,5 @@
 import { ALL_EXERCISES, EXERCISES, levelRank } from './exercises';
+import { hasValidAnimation } from '../data/media-rules';
 import { DAYS, type DayKey } from './calendar';
 import { initialLoad, ladder, loadLabel, repsForWeek, setsForWeek } from './progression';
 import type { Block, DayPlan, Equipment, Exercise, Group, Item, ProfileData, ProfileId, Program, Week } from './types';
@@ -51,6 +52,7 @@ export function defaultProfile(id: ProfileId): ProfileData {
 interface Ctx { p: ProfileData; l: number[]; hasBench: boolean; loads: Map<string, number | null> }
 
 function usable(e: Exercise, c: Ctx): boolean {
+  if (!hasValidAnimation(e.id)) return false; // rule: no exercise without a real animation (≥ 6 frames) enters a routine
   if (levelRank(e.nivel) > levelRank(c.p.level)) return false;
   const eq = c.p.equipment;
   return e.equipo.every((q) => (q === 'mancuernas' ? c.l.length > 0 : q === 'barra' ? !!eq.barbell : eq.mat));

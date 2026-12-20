@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateProgram, defaultProfile } from '../engine/generate';
 import { EXERCISES } from '../engine/exercises';
-import { MIN_FRAMES } from './media-rules';
+import { MIN_FRAMES, hasValidAnimation } from './media-rules';
 import { CUES } from './cues';
 import MEDIA from './exercise-media.json';
 
@@ -22,10 +22,11 @@ describe('animaciones', () => {
   it('lo que se muestra como video tiene ≥ 6 cuadros, autor y licencia', () => {
     for (const id of used) { const m = media[id]; if (m?.video || m?.gif) { expect(m.frameCount!, id).toBeGreaterThanOrEqual(MIN_FRAMES); expect(m.author, id).toBeTruthy(); expect(m.license, id).toMatch(/CC-BY-SA|CC0/); } }
   });
-  it('informe «ejercicios sin animación» (se mantienen con 2 cuadros por decisión del usuario)', () => {
+  it('ningún ejercicio de las rutinas (MEMO, JAHZIEL, PAREJA) tiene frameCount < 6', () => {
     const sin = [...used].filter((id) => !((media[id]?.video || (media[id] as any)?.gif) && media[id].frameCount! >= MIN_FRAMES));
-    console.log(`ejercicios sin animación (${sin.length}): ${sin.join(', ')}`);
-    for (const id of sin) expect(media[id]?.frameCount, id).toBeLessThan(MIN_FRAMES);
+    expect(sin, `ejercicios sin animación: ${sin.join(', ')}`).toEqual([]);
   });
+  it('todo el catálogo tiene animación válida', () => { for (const id of Object.keys(EXERCISES)) expect(hasValidAnimation(id), id).toBe(true); });
+  it('el motor no usa ejercicios sin animación válida', () => { expect(hasValidAnimation('no-existe')).toBe(false); });
   it('cada ejercicio tiene 2–3 pistas de técnica', () => { for (const id of used) { const n = CUES[id]?.length ?? 0; expect(n, id).toBeGreaterThanOrEqual(2); expect(n, id).toBeLessThanOrEqual(3); } });
 });

@@ -550,3 +550,13 @@ brahma-bull/
 - Las flexiones completas sirven para ambos niveles (no hay video de flexiones de rodillas).
 - Regla permanente: un ejercicio solo entra al catálogo si tiene animación real (≥ 6 cuadros; ideal ≥ 24 fps) con licencia que permita publicarla.
 
+### 16.12 Cierre de las dos correcciones (v1.5) — estado final
+**Siluetas guía:** avatar del perfil en las tarjetas FRONTAL/LATERAL/TRASERA y en la cámara (gris, 38 %, contorno del color del perfil); miniatura de la foto + ✓ al tomarla; en PAREJA («Progreso de ambos») cada columna muestra su avatar y su propio botón **NUEVA MEDICIÓN**; sin imagen → silueta genérica en el color del perfil. Script: `scripts/crop-avatars.ts` (`npm run avatars`).
+**Animaciones ≥ 6 cuadros:**
+- Ningún ejercicio se muestra con menos de 6 cuadros reales. `src/data/media-rules.ts` (`MIN_FRAMES`, `hasValidAnimation`) es la regla única; el motor (`usable()` en `generate.ts`) **no mete en rutinas** ejercicios sin animación válida.
+- free-exercise-db (2 imágenes) ya **no se usa para mostrar**; solo aporta datos. Cuadros propios del avatar (`public/assets/ex/{perfil}/{id}_N`) solo cuentan con ≥ 6; con menos se ignoran (reproducción de N cuadros propios: trabajo futuro).
+- Fuentes, en orden: Gym visual NO (su NOTICE limita a 180×180 y no da licencia; el «uso personal» que se citó no figura), namnq/workout-free-videos (CC0), wger.de (CC-BY-SA 4.0, autor y licencia en Ajustes › Créditos). Pipeline: `npm run namnq`, `npm run wger`, informe `npm run media-report` (en lugar de ampliar `build-exercises.ts`, que ya solo genera las imágenes de datos). `frameCount` y `fps` quedan en `src/data/exercise-media.json`.
+- Los ejercicios sin fuente válida se **reemplazaron por equivalentes con animación** (§16.11); hoy 34/34 con animación.
+- Reproducción: bucle continuo a 960 px (mp4) o 1280 px (namnq), `image-rendering` nítido; **L** 0,5×, **P** pausa, **▲▼** cuadro a cuadro en pausa; 2–3 pistas de técnica en español (`src/data/cues.ts`).
+- Test (`src/data/media.test.ts`): recorre MEMO, JAHZIEL y PAREJA y **falla si algún ejercicio tiene frameCount < 6**.
+
