@@ -335,3 +335,4 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .k-training { background: var(--hdr); } .k-active-rest { background: var(--num); } .k-rest { background: #333; } .cal-key { font-size: 22px; color: #aaa; } .cal-key i { width: 30px; margin: 0 6px 0 14px; }
 .res-act { position: absolute; left: 80px; top: 900px; display: flex; gap: 30px; align-items: center; } .res-act .bigbtn { height: 130px; font-size: 56px; }
 .off-h { font-size: 44px; margin-top: 10px; } .off-p { font-size: 28px; }
+.smallbtn.remind { border-color: var(--num); color: var(--num); font-size: 34px; }

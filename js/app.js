@@ -15,6 +15,7 @@ import { todayPlan } from '../src/store/service';
 import { createAccount } from '../src/cloud/account';
 import { measurePhoto } from '../src/analysis/client';
 import { makeProgress } from './progress.js';
+import { needsWeeklyMeasure } from '../src/analysis/weekly';
 import { browserHeavy, missingHeavy, prepareHeavy } from '../src/pwa/heavy';
 import { readCloudConfig } from '../src/cloud/config';
 import { todayISO } from '../src/engine/calendar';
@@ -244,6 +245,7 @@ const screens = {
         ${planOf().kind === 'rest'
           ? '<button class="bigbtn primary t" data-f data-act="restInfo" data-autofocus>DESCANSO</button>'
           : '<button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>'}
+        ${needsWeeklyMeasure(repo.getMeasurements(p.id), today()) ? '<button class="smallbtn remind" data-f data-act="remindMeasure">Toca medirte esta semana</button>' : ''}
         <p class="today">Hoy: <b>${esc(planOf().focus)}</b> · Semana ${S.today.week + 1}${S.today.deload ? ' (descarga)' : ''}</p>
         <button class="smallbtn" data-f data-act="editProfile">Editar perfil y equipo</button>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
@@ -709,6 +711,7 @@ const actions = {
     if (!S.today) { startOnb(d.id); return; } // first time: onboarding (SPEC §6)
     S.screen = 'home'; render();
   },
+  remindMeasure() { actions.progress(); actions.newMeas(); },
   restInfo() { toast('Hoy toca descanso total. Mañana sigue el plan 💪'); },
   editProfile() { startOnb(S.profile.id); },
   ...onbActions(),
