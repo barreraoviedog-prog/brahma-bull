@@ -25,6 +25,7 @@ import { coupleDay } from '../src/engine/couple';
 import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS, EMPHASIS_OPTIONS, stepHeight } from '../src/onboarding/model';
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
+import MEDIA from '../src/data/exercise-media.json';
 
 const stage = document.getElementById('stage');
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
@@ -61,18 +62,25 @@ function silhouette(color = 'var(--hdr)') {
 }
 
 let FRAMES = {}; // manifest of delivered exercise images (public/assets/ex/manifest.json, built by `npm run frames`)
+/** Media priority: your own avatar frames → local Gym visual GIF (optional, never published) → free-exercise-db pictures → silhouette. */
 function exImages(ex, who = S.profile?.id) {
   const f = framesFor(FRAMES, ex.id, who);
-  if (!f && !warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] faltan imágenes de "${ex.id}" (${who}); usando silueta genérica`); }
-  return f;
+  if (f) return f;
+  const m = MEDIA[ex.id];
+  if (m?.frames) return [m.frames[0], m.frames[1], m.frames[1]]; // start, end, end → the animator crossfades 1→2→3→2→1
+  if (!warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] sin animación para "${ex.id}"; usando silueta genérica`); }
+  return null;
 }
+const gifOf = (ex) => MEDIA[ex.id]?.gif ?? null;
 const thumb = (ex, who) => {
+  if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<img src="${gifOf(ex)}" alt="">`;
   const f = exImages(ex, who);
   return f ? `<img src="${f[0]}" alt="">` : silhouette();
 };
 
 /** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s (driven by src/anim), animated silhouette if frames are missing. */
 function animator(ex, { still = false } = {}, who) {
+  if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<div class="anim gif"><img src="${gifOf(ex)}" alt="${esc(ex.nombre)}"></div>`; // GIF loops by itself
   const f = exImages(ex, who);
   const st = still ? ' data-still="1"' : '';
   if (!f) {
@@ -283,6 +291,7 @@ const screens = {
         <p id="sync-status" class="set-status">${esc(syncText())}</p>
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
+        <p class="set-credits"><b>Créditos</b> · Imágenes de ejercicios: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
       </div>
       <div class="acc-card">

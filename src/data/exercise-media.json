@@ -1,0 +1,371 @@
+{
+ "sentadilla": {
+  "source": "free-exercise-db",
+  "fed": "Bodyweight_Squat",
+  "frames": [
+   "exercises/img/sentadilla_0.jpg",
+   "exercises/img/sentadilla_1.jpg"
+  ],
+  "gif": null
+ },
+ "sentadilla-rapida": {
+  "source": "free-exercise-db",
+  "fed": "Bodyweight_Squat",
+  "frames": [
+   "exercises/img/sentadilla-rapida_0.jpg",
+   "exercises/img/sentadilla-rapida_1.jpg"
+  ],
+  "gif": null
+ },
+ "flexiones": {
+  "source": "free-exercise-db",
+  "fed": "Pushups",
+  "frames": [
+   "exercises/img/flexiones_0.jpg",
+   "exercises/img/flexiones_1.jpg"
+  ],
+  "gif": null
+ },
+ "flexiones-rodillas": {
+  "source": "free-exercise-db",
+  "fed": "Pushups",
+  "frames": [
+   "exercises/img/flexiones-rodillas_0.jpg",
+   "exercises/img/flexiones-rodillas_1.jpg"
+  ],
+  "gif": null
+ },
+ "jumping-jacks": {
+  "source": "free-exercise-db",
+  "fed": "Star_Jump",
+  "frames": [
+   "exercises/img/jumping-jacks_0.jpg",
+   "exercises/img/jumping-jacks_1.jpg"
+  ],
+  "gif": null
+ },
+ "rodillas-altas": {
+  "source": "free-exercise-db",
+  "fed": "Single_Leg_Butt_Kick",
+  "frames": [
+   "exercises/img/rodillas-altas_0.jpg",
+   "exercises/img/rodillas-altas_1.jpg"
+  ],
+  "gif": null
+ },
+ "circulos-brazos": {
+  "source": "free-exercise-db",
+  "fed": "Arm_Circles",
+  "frames": [
+   "exercises/img/circulos-brazos_0.jpg",
+   "exercises/img/circulos-brazos_1.jpg"
+  ],
+  "gif": null
+ },
+ "puente-gluteo": {
+  "source": "free-exercise-db",
+  "fed": "Butt_Lift_Bridge",
+  "frames": [
+   "exercises/img/puente-gluteo_0.jpg",
+   "exercises/img/puente-gluteo_1.jpg"
+  ],
+  "gif": null
+ },
+ "escaladores": {
+  "source": "free-exercise-db",
+  "fed": "Mountain_Climbers",
+  "frames": [
+   "exercises/img/escaladores_0.jpg",
+   "exercises/img/escaladores_1.jpg"
+  ],
+  "gif": null
+ },
+ "sentadilla-salto": {
+  "source": "free-exercise-db",
+  "fed": "Freehand_Jump_Squat",
+  "frames": [
+   "exercises/img/sentadilla-salto_0.jpg",
+   "exercises/img/sentadilla-salto_1.jpg"
+  ],
+  "gif": null
+ },
+ "burpee-sin-salto": {
+  "source": "free-exercise-db",
+  "fed": "Knee_Tuck_Jump",
+  "frames": [
+   "exercises/img/burpee-sin-salto_0.jpg",
+   "exercises/img/burpee-sin-salto_1.jpg"
+  ],
+  "gif": null
+ },
+ "press-banca-suelo": {
+  "source": "free-exercise-db",
+  "fed": "Dumbbell_Floor_Press",
+  "frames": [
+   "exercises/img/press-banca-suelo_0.jpg",
+   "exercises/img/press-banca-suelo_1.jpg"
+  ],
+  "gif": null
+ },
+ "aperturas-suelo": {
+  "source": "free-exercise-db",
+  "fed": "Dumbbell_Flyes",
+  "frames": [
+   "exercises/img/aperturas-suelo_0.jpg",
+   "exercises/img/aperturas-suelo_1.jpg"
+  ],
+  "gif": null
+ },
+ "remo-mancuerna": {
+  "source": "free-exercise-db",
+  "fed": "One-Arm_Dumbbell_Row",
+  "frames": [
+   "exercises/img/remo-mancuerna_0.jpg",
+   "exercises/img/remo-mancuerna_1.jpg"
+  ],
+  "gif": null
+ },
+ "remo-inclinado-dos-manos": {
+  "source": "free-exercise-db",
+  "fed": "Bent_Over_Two-Dumbbell_Row",
+  "frames": [
+   "exercises/img/remo-inclinado-dos-manos_0.jpg",
+   "exercises/img/remo-inclinado-dos-manos_1.jpg"
+  ],
+  "gif": null
+ },
+ "remo-inclinado-barra": {
+  "source": "free-exercise-db",
+  "fed": "Bent_Over_Barbell_Row",
+  "frames": [
+   "exercises/img/remo-inclinado-barra_0.jpg",
+   "exercises/img/remo-inclinado-barra_1.jpg"
+  ],
+  "gif": null
+ },
+ "pullover-suelo": {
+  "source": "free-exercise-db",
+  "fed": "Bent-Arm_Dumbbell_Pullover",
+  "frames": [
+   "exercises/img/pullover-suelo_0.jpg",
+   "exercises/img/pullover-suelo_1.jpg"
+  ],
+  "gif": null
+ },
+ "press-hombro-sentado": {
+  "source": "free-exercise-db",
+  "fed": "Seated_Dumbbell_Press",
+  "frames": [
+   "exercises/img/press-hombro-sentado_0.jpg",
+   "exercises/img/press-hombro-sentado_1.jpg"
+  ],
+  "gif": null
+ },
+ "press-hombro-de-pie": {
+  "source": "free-exercise-db",
+  "fed": "Standing_Dumbbell_Press",
+  "frames": [
+   "exercises/img/press-hombro-de-pie_0.jpg",
+   "exercises/img/press-hombro-de-pie_1.jpg"
+  ],
+  "gif": null
+ },
+ "elevaciones-laterales": {
+  "source": "free-exercise-db",
+  "fed": "Side_Lateral_Raise",
+  "frames": [
+   "exercises/img/elevaciones-laterales_0.jpg",
+   "exercises/img/elevaciones-laterales_1.jpg"
+  ],
+  "gif": null
+ },
+ "curl-biceps": {
+  "source": "free-exercise-db",
+  "fed": "Dumbbell_Bicep_Curl",
+  "frames": [
+   "exercises/img/curl-biceps_0.jpg",
+   "exercises/img/curl-biceps_1.jpg"
+  ],
+  "gif": null
+ },
+ "curl-martillo": {
+  "source": "free-exercise-db",
+  "fed": "Hammer_Curls",
+  "frames": [
+   "exercises/img/curl-martillo_0.jpg",
+   "exercises/img/curl-martillo_1.jpg"
+  ],
+  "gif": null
+ },
+ "extension-triceps": {
+  "source": "free-exercise-db",
+  "fed": "Dumbbell_One-Arm_Triceps_Extension",
+  "frames": [
+   "exercises/img/extension-triceps_0.jpg",
+   "exercises/img/extension-triceps_1.jpg"
+  ],
+  "gif": null
+ },
+ "sentadilla-goblet": {
+  "source": "free-exercise-db",
+  "fed": "Goblet_Squat",
+  "frames": [
+   "exercises/img/sentadilla-goblet_0.jpg",
+   "exercises/img/sentadilla-goblet_1.jpg"
+  ],
+  "gif": null
+ },
+ "peso-muerto-rumano": {
+  "source": "free-exercise-db",
+  "fed": "Romanian_Deadlift",
+  "frames": [
+   "exercises/img/peso-muerto-rumano_0.jpg",
+   "exercises/img/peso-muerto-rumano_1.jpg"
+  ],
+  "gif": null
+ },
+ "puente-gluteo-mancuerna": {
+  "source": "free-exercise-db",
+  "fed": "Barbell_Glute_Bridge",
+  "frames": [
+   "exercises/img/puente-gluteo-mancuerna_0.jpg",
+   "exercises/img/puente-gluteo-mancuerna_1.jpg"
+  ],
+  "gif": null
+ },
+ "hip-thrust": {
+  "source": "free-exercise-db",
+  "fed": "Barbell_Hip_Thrust",
+  "frames": [
+   "exercises/img/hip-thrust_0.jpg",
+   "exercises/img/hip-thrust_1.jpg"
+  ],
+  "gif": null
+ },
+ "sentadilla-sumo": {
+  "source": "free-exercise-db",
+  "fed": "Plie_Dumbbell_Squat",
+  "frames": [
+   "exercises/img/sentadilla-sumo_0.jpg",
+   "exercises/img/sentadilla-sumo_1.jpg"
+  ],
+  "gif": null
+ },
+ "zancada-atras": {
+  "source": "free-exercise-db",
+  "fed": "Dumbbell_Rear_Lunge",
+  "frames": [
+   "exercises/img/zancada-atras_0.jpg",
+   "exercises/img/zancada-atras_1.jpg"
+  ],
+  "gif": null
+ },
+ "patada-gluteo": {
+  "source": "free-exercise-db",
+  "fed": "Glute_Kickback",
+  "frames": [
+   "exercises/img/patada-gluteo_0.jpg",
+   "exercises/img/patada-gluteo_1.jpg"
+  ],
+  "gif": null
+ },
+ "abduccion-lateral": {
+  "source": "free-exercise-db",
+  "fed": "Side_Leg_Raises",
+  "frames": [
+   "exercises/img/abduccion-lateral_0.jpg",
+   "exercises/img/abduccion-lateral_1.jpg"
+  ],
+  "gif": null
+ },
+ "bicicleta-abdominal": {
+  "source": "free-exercise-db",
+  "fed": "Air_Bike",
+  "frames": [
+   "exercises/img/bicicleta-abdominal_0.jpg",
+   "exercises/img/bicicleta-abdominal_1.jpg"
+  ],
+  "gif": null
+ },
+ "plancha": {
+  "source": "free-exercise-db",
+  "fed": "Plank",
+  "frames": [
+   "exercises/img/plancha_0.jpg",
+   "exercises/img/plancha_1.jpg"
+  ],
+  "gif": null
+ },
+ "dead-bug": {
+  "source": "free-exercise-db",
+  "fed": "Dead_Bug",
+  "frames": [
+   "exercises/img/dead-bug_0.jpg",
+   "exercises/img/dead-bug_1.jpg"
+  ],
+  "gif": null
+ },
+ "gato-vaca": {
+  "source": "free-exercise-db",
+  "fed": "Cat_Stretch",
+  "frames": [
+   "exercises/img/gato-vaca_0.jpg",
+   "exercises/img/gato-vaca_1.jpg"
+  ],
+  "gif": null
+ },
+ "rotacion-toracica": {
+  "source": "free-exercise-db",
+  "fed": "Dancers_Stretch",
+  "frames": [
+   "exercises/img/rotacion-toracica_0.jpg",
+   "exercises/img/rotacion-toracica_1.jpg"
+  ],
+  "gif": null
+ },
+ "apertura-cadera": {
+  "source": "free-exercise-db",
+  "fed": "Kneeling_Hip_Flexor",
+  "frames": [
+   "exercises/img/apertura-cadera_0.jpg",
+   "exercises/img/apertura-cadera_1.jpg"
+  ],
+  "gif": null
+ },
+ "postura-nino": {
+  "source": "free-exercise-db",
+  "fed": "Childs_Pose",
+  "frames": [
+   "exercises/img/postura-nino_0.jpg",
+   "exercises/img/postura-nino_1.jpg"
+  ],
+  "gif": null
+ },
+ "estiramiento-isquios": {
+  "source": "free-exercise-db",
+  "fed": "Seated_Floor_Hamstring_Stretch",
+  "frames": [
+   "exercises/img/estiramiento-isquios_0.jpg",
+   "exercises/img/estiramiento-isquios_1.jpg"
+  ],
+  "gif": null
+ },
+ "circulos-hombros": {
+  "source": "free-exercise-db",
+  "fed": "Shoulder_Circles",
+  "frames": [
+   "exercises/img/circulos-hombros_0.jpg",
+   "exercises/img/circulos-hombros_1.jpg"
+  ],
+  "gif": null
+ },
+ "plancha-lateral": {
+  "source": "free-exercise-db",
+  "fed": "Plank",
+  "frames": [
+   "exercises/img/plancha-lateral_0.jpg",
+   "exercises/img/plancha-lateral_1.jpg"
+  ],
+  "gif": null
+ }
+}
