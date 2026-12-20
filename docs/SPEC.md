@@ -529,7 +529,7 @@ brahma-bull/
 - Las tarjetas FRONTAL / LATERAL / TRASERA de «Nueva medición» y la plantilla de la cámara usan el avatar del perfil activo: gris, 38 % de opacidad, contorno en el color del perfil (`var(--hdr)`: MEMO rojo/amarillo, JAHZIEL rosa/violeta). Misma posición y tamaño en cada medición.
 - Con foto tomada, la tarjeta muestra la miniatura real y un ✓. En PAREJA, cada columna usa el avatar de su perfil.
 - Si falta una imagen, se usa una silueta genérica rellena en el color del perfil. Nunca los monigotes de puntos.
-- `[FALTA: hojas de personaje]` mientras no estén los PNG en `public/brand/`.
+- Hojas de personaje entregadas por el usuario (MEMO y JAHZIEL, fondo blanco con el nombre arriba): el script ignora la franja del título, quita el fondo y recupera zapatos/calcetines blancos. Si faltan los PNG: `[FALTA: hojas de personaje]` y silueta genérica.
 
 ### 16.9 Animaciones de ejercicios: mínimo 6 cuadros (v1.2)
 - Fuente: wger.de (videos, CC-BY-SA 4.0, autor Goulart, visible en Ajustes › Créditos). `npm run wger` descarga, recorta a 8 s, escala a 960 px, cuenta cuadros con ffprobe y guarda `video`, `frameCount`, `author`, `license` en `src/data/exercise-media.json`. Imprime el informe «ejercicios sin animación».
