@@ -8,13 +8,15 @@
     "preview": "vite preview --host",
     "test": "vitest run && node --test tests/pair.test.mjs tests/session.test.mjs",
     "frames": "node scripts/frames.mjs",
-    "exercises": "node --experimental-strip-types scripts/build-exercises.ts"
+    "exercises": "node --experimental-strip-types scripts/build-exercises.ts",
+    "avatars": "node --experimental-strip-types scripts/crop-avatars.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@types/howler": "^2.2.13",
     "@types/node": "^26.6.12",
     "fake-indexeddb": "^6.2.9",
+    "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

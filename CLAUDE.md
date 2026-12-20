@@ -42,3 +42,4 @@ App web (PWA) de entrenamiento en casa para 2 perfiles (MEMO y JAHZIEL), más un
 - Ejercicios: imágenes de free-exercise-db; no publicar GIF de Gym visual sin licencia.
 - Responsive: bajo 768 px vertical, `#stage.pt` (1080 px de ancho); las pantallas en `PORTRAIT_SCREENS` (js/app.js) tienen diseño vertical.
 - Cada commit lleva el trailer Co-Authored-By y Claude-Session.
+- Guías de medición: avatar del perfil (`public/brand/avatar-{perfil}-{vista}.png`, generado con `npm run avatars`), gris al 38 % con contorno `var(--hdr)`. Si falta, silueta genérica en el color del perfil; nunca monigotes de puntos.

@@ -523,3 +523,10 @@ brahma-bull/
    - MediaPipe usa el delegado **GPU** primero: con tasks-vision 1.5.0 el delegado CPU aborta el módulo wasm al pedir máscaras (`image_frame.cc: Check failed: 1 == ChannelSize()`).
 5. **Cuenta y backend**: la clave de Anthropic vive solo como secreto de la Edge Function. Ajustes › Primeros pasos muestra 7 verificaciones (verde/rojo/pendiente) y la función responde `ping` (solo dice si existe la clave). Guía: `docs/supabase-paso-a-paso.md`. Migración `0005_correctives.sql`.
 6. **Vista celular**: bajo 768 px en vertical el lienzo es de 1080 px de ancho y alto variable; apilado en selección, menú, plan, sesión, resultado y menú de pareja. La TV mantiene 16:9.
+
+### 16.8 Siluetas guía = avatar del perfil (v1.2)
+- `public/brand/avatar-memo.png` y `avatar-jahziel.png` son hojas de personaje (frontal, lateral, trasera). `npm run avatars` (`scripts/crop-avatars.ts`) las recorta en `public/brand/avatar-{perfil}-{frontal|lateral|trasera}.png` con fondo transparente. La separación de vistas es lógica pura y testeada (`src/avatars/split.ts`).
+- Las tarjetas FRONTAL / LATERAL / TRASERA de «Nueva medición» y la plantilla de la cámara usan el avatar del perfil activo: gris, 38 % de opacidad, contorno en el color del perfil (`var(--hdr)`: MEMO rojo/amarillo, JAHZIEL rosa/violeta). Misma posición y tamaño en cada medición.
+- Con foto tomada, la tarjeta muestra la miniatura real y un ✓. En PAREJA, cada columna usa el avatar de su perfil.
+- Si falta una imagen, se usa una silueta genérica rellena en el color del perfil. Nunca los monigotes de puntos.
+- `[FALTA: hojas de personaje]` mientras no estén los PNG en `public/brand/`.

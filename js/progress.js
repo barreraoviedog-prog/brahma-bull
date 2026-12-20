@@ -84,6 +84,14 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     }
   }
 
+  /** Guide = the profile's avatar (cropped by `npm run avatars`), grayscale, 38 % opacity, outlined in the profile colour. Missing image → generic silhouette in the profile colour (never stick figures of dots). */
+  const AV = { front: 'frontal', side: 'lateral', back: 'trasera' };
+  const avatarGuide = (id, view) => `<img class="avatar-guide" data-fb="${id}" src="brand/avatar-${id}-${AV[view]}.png" alt="">`;
+  document.addEventListener('error', (e) => {
+    const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.fb) return;
+    const t = document.createElement('span'); t.className = 'avatar-fb'; t.innerHTML = '<svg viewBox="0 0 120 300" fill="var(--hdr)"><circle cx="60" cy="26" r="20"/><path d="M30 56h60q16 0 18 18l6 84h-16l-4-60-6 0 4 86-6 100H72l-12-98-12 98H34l-6-100 4-86-6 0-4 60H6l6-84q2-18 18-18z"/></svg>'; im.replaceWith(t);
+  }, true);
+
   const screens = {
     progress() {
       const ms = list(); const last = ms[ms.length - 1];
@@ -106,7 +114,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
           : s.result.verdict.ok ? '<p class="m-state ok">✓ Foto lista</p>'
           : `<p class="m-state bad">✗ ${esc(s.result.verdict.reasons.map((r) => r.msg).join(' '))}</p>`;
         return `<button class="m-card" data-f data-act="cam" data-view="${k}" ${busy ? 'disabled' : ''} ${k === 'front' ? 'data-autofocus' : ''}>
-          <span class="m-guide">${s ? `<img src="${s.url}" alt="">` : silhouette('#888')}</span><b class="t m-name">${label}</b>${state}</button>`;
+          <span class="m-guide">${s ? `<img src="${s.url}" alt=""><i class="m-tick">✓</i>` : avatarGuide(prof().id, k)}</span><b class="t m-name">${label}</b>${state}</button>`;
       }).join('');
       return `<div class="screen meas">
         <h1 class="t prog-h">NUEVA MEDICIÓN · ${esc(prof().name)}</h1>
@@ -176,7 +184,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
         <div class="res-act"><button class="bigbtn primary t sm" data-f data-act="seePlan" data-autofocus>VER PLAN DE HOY</button><button class="smallbtn" data-f data-act="evolution">Mi evolución</button></div></div>`;
     },
     pairProgress() {
-      const col = (id) => { const ms = repo.getMeasurements(id); const l = ms[ms.length - 1]; return `<div class="pp-col" data-theme="${id}"><h2 class="t">${PROFILES[id].name}</h2>
+      const col = (id) => { const ms = repo.getMeasurements(id); const l = ms[ms.length - 1]; return `<div class="pp-col" data-theme="${id}"><h2 class="t">${PROFILES[id].name}</h2><span class="pp-av">${avatarGuide(id, 'front')}</span>
         <p>${l ? `Última: ${esc(longDate(l.date))} · ${ms.length} mediciones` : 'Sin mediciones'}</p>
         <button class="smallbtn" data-f data-act="progressOf" data-id="${id}">Abrir progreso de ${PROFILES[id].name}</button></div>`; };
       return `<div class="screen pgs"><h1 class="t prog-h">PROGRESO DE AMBOS</h1><p class="prog-p">Las mediciones son individuales: abre el progreso de cada uno.</p>
@@ -208,7 +216,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
     catch { toast('No se pudo abrir la cámara. Elige una foto de la galería.'); pickFile(false); return; }
     camRoot = document.createElement('div'); camRoot.id = 'cam-root'; camRoot.dataset.theme = prof().theme; // full viewport (portrait phone), outside the 16:9 stage
-    camRoot.innerHTML = `<video autoplay playsinline muted></video><div class="cam-guide">${silhouette('rgba(255,255,255,.7)')}</div><div id="cam-count" class="t"></div>
+    camRoot.innerHTML = `<video autoplay playsinline muted></video><div class="cam-guide">${avatarGuide(prof().id, view)}</div><div id="cam-count" class="t"></div>
       <div class="cam-bar"><button class="bigbtn primary t sm" data-f data-cam="go">INICIAR · 10 s</button><button class="smallbtn" data-f data-cam="file">Galería</button><button class="smallbtn" data-f data-cam="close">Cancelar</button></div>`;
     document.body.appendChild(camRoot);
     const video = camRoot.querySelector('video'); video.srcObject = stream;
