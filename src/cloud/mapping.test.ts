@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profileToRows, rowsToProfile, programToRow, rowToProgram, logToRow, rowToLog } from './mapping';
+import { measurementToRow, rowToMeasurement, profileToRows, rowsToProfile, programToRow, rowToProgram, logToRow, rowToLog } from './mapping';
 import { defaultProfile, generateProgram } from '../engine/generate';
 import type { ProfileData, SessionLog } from '../engine/types';
 
@@ -31,5 +31,11 @@ describe('mapping filas ↔ modelo', () => {
     expect(rowToLog('memo', row as any)).toEqual(l);
     const solo = rowToLog('memo', logToRow({ ...l, coupleId: undefined, mode: 'solo' }) as any);
     expect(solo.coupleId).toBeUndefined();
+  });
+  it('medición: ida y vuelta; sin huincha ni estatura quedan ausentes (no se inventan)', () => {
+    const m = { id: 'k', profile: 'memo' as const, date: '2026-12-21', front: { waist: 0.29 }, side: null, back: null, reliable: false, indices: { cinturaRelativa: 0.29, perfilGluteo: null }, updatedAt: '2026-12-21T00:00:00.000Z' };
+    const row = measurementToRow(m); expect(row).toMatchObject({ client_id: 'k', waist_cm: null, height_cm: null });
+    expect(rowToMeasurement('memo', row)).toEqual(m);
+    const w = rowToMeasurement('memo', measurementToRow({ ...m, waistCm: 81.5, heightCm: 172 })); expect(w).toMatchObject({ waistCm: 81.5, heightCm: 172 });
   });
 });

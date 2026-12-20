@@ -1,4 +1,4 @@
-import type { ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 import type { Repo } from '../store/repo';
 
 /** The cloud, as the app sees it. Models in, models out; the Supabase adapter does the row mapping. */
@@ -10,8 +10,11 @@ export interface Remote {
   pushProgram(p: Program): Promise<void>;
   /** Idempotent: re-sending a log with the same id never duplicates it. */
   pushLogs(logs: SessionLog[]): Promise<void>;
+  pullMeasurements(): Promise<Measurement[]>;
+  pushMeasurements(ms: Measurement[]): Promise<void>;
+  deleteMeasurements(ids: string[]): Promise<void>;
 }
-export interface Counts { profiles: number; programs: number; logs: number }
+export interface Counts { profiles: number; programs: number; logs: number; measurements: number }
 export interface SyncSummary { pulled: Counts; pushed: Counts }
 
 const IDS: ProfileId[] = ['memo', 'jahziel'];
@@ -22,8 +25,8 @@ const stamp = (x?: { updatedAt?: string }) => x?.updatedAt ?? '';
  * Everything is read from the cloud first, so a failed pull leaves the device untouched.
  */
 export async function syncAll(repo: Repo, remote: Remote): Promise<SyncSummary> {
-  const [rProfiles, rPrograms, rLogs] = await Promise.all([remote.pullProfiles(), remote.pullPrograms(), remote.pullLogs()]);
-  const out: SyncSummary = { pulled: { profiles: 0, programs: 0, logs: 0 }, pushed: { profiles: 0, programs: 0, logs: 0 } };
+  const [rProfiles, rPrograms, rLogs, rMeas] = await Promise.all([remote.pullProfiles(), remote.pullPrograms(), remote.pullLogs(), remote.pullMeasurements()]);
+  const out: SyncSummary = { pulled: { profiles: 0, programs: 0, logs: 0, measurements: 0 }, pushed: { profiles: 0, programs: 0, logs: 0, measurements: 0 } };
 
   for (const id of IDS) {
     const local = repo.getProfile(id); const cloud = rProfiles.find((p) => p.id === id);
@@ -41,5 +44,14 @@ export async function syncAll(repo: Repo, remote: Remote): Promise<SyncSummary> 
   const toPush = repo.getLogs().filter((l) => !cloudIds.has(l.id));
   out.pulled.logs = repo.mergeLogs(rLogs);
   if (toPush.length) { await remote.pushLogs(toPush); out.pushed.logs = toPush.length; }
+
+  // Measurements: deletions made on this device go first (photos are removed with them), then union by id.
+  const del = repo.pendingMeasurementDeletes();
+  if (del.length) { await remote.deleteMeasurements(del); repo.clearPendingDeletes(del); }
+  const cloudM = new Map(rMeas.map((m) => [m.id, m]));
+  out.pulled.measurements = repo.mergeMeasurements(rMeas.filter((m) => !del.includes(m.id)));
+  const mine = [...repo.getMeasurements('memo'), ...repo.getMeasurements('jahziel')];
+  const upM = mine.filter((m) => { const c = cloudM.get(m.id); return !c || stamp(m) > stamp(c); });
+  if (upM.length) { await remote.pushMeasurements(upM); out.pushed.measurements = upM.length; }
   return out;
 }

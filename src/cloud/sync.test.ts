@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { syncAll, type Remote } from './sync';
 import { createLocalRepo } from '../store/repo';
 import { defaultProfile, generateProgram } from '../engine/generate';
-import type { ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
 const eq = { dumbbells: [4, 6].map((kg) => ({ kg, pairs: 1, adjustable: false })), barbell: null, mat: true, bench: false, chair: false, space: [3, 1.5] as [number, number] };
@@ -14,6 +14,7 @@ function fakeRemote(init: { profiles?: ProfileData[]; programs?: Program[]; logs
   const profiles = new Map((init.profiles ?? []).map((p) => [p.id, p]));
   const programs = new Map((init.programs ?? []).map((p) => [p.profile, p]));
   const logs = new Map((init.logs ?? []).map((l) => [l.id!, l]));
+  const meas = new Map<string, Measurement>();
   const calls: string[] = [];
   const remote: Remote = {
     pullProfiles: async () => [...profiles.values()],
@@ -21,9 +22,12 @@ function fakeRemote(init: { profiles?: ProfileData[]; programs?: Program[]; logs
     pullLogs: async () => [...logs.values()],
     pushProfile: async (p) => { calls.push(`profile:${p.id}`); profiles.set(p.id, p); },
     pushProgram: async (p) => { calls.push(`program:${p.profile}`); programs.set(p.profile, p); },
+    pullMeasurements: async () => [...meas.values()],
+    pushMeasurements: async (ms) => { calls.push(`meas:${ms.length}`); ms.forEach((m) => meas.set(m.id, m)); },
+    deleteMeasurements: async (ids) => { calls.push(`del:${ids.length}`); ids.forEach((i) => meas.delete(i)); },
     pushLogs: async (ls) => { calls.push(`logs:${ls.length}`); ls.forEach((l) => logs.set(l.id!, l)); },
   };
-  return { remote, profiles, programs, logs, calls };
+  return { remote, meas, profiles, programs, logs, calls };
 }
 
 describe('syncAll', () => {
@@ -81,5 +85,21 @@ describe('syncAll', () => {
     await expect(syncAll(r, f.remote)).rejects.toThrow('caída');
     fail = false; await syncAll(r, f.remote);
     expect([...f.logs.keys()].sort()).toEqual(['a', 'b']);
+  });
+  it('mediciones: suben, bajan y un borrado local también borra en la nube (sin resucitar)', async () => {
+    const m = (id: string, date: string) => ({ id, profile: 'memo' as const, date, front: { waist: 0.29 }, side: null, back: null, reliable: true, indices: {} });
+    const r = createLocalRepo(mem(), () => '2026-12-21T10:00:00Z'); r.saveMeasurement(m('a', '2026-12-21')); r.saveMeasurement(m('b', '2026-12-28'));
+    const f = fakeRemote(); f.meas.set('c', { ...m('c', '2026-12-14'), updatedAt: '2026-12-14T00:00:00Z' });
+    const s = await syncAll(r, f.remote);
+    expect(s.pushed.measurements).toBe(2); expect(s.pulled.measurements).toBe(1);
+    expect(r.getMeasurements('memo').map((x) => x.id).sort()).toEqual(['a', 'b', 'c']);
+    r.deleteMeasurement('b'); await syncAll(r, f.remote);
+    expect([...f.meas.keys()].sort()).toEqual(['a', 'c']); expect(r.getMeasurements('memo').map((x) => x.id).sort()).toEqual(['a', 'c']);
+    expect(r.pendingMeasurementDeletes()).toEqual([]);
+  });
+  it('si falla el borrado en la nube, queda pendiente para la próxima', async () => {
+    const r = createLocalRepo(mem()); r.saveMeasurement({ id: 'z', profile: 'memo', date: '2026-12-21', front: null, side: null, back: null, reliable: false, indices: {} }); r.deleteMeasurement('z');
+    const f = fakeRemote(); f.remote.deleteMeasurements = async () => { throw new Error('caída'); };
+    await expect(syncAll(r, f.remote)).rejects.toThrow('caída'); expect(r.pendingMeasurementDeletes()).toEqual(['z']);
   });
 });

@@ -1,4 +1,4 @@
-import type { ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 
 /** Persistence boundary. Today: localStorage. Phase 4 swaps in Supabase without touching the engine. */
 export interface Repo {
@@ -14,6 +14,15 @@ export interface Repo {
   importProgram(p: Program): void;
   /** Union by id; returns how many logs were new. */
   mergeLogs(logs: SessionLog[]): number;
+  /** Measurements of one profile, oldest first. */
+  getMeasurements(id: ProfileId): Measurement[];
+  saveMeasurement(m: Measurement): void;
+  /** Removes it and remembers the id so the next sync deletes it in the cloud too. */
+  deleteMeasurement(id: string): void;
+  pendingMeasurementDeletes(): string[];
+  clearPendingDeletes(ids: string[]): void;
+  /** Union by id; the newer updatedAt wins. Ids deleted on this device are not brought back. */
+  mergeMeasurements(ms: Measurement[]): number;
 }
 type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
@@ -33,7 +42,24 @@ function withIds(logs: SessionLog[]): SessionLog[] {
 export function createLocalRepo(s: Store = localStorage, now: () => string = () => new Date().toISOString()): Repo {
   const read = <T,>(k: string, fallback: T): T => { try { const v = s.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
   const write = (k: string, v: unknown) => s.setItem(k, JSON.stringify(v));
+  const allM = () => { const l = read<Measurement[]>('bb.measurements', []); return Array.isArray(l) ? l : []; };
+  const dels = () => { const l = read<string[]>('bb.measurements.deleted', []); return Array.isArray(l) ? l : []; };
   return {
+    getMeasurements: (id) => allM().filter((m) => m.profile === id).sort((a, b) => a.date.localeCompare(b.date)),
+    saveMeasurement: (m) => { const rest = allM().filter((x) => x.id !== m.id); write('bb.measurements', [...rest, { ...m, id: m.id || newId(), updatedAt: now() }]); },
+    deleteMeasurement: (id) => { write('bb.measurements', allM().filter((x) => x.id !== id)); write('bb.measurements.deleted', [...new Set([...dels(), id])]); },
+    pendingMeasurementDeletes: dels,
+    clearPendingDeletes: (ids) => write('bb.measurements.deleted', dels().filter((x) => !ids.includes(x))),
+    mergeMeasurements: (incoming) => {
+      const gone = new Set(dels()); const have = new Map(allM().map((m) => [m.id, m])); let n = 0;
+      for (const m of incoming) {
+        if (gone.has(m.id)) continue;
+        const cur = have.get(m.id);
+        if (!cur || (m.updatedAt ?? '') > (cur.updatedAt ?? '')) { have.set(m.id, m); n++; }
+      }
+      if (n) write('bb.measurements', [...have.values()]);
+      return n;
+    },
     getProfile: (id) => read<ProfileData | null>(`bb.profile.${id}`, null),
     saveProfile: (p) => write(`bb.profile.${p.id}`, { ...p, updatedAt: now() }),
     importProfile: (p) => write(`bb.profile.${p.id}`, p),

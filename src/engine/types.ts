@@ -42,3 +42,14 @@ export interface SessionLog {
   date: string; profile: ProfileId; day: string; week: number; completed: boolean; mode: 'solo' | 'pareja';
   sets: { exerciseId: string; planned: number; done: number; reps?: number; loadKg?: number }[];
 }
+
+/** One weekly body measurement (phase 5). Only relative numbers; a missing view stays null (shown as "—"). */
+export interface Measurement {
+  id: string; profile: ProfileId; date: string;
+  front: Record<string, number> | null; side: Record<string, number> | null; back: Record<string, number> | null;
+  waistCm?: number; heightCm?: number;
+  /** false when a photo was missing or rejected: indices are then "dato poco confiable". */
+  reliable: boolean;
+  indices: Record<string, number | null>;
+  updatedAt?: string;
+}

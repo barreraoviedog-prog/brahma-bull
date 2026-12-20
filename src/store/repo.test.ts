@@ -99,3 +99,22 @@ describe('repo · campos de sincronización', () => {
     expect(r.mergeLogs([log({ id: 'b' })])).toBe(0);
   });
 });
+
+describe('repo · mediciones', () => {
+  const m = (id: string, date: string, profile: 'memo' | 'jahziel' = 'memo') => ({ id, profile, date, front: { waist: 0.29 }, side: null, back: null, reliable: false, indices: { cinturaRelativa: 0.29 } });
+  it('guarda por perfil, ordenadas por fecha, y borra', () => {
+    const r = createLocalRepo(mem(), () => '2026-12-21T00:00:00Z');
+    r.saveMeasurement(m('b', '2026-12-28')); r.saveMeasurement(m('a', '2026-12-21')); r.saveMeasurement(m('j', '2026-12-21', 'jahziel'));
+    expect(r.getMeasurements('memo').map((x) => x.id)).toEqual(['a', 'b']); expect(r.getMeasurements('jahziel')).toHaveLength(1);
+    r.deleteMeasurement('a'); expect(r.getMeasurements('memo').map((x) => x.id)).toEqual(['b']);
+    expect(r.pendingMeasurementDeletes()).toEqual(['a']); r.clearPendingDeletes(['a']); expect(r.pendingMeasurementDeletes()).toEqual([]);
+  });
+  it('mergeMeasurements: une por id, gana la más nueva y no resucita lo borrado aquí', () => {
+    const r = createLocalRepo(mem(), () => '2026-12-21T00:00:00Z');
+    r.saveMeasurement(m('a', '2026-12-21'));
+    expect(r.mergeMeasurements([{ ...m('a', '2026-12-21'), updatedAt: '2026-12-01T00:00:00Z' }, { ...m('c', '2026-12-30'), updatedAt: 'x' }])).toBe(1);
+    r.deleteMeasurement('c');
+    expect(r.mergeMeasurements([{ ...m('c', '2026-12-30'), updatedAt: 'z' }])).toBe(0);
+    expect(r.getMeasurements('memo').map((x) => x.id)).toEqual(['a']);
+  });
+});

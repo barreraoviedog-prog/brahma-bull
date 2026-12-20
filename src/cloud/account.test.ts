@@ -4,7 +4,7 @@ import { createLocalRepo } from '../store/repo';
 import type { Remote } from './sync';
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
-const emptyRemote = (over: Partial<Remote> = {}): Remote => ({ pullProfiles: async () => [], pullPrograms: async () => [], pullLogs: async () => [], pushProfile: async () => {}, pushProgram: async () => {}, pushLogs: async () => {}, ...over });
+const emptyRemote = (over: Partial<Remote> = {}): Remote => ({ pullProfiles: async () => [], pullPrograms: async () => [], pullLogs: async () => [], pushProfile: async () => {}, pushProgram: async () => {}, pushLogs: async () => {}, pullMeasurements: async () => [], pushMeasurements: async () => {}, deleteMeasurements: async () => {}, ...over });
 function fakeClient(session: unknown = null) {
   let cb: (e: string, s: unknown) => void = () => {};
   return {

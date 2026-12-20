@@ -1,4 +1,4 @@
-import type { Equipment, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Measurement, Equipment, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 
 /** Row shapes follow supabase/migrations/0001_init.sql. household_id and ids are filled by the database. */
 export interface ProfileRow { slug: ProfileId; name: string; theme: ProfileId; goal: string; emphasis: ProfileData['emphasis']; height_cm: number | null; level: ProfileData['level']; limitations_text: string | null; onboarded_at: string; updated_at: string }
@@ -29,4 +29,13 @@ export function rowToLog(id: ProfileId, r: LogRow): SessionLog {
   const l: SessionLog = { id: r.client_id, date: r.date, profile: id, day: r.day_key, week: r.week, completed: r.completed, mode: r.mode, sets: r.sets_done };
   if (r.couple_session_id) l.coupleId = r.couple_session_id;
   return l;
+}
+
+export interface MeasurementRow { client_id: string; date: string; front: Measurement['front']; side: Measurement['side']; back: Measurement['back']; waist_cm: number | null; height_cm: number | null; reliable: boolean; indices: Measurement['indices']; updated_at: string }
+export const measurementToRow = (m: Measurement): MeasurementRow => ({ client_id: m.id, date: m.date, front: m.front, side: m.side, back: m.back, waist_cm: m.waistCm ?? null, height_cm: m.heightCm ?? null, reliable: m.reliable, indices: m.indices, updated_at: m.updatedAt ?? new Date().toISOString() });
+export function rowToMeasurement(id: ProfileId, r: MeasurementRow): Measurement {
+  const m: Measurement = { id: r.client_id, profile: id, date: r.date, front: r.front, side: r.side, back: r.back, reliable: r.reliable, indices: r.indices, updatedAt: r.updated_at };
+  if (r.waist_cm != null) m.waistCm = Number(r.waist_cm);
+  if (r.height_cm != null) m.heightCm = r.height_cm;
+  return m;
 }

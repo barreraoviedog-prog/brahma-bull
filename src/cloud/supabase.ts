@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { CloudConfig } from './config';
 import type { Remote } from './sync';
-import { logToRow, profileToRows, programToRow, rowToLog, rowsToProfile, rowToProgram } from './mapping';
+import { measurementToRow, rowToMeasurement, logToRow, profileToRows, programToRow, rowToLog, rowsToProfile, rowToProgram } from './mapping';
 import type { ProfileId } from '../engine/types';
 
 export function createCloudClient(cfg: CloudConfig): SupabaseClient {
@@ -75,6 +75,21 @@ export function createSupabaseRemote(c: SupabaseClient): Remote {
       if (rows.some((r) => !r.profile_id)) throw new Error('Hay registros de un perfil que aún no está en la nube');
       const { error } = await c.from('session_logs').upsert(rows, { onConflict: 'profile_id,client_id', ignoreDuplicates: true });
       fail('Registros', error);
+    },
+    async pullMeasurements() {
+      const ids = await profileIds(); const slugOf = new Map([...ids].map(([s, i]) => [i, s]));
+      const { data, error } = await c.from('measurements').select('*').order('date'); fail('Mediciones', error);
+      return (data ?? []).map((r: { profile_id: string }) => rowToMeasurement(slugOf.get(r.profile_id)!, r as never));
+    },
+    async pushMeasurements(ms) {
+      const household_id = await hid(); const ids = await profileIds();
+      const rows = ms.map((m) => ({ ...measurementToRow(m), profile_id: ids.get(m.profile), household_id }));
+      if (rows.some((r) => !r.profile_id)) throw new Error('Hay mediciones de un perfil que aún no está en la nube');
+      const { error } = await c.from('measurements').upsert(rows, { onConflict: 'profile_id,client_id' }); fail('Mediciones', error);
+    },
+    async deleteMeasurements(clientIds) {
+      const { error } = await c.from('measurements').delete().in('client_id', clientIds); fail('Borrar mediciones', error);
+      // Cloud photos (opt-in, phase 6) would be removed here with the same ids; none are uploaded in phase 5.
     },
   };
 }
