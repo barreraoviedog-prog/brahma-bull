@@ -1,0 +1,560 @@
+import { CATALOG, PROFILES, TIPS, PAIR, LANES } from './data.js';
+import * as P from './pair.js';
+import {
+  buildSteps, createSession, tick, skip, listo, prev, addRest, togglePause, stats, progress,
+  currentStep, remainingMs, fmt,
+} from './session.js';
+import { focusables, move, KEYS, isBack } from './nav.js';
+import { unlock, beepTick, beepGo, keepAwake } from './audio.js';
+
+const stage = document.getElementById('stage');
+const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
+const S = { screen: 'select', profile: null, sess: null, items: null, result: null, lastSec: null };
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const planOf = () => S.profile.plan;
+const warned = new Set();
+
+const ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M11 5v14l-9-7zM21 5v14l-9-7z"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M13 5v14l9-7zM3 5v14l9-7z"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>',
+};
+
+function silhouette(color = 'var(--hdr)') {
+  return `<svg viewBox="0 0 200 260" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="100" cy="38" r="22" fill="${color}" stroke="none"/><path d="M100 70v82M100 90l-46 34M100 90l46 34M100 152l-34 82M100 152l34 82"/></svg>`;
+}
+
+function exImages(ex, who = S.profile?.id) {
+  const f = ex.frames?.[who];
+  if (!f && !warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] faltan imágenes de "${ex.id}" (${who}); usando silueta genérica`); }
+  return f;
+}
+const thumb = (ex, who) => {
+  const f = exImages(ex, who);
+  return f ? `<img src="${f[0]}" alt="">` : silhouette();
+};
+
+/** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s, silhouette if frames are missing. */
+function animator(ex, { still = false } = {}, who) {
+  const f = exImages(ex, who);
+  if (!f) {
+    return `<div class="sil">${silhouette()}<div class="miss">[FALTA: imágenes de ${esc(ex.nombre)}]</div></div>`;
+  }
+  return `<div class="anim ${still ? '' : 'on'}" style="--t:${ex.tempo_s}s">${f.map((src) => `<img src="${src}" alt="">`).join('')}</div>`;
+}
+
+function itemSummary(it) {
+  return it.workSec != null ? `${it.sets} × ${it.workSec}s` : `${it.sets} × ${it.reps}`;
+}
+
+function planModel() {
+  const { steps, items } = buildSteps(planOf(), CATALOG);
+  const per = items.map((it, i) => {
+    const ms = steps.reduce((a, s) => {
+      if (s.kind === 'work' && s.itemIndex === i) return a + s.targetMs;
+      return a;
+    }, 0) + (it.restSec ?? 60) * 1000 * it.sets;
+    return ms;
+  });
+  const total = steps.reduce((a, s) => a + (s.kind === 'work' ? s.targetMs : s.durationMs), 0);
+  return { steps, items, per, total };
+}
+
+/* ---------- screens ---------- */
+const screens = {
+  select() {
+    return `<div class="screen select">
+      <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL">
+      <button class="pcard memo" data-f data-act="pick" data-id="memo" ${autoIf(S.last === 'memo' || !S.last)} aria-label="MEMO"><img src="${PROFILES.memo.card}" alt="MEMO"></button>
+      <button class="pcard pareja" data-f data-act="pickPair" ${autoIf(S.last === 'pair')} aria-label="PAREJA"><div class="in">
+        <div class="strips"><img src="${PROFILES.memo.card}" alt=""><img src="${PROFILES.jahziel.card}" alt=""></div>
+        <div class="lbl t">PAREJA<small>MEMO &amp; JAHZIEL</small></div></div></button>
+      <button class="pcard jahziel" data-f data-act="pick" data-id="jahziel" ${autoIf(S.last === 'jahziel')} aria-label="JAHZIEL"><img src="${PROFILES.jahziel.card}" alt="JAHZIEL"></button>
+    </div>`;
+  },
+
+  home() {
+    const p = S.profile;
+    return `<div class="screen">
+      <img class="bg" src="${p.banner}" alt="">
+      <div class="home-right">
+        <button class="bigbtn t" data-f data-act="progress">PROGRESO</button>
+        <button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>
+        <p class="today">Hoy: <b>Plan de ejemplo · ${esc(planOf().focus)}</b></p>
+        <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
+      </div>
+    </div>`;
+  },
+
+  plan() {
+    const p = S.profile;
+    const m = planModel();
+    let idx = 0;
+    const rows = planOf().blocks.map((b) => `
+      <div class="blk t">${b.label}</div>
+      ${b.items.map((it) => {
+        const i = idx++;
+        const ex = CATALOG[it.exerciseId];
+        return `<div class="row"><div class="th">${thumb(ex)}</div><div class="nm">${esc(ex.corto ?? ex.nombre)}</div>
+          <div class="sr">${itemSummary(it)}</div><div class="tm">${fmt(m.per[i])}</div></div>`;
+      }).join('')}`).join('');
+    return `<div class="screen frame">
+      <div class="plan-head"><img src="${p.bull}" alt=""><div class="sep"></div>
+        <h1 class="t">PLAN DE HOY</h1><div class="sep"></div>
+        <h2 class="t">Ejemplo · ${esc(planOf().focus)} · ${Math.round(m.total / 60000)} min</h2></div>
+      <div class="plan-list">${rows}</div>
+      <div class="plan-panel"><img src="${p.panel}" alt=""></div>
+      <button class="start t" data-f data-act="start" data-autofocus>${ICON.play}EMPEZAR</button>
+    </div>`;
+  },
+
+  session() {
+    const st = S.sess;
+    const step = currentStep(st);
+    const it = S.items[step.itemIndex];
+    const ex = CATALOG[it.exerciseId];
+    const p = S.profile;
+    const nextIt = S.items[step.itemIndex + 1];
+    const nextEx = nextIt && CATALOG[nextIt.exerciseId];
+    const topbar = `<div class="topbar"><img class="logo" src="${p.bull}" alt=""><div class="sep"></div>
+      <div class="focus t">${esc(planOf().focus)}</div>
+      <div class="prog"><div class="bar"><i id="pbar" style="width:${progress(st) * 100}%"></i></div>
+        <div class="lbl t">Ejercicio ${step.itemIndex + 1} de ${S.items.length}</div></div>
+      <div class="mini"><img src="${p.bull}" alt=""><div class="mtxt"><b>♪ MÚSICA</b>[FALTA: ID]</div><span class="pp">❚❚</span></div></div>`;
+    const buttons = (mainLabel) => `<div class="btns">
+      <button class="btn t" data-act="prev">${ICON.prev}ANTERIOR</button>
+      <button class="btn main t" data-act="pause">${ICON.pause}${mainLabel}</button>
+      <button class="btn t" data-act="skip">SALTAR${ICON.next}</button></div>
+      <div class="keyhint">OK = pausa · ◀ anterior · ▶ saltar · ▲ ${step.kind === 'rest' ? '+15 s' : 'listo'}</div>`;
+    const overlay = `<div class="overlay" id="ov" hidden><h2 class="t">PAUSA</h2>
+      <button class="btn main t" data-f data-act="resume">${ICON.play}CONTINUAR</button>
+      <button class="btn t" data-f data-act="exit">TERMINAR SESIÓN</button></div>`;
+
+    if (step.kind === 'work') {
+      const timed = it.workSec != null;
+      const dots = Array.from({ length: it.sets }, (_, s) => `<span class="d ${s <= step.setIndex ? 'on' : ''}"></span>`).join('');
+      return `<div class="screen frame">${topbar}
+        <div class="wcard">${animator(ex)}</div>
+        <div class="exname t">${esc(ex.nombre)}</div>
+        <div class="setline t">SERIE ${step.setIndex + 1} DE ${it.sets} <span style="display:flex;gap:12px;margin-left:10px">${dots}</span></div>
+        <div class="reps t">${timed ? `${it.workSec} SEGUNDOS` : `${it.reps} REPETICIONES`}</div>
+        ${it.load ? `<div class="load">${esc(it.load)}</div>` : ''}
+        ${timed ? '' : `<button class="listo t" data-act="listo">▲ LISTO</button>`}
+        ${ring('work')}
+        <div class="next">${nextEx
+          ? `<div class="th">${thumb(nextEx)}</div><div class="tx t"><div class="a">SIGUIENTE</div><div class="b">${esc(nextEx.nombre)}</div></div>`
+          : `<div class="tx t"><div class="a">ÚLTIMO EJERCICIO</div><div class="b">¡Ya casi!</div></div>`}</div>
+        ${buttons('PAUSA')}${overlay}</div>`;
+    }
+    // rest + intro share the "PREPÁRATE" layout
+    const isIntro = step.kind === 'intro';
+    const timed = it.workSec != null;
+    return `<div class="screen frame">${topbar}
+      <div class="wcard"><div class="pill t">${isIntro ? 'ARRANCAMOS EN' : 'PREPÁRATE'}</div>${animator(ex, { still: true })}
+        <div class="rest-lab t">SERIE ${step.setIndex + 1} DE ${it.sets} · ${timed ? `${it.workSec} SEGUNDOS` : `${it.reps} REPETICIONES`}</div></div>
+      <div class="exname t" style="font-size:${ex.nombre.length > 22 ? 60 : 84}px">${esc(ex.nombre)}</div>
+      ${ring('rest', isIntro ? 'EMPEZAMOS' : 'DESCANSO')}
+      <button class="plus t ${isIntro ? 'hide' : ''}" data-act="plus">+15 S</button>
+      <div class="tip t"><i></i><span>${isIntro ? esc(`Hoy: ${planOf().focus}`) : esc(TIPS[(step.itemIndex + step.setIndex) % TIPS.length])}</span></div>
+      ${buttons('PAUSA')}${overlay}</div>`;
+  },
+
+  /* ======== PAREJA ======== */
+  pairHome() {
+    return `<div class="screen">
+      <div class="ph-title t"><span style="color:#FFD400">MEMO</span> <span style="color:#fff">&amp;</span> <span style="color:#FF4FA3">JAHZIEL</span></div>
+      <div class="ph-img ph-a"><img src="${PROFILES.memo.card}" alt="MEMO"></div>
+      <div class="ph-img ph-b"><img src="${PROFILES.jahziel.card}" alt="JAHZIEL"></div>
+      <div class="home-right" style="top:230px">
+        <button class="bigbtn primary t sm" data-f data-act="pairPlan" data-autofocus>ENTRENAR JUNTOS</button>
+        <button class="bigbtn t sm" data-f data-act="pairProgress">PROGRESO DE AMBOS</button>
+        <p class="today">Hoy · <b style="color:#FFD400">MEMO: ${esc(PROFILES.memo.plan.focus)}</b><br><b style="color:#FF4FA3">JAHZIEL: ${esc(PROFILES.jahziel.plan.focus)}</b></p>
+        <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
+      </div></div>`;
+  },
+
+  pairPlan() {
+    const m = pairModel();
+    const cell = (it, who, pair) => {
+      const ex = CATALOG[it.exerciseId];
+      const extra = pair.sets > it.sets ? ` +1` : '';
+      const tag = it.filler ? 'Core de relleno' : it.swappedFrom ? 'Variante pareja' : pair.sets > it.sets ? 'Serie de bombeo' : '';
+      const sr = it.workSec != null ? `${it.sets} × ${it.workSec}s` : `${it.sets} × ${it.reps}${extra}`;
+      return `<div class="cell" data-theme="${who}"><div class="th">${thumb(ex, who)}</div>
+        <div class="nm">${esc(ex.corto ?? ex.nombre)}${tag ? `<small>${tag}</small>` : ''}</div><div class="sr">${sr}</div></div>`;
+    };
+    let html = ''; let lastBlock = null;
+    m.pairs.forEach((p, i) => {
+      if (p.block !== lastBlock) {
+        lastBlock = p.block;
+        html += `<div class="pp-blk"><div class="blk t" data-theme="memo">${p.label}</div><div></div><div class="blk t" data-theme="jahziel">${p.label}</div></div>`;
+      }
+      html += `<div class="pp-row">${cell(p.a, 'memo', p)}<div class="tm">${fmt(m.per[i])}</div>${cell(p.b, 'jahziel', p)}</div>`;
+    });
+    return `<div class="screen">
+      <div class="plan-head pp-head"><img src="assets/brand/logo.png" alt="" style="height:96px"><div class="sep"></div>
+        <h1 class="t">PLAN DE HOY · EN PAREJA</h1><div class="sep"></div><h2 class="t">Ejemplo · ${Math.round(m.total / 60000)} min</h2></div>
+      <div class="pp-list">${html}</div>
+      <button class="pstart t" data-f data-act="startPair" data-autofocus>${ICON.play}EMPEZAR JUNTOS</button>
+    </div>`;
+  },
+
+  pairSession() {
+    const st = S.pair;
+    const step = P.cur(st);
+    const lanes = step.lanes ?? st.steps.find((x) => x.kind === 'work').lanes;
+    const pi = step.pair;
+    const pair = S.pairs[pi];
+    const nextPair = S.pairs[pi + 1];
+    const isWork = step.kind === 'work';
+    const isIntro = step.kind === 'intro';
+    const repBased = isWork && step.durationMs == null;
+    const topbar = `<div class="topbar p"><div class="logos"><img src="${PROFILES.memo.bull}" alt=""><img src="${PROFILES.jahziel.bull}" alt=""></div><div class="sep"></div>
+      <div class="focus t">BLOQUE ${pi + 1} DE ${S.pairs.length}</div>
+      <div class="prog"><div class="bar"><i id="pbar" style="width:${P.progress(st) * 100}%"></i></div><div class="lbl t">${esc(pair.label)}</div></div>
+      <div class="mini"><img src="${PROFILES.memo.bull}" alt=""><div class="mtxt"><b>♪ MÚSICA</b>[FALTA: ID]</div><span class="pp">❚❚</span></div></div>`;
+    const half = (l) => {
+      const L = lanes[l]; const who = LANES[l]; const ex = CATALOG[L.exerciseId];
+      const other = PROFILES[LANES[1 - l]].name;
+      const sets = pair.sets;
+      const dots = Array.from({ length: sets }, (_, k) => `<span class="d ${k <= step.set ? 'on' : ''}"></span>`).join('');
+      const tag = L.pump ? 'BOMBEO −30 %' : L.filler ? 'CORE' : L.swappedFrom ? 'VARIANTE' : '';
+      const txt = L.workSec != null ? `${L.workSec} SEGUNDOS` : `${L.reps} REPETICIONES`;
+      const load = L.load ? `<span class="ld">${esc(L.load)}</span>` : '<span></span>';
+      const info = `<div class="pinfo t">SERIE ${step.set + 1} DE ${sets} ${dots}${tag ? `<span class="tag">${tag}</span>` : ''}</div>`;
+      if (!isWork) {
+        return `<div class="half h${l}" data-theme="${who}">
+          <div class="pcardw"><div class="pill t">${isIntro ? 'ARRANCAMOS EN' : 'PREPÁRATE'}</div>${animator(ex, { still: true }, who)}</div>
+          <div class="pname t">${esc(ex.nombre)}</div>${info}
+          <div class="prow t"><span class="r">${txt}</span>${load}</div></div>`;
+      }
+      const nIt = nextPair && (l === 0 ? nextPair.a : nextPair.b);
+      const nEx = nIt && CATALOG[nIt.exerciseId];
+      const ready = P.laneReady(st, l);
+      const action = !repBased ? '' : ready
+        ? `<div class="pwait t">¡BIEN! ESPERANDO A ${other}</div>`
+        : `<button class="plisto t" data-act="plisto" data-lane="${l}">▲ LISTO <span style="font-size:30px;opacity:.7">[${l + 1}]</span></button>`;
+      return `<div class="half h${l}" data-theme="${who}">
+        <div class="pcardw">${animator(ex, {}, who)}</div>
+        <div class="pname t">${esc(ex.nombre)}</div>${info}
+        <div class="prow t"><span class="r">${txt}</span>${load}</div>
+        <div class="pbottom">${action}<div class="pnext">${nEx
+          ? `<div class="th">${thumb(nEx, who)}</div><div class="tx t"><div class="a">SIGUIENTE</div><div class="b">${esc(nEx.corto ?? nEx.nombre)}</div></div>`
+          : `<div class="tx t"><div class="a">ÚLTIMO BLOQUE</div><div class="b">¡Ya casi!</div></div>`}</div></div></div>`;
+    };
+    const center = isWork
+      ? `${ring('work pcenter-ring')}<div class="ptog t">${repBased ? 'Cada uno pulsa LISTO al terminar' : 'Trabajan juntos'}</div>`
+      : `${ring('rest pcenter-ring', isIntro ? 'EMPEZAMOS' : 'DESCANSO')}
+         <button class="pplus t ${isIntro ? 'hide' : ''}" data-act="plus">+15 S</button>
+         <div class="ptip t">${isIntro ? 'Hoy entrenan juntos' : esc(TIPS[(pi + step.set) % TIPS.length])}</div>`;
+    return `<div class="screen frame pair-split">${topbar}${half(0)}${half(1)}${center}
+      <div class="btns">
+        <button class="btn t" data-act="prev">${ICON.prev}ANTERIOR</button>
+        <button class="btn main t" data-act="pause">${ICON.pause}PAUSA</button>
+        <button class="btn t" data-act="skip">SALTAR${ICON.next}</button></div>
+      <div class="keyhint">OK = pausa · ◀ anterior · ▶ saltar · ▲ +15 s · 1 = listo MEMO · 2 = listo JAHZIEL</div>
+      <div class="overlay" id="ov" hidden><h2 class="t">PAUSA</h2>
+        <button class="btn main t" data-f data-act="resume">${ICON.play}CONTINUAR</button>
+        <button class="btn t" data-f data-act="exit">TERMINAR SESIÓN</button></div></div>`;
+  },
+
+  pairDone() {
+    const r = S.result;
+    const half = (l) => {
+      const who = LANES[l]; const pr = PROFILES[who]; const x = r[l];
+      return `<div class="pd-half h${l}" data-theme="${who}"><img src="${pr.celebra}" alt=""><div class="nm t">${pr.name}</div>
+        <div class="pd-stats">
+          <div class="stat t"><div class="k">TIEMPO</div><div class="v">${fmt(x.durationMs)}</div></div>
+          <div class="stat t"><div class="k">EJERCICIOS</div><div class="v">${x.exercisesDone}/${S.pairs.length}</div></div>
+          <div class="stat t"><div class="k">SERIES</div><div class="v">${x.setsDone}</div></div></div></div>`;
+    };
+    return `<div class="screen"><div class="pd-title t">¡LO <span>HICIE</span><b>RON</b>!</div>${half(0)}${half(1)}
+      <button class="pd-btn t" data-f data-act="pairFinish" data-autofocus>${ICON.home}VOLVER AL INICIO</button></div>`;
+  },
+
+  done() {
+    const p = S.profile;
+    const r = S.result;
+    return `<div class="screen done">
+      <img class="art" src="${p.celebra}" alt="">
+      <div class="ok t">${ICON.check}SESIÓN COMPLETADA</div>
+      <h1 class="t">${esc(p.congrats[0])}<span>${esc(p.congrats[1])}</span></h1>
+      <div class="stats">
+        <div class="stat t"><div class="k">TIEMPO</div><div class="v">${fmt(r.durationMs)}</div></div>
+        <div class="stat t"><div class="k">EJERCICIOS</div><div class="v">${r.exercisesDone}/${S.items.length}</div></div>
+        <div class="stat t"><div class="k">SERIES</div><div class="v">${r.setsDone}</div></div>
+      </div>
+      <button class="home-btn t" data-f data-act="finish" data-autofocus>${ICON.home}VOLVER AL INICIO</button>
+    </div>`;
+  },
+};
+
+function ring(kind, label = 'TRABAJO') {
+  return `<div class="ring ${kind}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="ar" id="arc" cx="50" cy="50" r="44" stroke-dashoffset="0"/></svg>
+    <div class="mid t"><div class="big" id="clock">00:00</div><div class="lab">${label}</div></div></div>`;
+}
+const autoIf = (c) => (c ? 'data-autofocus' : '');
+
+/* ---------- PAREJA model & control ---------- */
+function pairModel() {
+  const pairs = P.buildPairs(PROFILES.memo.plan, PROFILES.jahziel.plan, CATALOG);
+  const steps = P.buildPairSteps(pairs, CATALOG);
+  const per = pairs.map((p, i) => steps.filter((x) => x.kind === 'work' && x.pair === i).reduce((a, x) => a + x.targetMs, 0)
+    + Math.max(p.a.restSec ?? 60, p.b.restSec ?? 60) * 1000 * p.sets);
+  const total = steps.reduce((a, x) => a + (x.kind === 'work' ? x.targetMs : x.durationMs), 0);
+  return { pairs, steps, per, total };
+}
+
+function startPair() {
+  const m = pairModel();
+  S.pairs = m.pairs;
+  S.pair = P.createPair(m.steps);
+  S.screen = 'pairSession';
+  S.lastSec = null;
+  window.__sessionActive = true;
+  keepAwake(true);
+  render();
+}
+
+function endPair(finished) {
+  window.__sessionActive = false;
+  keepAwake(false);
+  if (finished) { S.result = P.stats(S.pair, S.pairs); S.screen = 'pairDone'; beepGo(); } else S.screen = 'pairPlan';
+  S.pair = null;
+  render();
+}
+
+function applyPair(fn) {
+  const before = S.pair;
+  S.pair = fn(before);
+  if (S.pair.finished) return endPair(true);
+  if (S.pair.index !== before.index) { S.lastSec = null; beepGo(); }
+  render();
+}
+
+function paintClockPair() {
+  const st = S.pair;
+  const step = P.cur(st);
+  const clock = stage.querySelector('#clock');
+  const arc = stage.querySelector('#arc');
+  if (!clock) return;
+  const C = 276.46;
+  const rem = P.remainingMs(st);
+  if (rem == null) {
+    clock.textContent = fmt(st.elapsedMs);
+    arc.style.strokeDashoffset = C * (1 - Math.min(1, st.elapsedMs / step.targetMs));
+  } else {
+    clock.textContent = fmt(Math.ceil(rem / 1000) * 1000);
+    const total = P.limit(st);
+    arc.style.strokeDashoffset = C * (1 - (total ? rem / total : 0));
+  }
+  const bar = stage.querySelector('#pbar');
+  if (bar) bar.style.width = `${P.progress(st) * 100}%`;
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  stage.dataset.theme = S.profile?.theme ?? 'none';
+  stage.innerHTML = screens[S.screen]();
+  const el = stage.querySelector('[data-autofocus]') ?? focusables(stage)[0];
+  el?.focus({ preventScroll: true });
+  if (S.screen === 'session') paintClock();
+  if (S.screen === 'pairSession') paintClockPair();
+}
+
+function toast(msg) {
+  stage.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  stage.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+function paintClock() {
+  const st = S.sess;
+  const step = currentStep(st);
+  const clock = stage.querySelector('#clock');
+  const arc = stage.querySelector('#arc');
+  if (!clock) return;
+  const C = 276.46;
+  let text; let p;
+  const lim = remainingMs(st);
+  if (lim == null) { // rep-based work: count up, ring fills toward the estimate
+    text = fmt(st.elapsedMs); p = Math.min(1, st.elapsedMs / step.targetMs);
+    arc.style.strokeDashoffset = C * (1 - p);
+  } else {
+    text = fmt(Math.ceil(lim / 1000) * 1000);
+    const total = step.durationMs + st.extraMs;
+    p = total ? lim / total : 0; // countdown: arc drains
+    arc.style.strokeDashoffset = C * (1 - p);
+  }
+  clock.textContent = text;
+  const bar = stage.querySelector('#pbar');
+  if (bar) bar.style.width = `${progress(st) * 100}%`;
+}
+
+/* ---------- session control ---------- */
+function startSession() {
+  const m = planModel();
+  S.items = m.items;
+  S.sess = createSession(m.steps);
+  S.screen = 'session';
+  S.lastSec = null;
+  window.__sessionActive = true;
+  keepAwake(true);
+  render();
+}
+
+function endSession(finished) {
+  window.__sessionActive = false;
+  keepAwake(false);
+  if (finished) {
+    S.result = stats(S.sess, S.items);
+    S.screen = 'done';
+    beepGo();
+  } else {
+    S.screen = 'plan';
+  }
+  S.sess = null;
+  render();
+}
+
+/** Apply a pure transition and repaint only if the step changed. */
+function apply(fn) {
+  const before = S.sess;
+  const after = fn(before);
+  S.sess = after;
+  if (after.finished) return endSession(true);
+  if (after.index !== before.index) { S.lastSec = null; beepGo(); render(); } else paintClock();
+}
+
+function setPaused(on) {
+  const pair = S.screen === 'pairSession';
+  if ((pair ? S.pair : S.sess).paused === on) return;
+  if (pair) S.pair = P.togglePause(S.pair); else S.sess = togglePause(S.sess);
+  const ov = stage.querySelector('#ov');
+  if (ov) {
+    ov.hidden = !on;
+    if (on) ov.querySelector('[data-act="resume"]').focus(); else document.activeElement?.blur();
+  }
+}
+
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  const dt = (now - last) * SPEED; // real elapsed time: no drift, correct after a hidden tab
+  last = now;
+  if (S.screen === 'pairSession' && S.pair && !S.pair.paused) {
+    const b = S.pair;
+    const a = P.tick(b, dt);
+    S.pair = a;
+    if (a.finished) return endPair(true);
+    if (a.index !== b.index || a.ready !== b.ready) { S.lastSec = null; beepGo(); render(); return; }
+    paintClockPair();
+    const rem = P.remainingMs(a);
+    if (rem != null && SPEED === 1) {
+      const sec = Math.ceil(rem / 1000);
+      if (sec <= 3 && sec > 0 && sec !== S.lastSec) { S.lastSec = sec; beepTick(); }
+    }
+    return;
+  }
+  if (S.screen !== 'session' || !S.sess || S.sess.paused) return;
+  const before = S.sess;
+  const after = tick(before, dt);
+  S.sess = after;
+  if (after.finished) return endSession(true);
+  if (after.index !== before.index) { S.lastSec = null; beepGo(); render(); return; }
+  paintClock();
+  const rem = remainingMs(after); // 3-2-1 beeps on countdown phases
+  if (rem != null && SPEED === 1) {
+    const sec = Math.ceil(rem / 1000);
+    if (sec <= 3 && sec > 0 && sec !== S.lastSec) { S.lastSec = sec; beepTick(); }
+  }
+}, 100);
+
+/* ---------- actions ---------- */
+const actions = {
+  pick(d) { S.profile = PROFILES[d.id]; S.last = d.id; S.screen = 'home'; render(); }, // F1: its theme song starts here
+  switch() { S.profile = null; S.screen = 'select'; render(); },
+  progress() { toast('PROGRESO (fotos y medición) llega en la fase 5'); },
+  plan() { S.screen = 'plan'; render(); },
+  start() { startSession(); },
+  pause() { setPaused(true); },
+  resume() { setPaused(false); },
+  exit() { if (S.screen === 'pairSession') endPair(false); else endSession(false); },
+  prev() { if (S.screen === 'pairSession') applyPair(P.prev); else apply(prev); },
+  skip() { if (S.screen === 'pairSession') applyPair(P.skip); else apply(skip); },
+  listo() { apply(listo); },
+  plus() { if (S.screen === 'pairSession') applyPair(P.addRest); else apply(addRest); },
+  finish() { S.screen = 'home'; render(); },
+  pickPair() { S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); },
+  pairProgress() { toast('PROGRESO DE AMBOS llega en la fase 5 (medición con fotos)'); },
+  pairPlan() { S.screen = 'pairPlan'; render(); },
+  startPair() { startPair(); },
+  pairFinish() { S.screen = 'pairHome'; render(); },
+  plisto(d) { applyPair((s) => P.listo(s, Number(d.lane))); },
+};
+
+stage.addEventListener('click', (e) => {
+  unlock();
+  const el = e.target.closest('[data-act]');
+  if (el) actions[el.dataset.act]?.(el.dataset);
+});
+
+function back() {
+  if (S.screen === 'home') actions.switch();
+  else if (S.screen === 'plan') { S.screen = 'home'; render(); }
+  else if (S.screen === 'done') actions.finish();
+  else if (S.screen === 'pairHome') actions.switch();
+  else if (S.screen === 'pairPlan') { S.screen = 'pairHome'; render(); }
+  else if (S.screen === 'pairDone') actions.pairFinish();
+}
+
+window.addEventListener('keydown', (e) => {
+  unlock();
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const pairMode = S.screen === 'pairSession' && S.pair;
+  const running = (S.screen === 'session' && S.sess && !S.sess.paused) || (pairMode && !S.pair.paused);
+  if (pairMode && running) { // couple shortcuts (SPEC §11.1)
+    const k = e.key;
+    if (k === 'Enter' || k === ' ' || isBack(e)) setPaused(true);
+    else if (k === 'ArrowRight') applyPair(P.skip);
+    else if (k === 'ArrowLeft') applyPair(P.prev);
+    else if (k === 'ArrowUp') applyPair(P.addRest);
+    else if (k === '1') applyPair((s) => P.listo(s, 0));
+    else if (k === '2') applyPair((s) => P.listo(s, 1));
+    else return;
+    e.preventDefault();
+    return;
+  }
+  if (running) { // remote shortcuts (SPEC §11)
+    const k = e.key;
+    if (k === 'Enter' || k === ' ' || isBack(e)) { setPaused(true); }
+    else if (k === 'ArrowRight') apply(skip);
+    else if (k === 'ArrowLeft') apply(prev);
+    else if (k === 'ArrowUp') apply(currentStep(S.sess).kind === 'rest' ? addRest : listo);
+    else return;
+    e.preventDefault();
+    return;
+  }
+  if ((S.screen === 'session' && S.sess?.paused || pairMode && S.pair.paused) && isBack(e)) { setPaused(false); e.preventDefault(); return; }
+  if (KEYS[e.key]) { move(KEYS[e.key], stage); e.preventDefault(); return; }
+  if (isBack(e)) { back(); e.preventDefault(); }
+});
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+render();
+
+// Handy for tests / debugging
+window.__bb = { S, actions, render, P };

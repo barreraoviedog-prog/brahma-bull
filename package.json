@@ -1,0 +1,21 @@
+{
+  "name": "brahma-bull-tv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run && node --test tests/pair.test.mjs tests/session.test.mjs"
+  },
+  "devDependencies": {
+    "@types/howler": "^2.2.13",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "howler": "^2.2.4"
+  }
+}
