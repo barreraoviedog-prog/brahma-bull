@@ -497,7 +497,7 @@ const screens = {
       <div class="focus t">${esc(planOf().focus)}</div>
       <div class="prog"><div class="bar"><i id="pbar" style="width:${progress(st) * 100}%"></i></div>
         <div class="lbl t">Ejercicio ${step.itemIndex + 1} de ${S.items.length}</div></div>
-      <div class="mini-slot"></div><button class="back-btn t" data-act="exit" aria-label="Volver a los ejercicios">◀ VOLVER A LOS EJERCICIOS</button></div>`;
+      <div class="mini-slot"></div><button class="back-btn t" data-f data-act="exit" aria-label="Volver a los ejercicios">◀ VOLVER A LOS EJERCICIOS</button></div>`;
     const buttons = () => ''; // no on-screen ANTERIOR/PAUSA/SALTAR (SPEC §16.16); keys still work: OK pausa, ◀ ▶, ▲
     const overlay = `<div class="overlay" id="ov" hidden><h2 class="t">PAUSA</h2>
       <button class="btn main t" data-f data-act="resume">${ICON.play}CONTINUAR</button>
@@ -586,7 +586,7 @@ const screens = {
     const topbar = `<div class="topbar p"><div class="logos"><img src="${PROFILES.memo.bull}" alt=""><img src="${PROFILES.jahziel.bull}" alt=""></div><div class="sep"></div>
       <div class="focus t">BLOQUE ${pi + 1} DE ${S.pairs.length}</div>
       <div class="prog"><div class="bar"><i id="pbar" style="width:${P.progress(st) * 100}%"></i></div><div class="lbl t">${esc(pair.label)}</div></div>
-      <div class="mini-slot"></div><button class="back-btn t" data-act="exit" aria-label="Volver a los ejercicios">◀ VOLVER A LOS EJERCICIOS</button></div>`;
+      <div class="mini-slot"></div><button class="back-btn t" data-f data-act="exit" aria-label="Volver a los ejercicios">◀ VOLVER A LOS EJERCICIOS</button></div>`;
     const half = (l) => {
       const L = lanes[l]; const who = LANES[l]; const ex = CATALOG[L.exerciseId];
       const other = PROFILES[LANES[1 - l]].name;
@@ -1051,6 +1051,12 @@ window.addEventListener('keydown', (e) => {
   const pairMode = S.screen === 'pairSession' && S.pair;
   if ((S.screen === 'session' || S.screen === 'pairSession') && videoKey(e)) { e.preventDefault(); return; }
   const running = (S.screen === 'session' && S.sess && !S.sess.paused) || (pairMode && !S.pair.paused);
+  if (running) { // ▼ selects VOLVER A LOS EJERCICIOS; OK then confirms it; any other key just releases it
+    const bb = stage.querySelector('.back-btn'), onBack = !!bb && document.activeElement === bb;
+    if (e.key === 'ArrowDown') { bb?.focus(); e.preventDefault(); return; }
+    if (onBack && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); actions.exit(); return; }
+    if (onBack && !isBack(e)) bb.blur();
+  }
   if (pairMode && running) { // couple shortcuts (SPEC §11.1)
     const k = e.key;
     if (k === 'Enter' || k === ' ' || isBack(e)) setPaused(true);
