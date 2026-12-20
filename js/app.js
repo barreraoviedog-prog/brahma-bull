@@ -28,6 +28,7 @@ import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS,
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
 import { initSender, watchAvailability, startMirror, mirrorState } from './mirror.js';
+import { castHints } from '../src/cast/presentation';
 import MEDIA from '../src/data/exercise-media.json';
 import { CUES } from '../src/data/cues.ts';
 import { MIN_FRAMES } from '../src/data/media-rules.ts';
@@ -998,6 +999,7 @@ function openCast() {
     <p><b>1.</b> Conecta la TV y el celular a la <b>misma Wi-Fi</b> y gira el celular en horizontal.</p>
     <button class="bigbtn" data-f data-autofocus data-act="castFind">${mirrorState() === 'on' ? 'TV CONECTADA ✓ · CAMBIAR' : 'BUSCAR TV EN MI WI-FI'}</button>
     <p class="cast-note" id="cast-avail">Buscando TV en tu Wi-Fi…</p>
+    <div class="cast-note" id="cast-hints"></div>
     <p><b>Si tu TV no aparece</b> (Samsung, LG sin Chromecast):</p>
     <p><b>Android:</b> desliza el panel de arriba y pulsa <b>Transmitir</b>, <b>Smart View</b> o <b>Duplicar pantalla</b>. Elige tu TV.</p>
     <p><b>iPhone:</b> abre el Centro de control, pulsa <b>Duplicar pantalla</b> y elige tu TV o Apple TV.</p>
@@ -1008,7 +1010,12 @@ function openCast() {
     </div></div>`;
   stage.appendChild(ov);
   ov.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
-  watchAvailability((t) => { const el = stage.querySelector('#cast-avail'); if (el) el.textContent = t; });
+  watchAvailability((t, a) => {
+    const el = stage.querySelector('#cast-avail'); if (el) el.textContent = t;
+    const hs = stage.querySelector('#cast-hints');
+    if (hs) hs.innerHTML = castHints({ supported: !!window.PresentationRequest, online: navigator.onLine, connType: navigator.connection?.type,
+      chrome: /Chrome\//.test(navigator.userAgent) && !/EdgA|OPR|SamsungBrowser/.test(navigator.userAgent), avail: a ?? 'none' }).map((x) => `<p class="cast-note">• ${esc(x)}</p>`).join('');
+  });
 }
 function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
 

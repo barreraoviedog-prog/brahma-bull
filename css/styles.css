@@ -526,3 +526,4 @@ body.receiver { cursor: none; overflow: hidden; background: #000; } .rc-wait { p
 .rest-box .bigbtn.routine { height: 120px; font-size: 52px; }
 .pt .rest-box .bigbtn.routine { height: 110px; font-size: 44px; }
 .cam-secs.on { background: var(--num); color: #000; }
+#cast-hints p { font-size: 26px !important; margin: 2px 0; }

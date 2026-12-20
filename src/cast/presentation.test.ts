@@ -15,3 +15,13 @@ describe('proyectar en la TV', () => {
     expect(isSnapshot(null)).toBe(false); expect(isSnapshot({ html: 3 })).toBe(false);
   });
 });
+
+import { castHints } from './presentation';
+describe('diagnóstico de proyección', () => {
+  it('sin TV: da pistas de red; con datos móviles lo dice primero', () => {
+    const h = castHints({ supported: true, online: true, connType: 'cellular', chrome: true, avail: 'none' });
+    expect(h[0]).toMatch(/datos móviles/); expect(h.join(' ')).toMatch(/aislamiento/);
+  });
+  it('con TV disponible no hay pistas', () => { expect(castHints({ supported: true, online: true, chrome: true, avail: 'some' })).toEqual([]); });
+  it('navegador sin soporte', () => { expect(castHints({ supported: false, online: true, chrome: false, avail: 'unsupported' }).join(' ')).toMatch(/Chrome/); });
+});
