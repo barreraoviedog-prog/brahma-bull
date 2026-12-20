@@ -30,7 +30,6 @@ import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS,
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
 import { clipFor } from '../src/data/media-select';
-import { CUES } from '../src/data/cues.ts';
 import { MIN_FRAMES } from '../src/data/media-rules.ts';
 import { buildChecklist } from '../src/onboarding/firststeps';
 
@@ -123,7 +122,6 @@ function preloadNext(list) {
   }
 }
 
-const cuesHtml = (ex) => { const c = (CUES[ex.id] ?? []).slice(0, 3); return c.length ? `<ul class="cues">${c.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; };
 /** Playback keys on the big card: L slow motion (0.5×), P pause on a frame, ▲▼ step a frame while paused. Returns true if handled. */
 const curVideo = () => stage.querySelector('.wcard video, .pcardw video');
 function videoKey(e) {
@@ -497,11 +495,7 @@ const screens = {
       <div class="prog"><div class="bar"><i id="pbar" style="width:${progress(st) * 100}%"></i></div>
         <div class="lbl t">Ejercicio ${step.itemIndex + 1} de ${S.items.length}</div></div>
       <div class="mini-slot"></div></div>`;
-    const buttons = (mainLabel) => `<div class="btns">
-      <button class="btn t" data-act="prev">${ICON.prev}ANTERIOR</button>
-      <button class="btn main t" data-act="pause">${ICON.pause}${mainLabel}</button>
-      <button class="btn t" data-act="skip">SALTAR${ICON.next}</button></div>
-      <div class="keyhint">OK = pausa · ◀ anterior · ▶ saltar · ▲ ${step.kind === 'rest' ? '+15 s' : 'listo'}</div>`;
+    const buttons = () => ''; // no on-screen ANTERIOR/PAUSA/SALTAR (SPEC §16.16); keys still work: OK pausa, ◀ ▶, ▲
     const overlay = `<div class="overlay" id="ov" hidden><h2 class="t">PAUSA</h2>
       <button class="btn main t" data-f data-act="resume">${ICON.play}CONTINUAR</button>
       <button class="btn t" data-f data-act="exit">TERMINAR SESIÓN</button></div>`;
@@ -512,7 +506,6 @@ const screens = {
       return `<div class="screen frame">${topbar}
         <div class="wcard">${animator(ex)}</div>
         <div class="exname t">${esc(ex.nombre)}</div>
-        ${cuesHtml(ex)}
         <div class="setline t">SERIE ${step.setIndex + 1} DE ${it.sets} <span style="display:flex;gap:12px;margin-left:10px">${dots}</span></div>
         <div class="reps t">${timed ? `${it.workSec} SEGUNDOS` : `${it.reps} REPETICIONES`}</div>
         ${it.load ? `<div class="load">${esc(it.load)}</div>` : ''}
@@ -626,11 +619,6 @@ const screens = {
          <button class="pplus t ${isIntro ? 'hide' : ''}" data-act="plus">+15 S</button>
          <div class="ptip t">${isIntro ? 'Hoy entrenan juntos' : esc(TIPS[(pi + step.set) % TIPS.length])}</div>`;
     return `<div class="screen frame pair-split">${topbar}${half(0)}${half(1)}${center}
-      <div class="btns">
-        <button class="btn t" data-act="prev">${ICON.prev}ANTERIOR</button>
-        <button class="btn main t" data-act="pause">${ICON.pause}PAUSA</button>
-        <button class="btn t" data-act="skip">SALTAR${ICON.next}</button></div>
-      <div class="keyhint">OK = pausa · ◀ anterior · ▶ saltar · ▲ +15 s · 1 = listo MEMO · 2 = listo JAHZIEL</div>
       <div class="overlay" id="ov" hidden><h2 class="t">PAUSA</h2>
         <button class="btn main t" data-f data-act="resume">${ICON.play}CONTINUAR</button>
         <button class="btn t" data-f data-act="exit">TERMINAR SESIÓN</button></div></div>`;

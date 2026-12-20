@@ -98,11 +98,12 @@ test('rep-based: rest starts only when BOTH press LISTO', () => {
   assert.deepEqual([st.done[0].length, st.done[1].length], [1, 1]);
 });
 
-test('rep-based: 90 s cap starts the shared rest even if one never pressed LISTO', () => {
+test('rep-based: the shared rest starts by itself after the estimated time, even if nobody pressed LISTO', () => {
   let { st } = mk();
   st = toStrength(st);
-  st = listo(st, 0);
-  st = tick(st, PAIR_CAP_MS - 1);
+  const t = cur(st).targetMs;
+  assert.ok(t <= PAIR_CAP_MS);
+  st = tick(st, t - 1);
   assert.equal(cur(st).kind, 'work');
   st = tick(st, 1);
   assert.equal(cur(st).kind, 'rest');

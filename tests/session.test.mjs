@@ -41,14 +41,17 @@ test('intro auto-advances and carries overshoot', () => {
   assert.equal(s.elapsedMs, 700);
 });
 
-test('rep-based work never auto-advances, LISTO finishes the set', () => {
+test('rep-based work ends by itself after its estimated time (rest, then next); LISTO ends it early', () => {
   let { st } = mk();
   st = tick(st, INTRO_MS);
-  st = tick(st, 120000);
+  const target = currentStep(st).targetMs; // 12 reps × 3 s → 40 s
+  st = tick(st, target - 1000);
   assert.equal(currentStep(st).kind, 'work');
-  st = listo(st);
+  st = tick(st, 1000);
   assert.equal(currentStep(st).kind, 'rest');
   assert.deepEqual(st.setsDone, ['0:0']);
+  let { st: e } = mk(); e = tick(e, INTRO_MS); e = listo(e);
+  assert.equal(currentStep(e).kind, 'rest');
 });
 
 test('timed work counts down and advances by itself', () => {

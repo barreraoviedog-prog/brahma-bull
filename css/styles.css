@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .next .tx { border-left: 2px solid #777; padding-left: 24px; }
 .next .tx .a { font-size: 56px; color: var(--num); } .next .tx .b { font-size: 46px; margin-top: 4px; }
 .pill { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2; padding: 10px 52px; border-radius: 34px; background: #E10600; color: #fff; font-size: 62px; white-space: nowrap; }
-.rest-lab { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; color: #111; font-size: 58px; z-index: 2; }
+.rest-lab { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px; text-align: center; color: #fff; background: rgba(0,0,0,.78); font-size: 58px; z-index: 2; }
 .plus { position: absolute; left: 1628px; top: 462px; width: 245px; height: 116px; border-radius: 58px; background: var(--rest); color: #0B0B0B; font-size: 62px; display: flex; align-items: center; justify-content: center; }
 .plus.hide { visibility: hidden; }
 .tip { position: absolute; left: 1140px; top: 722px; width: 740px; height: 148px; border-radius: 34px; border: 3px solid #aaa; display: flex; align-items: center; gap: 24px; padding: 0 30px; font-size: 44px; font-style: italic; }

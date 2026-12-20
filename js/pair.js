@@ -104,7 +104,7 @@ export const cur = (st) => st.steps[st.index];
 const key = (s) => `${s.pair}:${s.set}`;
 export function limit(st) {
   const s = cur(st);
-  if (s.kind === 'work' && s.durationMs == null) return PAIR_CAP_MS;
+  if (s.kind === 'work' && s.durationMs == null) return Math.min(PAIR_CAP_MS, s.targetMs ?? PAIR_CAP_MS); // ends by itself after the estimated time
   return s.durationMs + st.extraMs;
 }
 export const remainingMs = (st) => {

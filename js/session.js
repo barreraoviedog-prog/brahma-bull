@@ -97,7 +97,9 @@ export function tick(st, dtMs) {
   if (st.paused || st.finished || dtMs <= 0) return st;
   let s = { ...st, elapsedMs: st.elapsedMs + dtMs, totalMs: st.totalMs + dtMs };
   for (let guard = 0; guard < 500 && !s.finished; guard++) {
-    const lim = stepLimit(s);
+    // rep-based sets also end by themselves after their estimated time (rest follows, then the next exercise); LISTO just ends them early
+    const cs = currentStep(s);
+    const lim = stepLimit(s) ?? (cs.kind === 'work' ? cs.targetMs : null);
     if (lim == null || s.elapsedMs < lim) break;
     s = leave(s, 'auto', s.elapsedMs - lim);
   }
