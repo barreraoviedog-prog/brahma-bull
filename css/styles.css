@@ -373,3 +373,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .rest-box { position: absolute; left: 60px; top: 250px; width: 1100px; display: flex; flex-direction: column; gap: 30px; }
 .rest-h { font-size: 96px; color: var(--num); }
 .rest-box .bigbtn { height: 170px; font-size: 64px; justify-content: center; }
+
+/* ---- Music v3: no player bar; tools cluster + song toast + diagnosis ---- */
+#music-root { width: 150px !important; height: 80px; transform: none !important; left: auto !important; }
+#music-root .mp { height: 80px; width: 150px; padding: 8px; border: 0; background: transparent; justify-content: flex-end; gap: 12px; }
+#music-root[data-screen="select"] { top: auto; bottom: 36px; right: 50px; }
+#music-root[data-screen="session"] .mp-b.tool.home, #music-root[data-screen="pairSession"] .mp-b.tool.home { display: none; }
+#music-root.empty .mp-b { opacity: 1; pointer-events: auto; }
+#song-toast { position: fixed; left: 50%; bottom: 3vmin; transform: translate(-50%, 20px); z-index: 99; max-width: 90vw; padding: 1.2vmin 3vmin; border-radius: 4vmin; background: rgba(255,255,255,.95); color: #111; font: 700 max(14px, 2.6vmin)/1.2 'Barlow', sans-serif; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#song-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.set-diag { font-size: 28px; line-height: 1.35; color: #ccc; display: flex; flex-direction: column; gap: 4px; }
+.set-diag b { color: var(--num); }

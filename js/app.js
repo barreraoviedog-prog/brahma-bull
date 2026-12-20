@@ -6,7 +6,7 @@ import {
 } from './session.js';
 import { focusables, move, KEYS, isBack } from './nav.js';
 import { unlock, beepTick, beepGo, keepAwake } from './audio.js';
-import { startMusic, mountMusicPlayer, cache } from '../src/music/player';
+import { startMusic, mountMusicPlayer, cache, engine } from '../src/music/player';
 import { syncMusic, TokenExpiredError } from '../src/music/sync';
 import { requestAccessToken, createDriveClient } from '../src/music/drive';
 import { readMusicConfig } from '../src/music/config';
@@ -118,6 +118,11 @@ async function prepOffline() {
 
 /* ---------- music sync (Ajustes) ---------- */
 S.sync = { busy: false, text: '', lib: [], used: 0 };
+S.g = { token: null, exp: 0 };                      // Google token lives in memory only (never stored)
+const gValid = () => !!S.g.token && Date.now() < S.g.exp - 60000;
+const gLinked = () => localStorage.getItem('bb.google.linked') === '1'; // only a "connected before" flag, no secret
+const loadDiag = () => { try { return JSON.parse(localStorage.getItem('bb.music.diag') ?? '{}'); } catch { return {}; } };
+const saveDiag = (patch) => localStorage.setItem('bb.music.diag', JSON.stringify({ ...loadDiag(), ...patch }));
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
 const syncText = () => S.sync.text;
 const libText = () => {
@@ -125,29 +130,87 @@ const libText = () => {
   const by = (p) => l.filter((e) => e.profile === p).length;
   return `En este dispositivo: MEMO ${by('memo')} · JAHZIEL ${by('jahziel')} canciones · ${mb(S.sync.used)} usados`;
 };
+const diagHtml = () => {
+  const d = loadDiag(); const l = S.sync.lib;
+  const songs = (p) => l.filter((e) => e.profile === p && !/^tema-entrada/i.test(e.name)).length;
+  const row = (k, v) => `<div><b>${k}</b> ${esc(v)}</div>`;
+  const folder = (p, lbl) => d.found ? `${lbl}: ${d.found[p]} audios encontrados · ${d.ignored[p]} archivos ignorados (imágenes u otros)` : `${lbl}: aún sin revisar`;
+  return row('Sesión de Google:', gValid() ? 'conectada ✓' : gLinked() ? 'sin sesión activa (se reconecta al sincronizar)' : 'no conectada')
+    + row('Drive', `${folder('memo', 'MP3/MEMO')}`) + row('', folder('jahziel', 'MP3/JAHZIEL'))
+    + row('En caché:', `MEMO ${songs('memo')} + tema · JAHZIEL ${songs('jahziel')} + tema`)
+    + (l.length && songs('memo') === 0 ? row('Aviso:', 'Agrega más canciones a MP3/MEMO (hoy solo suena el tema de entrada).') : '')
+    + (songs('jahziel') === 0 && l.some((e) => e.profile === 'jahziel') ? row('Aviso:', 'Agrega más canciones a MP3/JAHZIEL.') : '')
+    + row('Último error:', d.error || 'ninguno');
+};
 async function refreshLib() {
   try { S.sync.lib = await cache.list(); S.sync.used = await cache.usedBytes(); } catch { /* no storage */ }
   const el = stage.querySelector('#sync-lib'); if (el) el.textContent = libText();
+  const dg = stage.querySelector('#sync-diag'); if (dg) dg.innerHTML = diagHtml();
 }
 function setSyncText(t) { S.sync.text = t; const el = stage.querySelector('#sync-status'); if (el) el.textContent = t; }
-async function runSync() {
+async function getToken(config, silent) {
+  if (gValid()) return S.g.token;
+  const t = await requestAccessToken(config.clientId, { silent });
+  S.g.token = t.token; S.g.exp = t.expiresAt; localStorage.setItem('bb.google.linked', '1');
+  return t.token;
+}
+/** Music mode currently wanted: 'memo' | 'jahziel' | 'pair' | null. When the intro theme lands, start it if nothing is playing yet. */
+S.musicMode = null;
+function onThemeReady(p) {
+  const m = S.musicMode;
+  if (m && (m === p || m === 'pair') && !engine.snapshot().track) void startMusic(m);
+}
+async function runSync(silent = false) {
   if (S.sync.busy) return;
   const { config, missing } = readMusicConfig();
   if (!config) { setSyncText(`Falta configurar ${missing.join(', ')}`); return; }
   S.sync.busy = true; setSyncText('Conectando con Google…');
   try {
-    const token = await requestAccessToken(config.clientId); // memory only, never stored
+    const token = await getToken(config, silent);
     const res = await syncMusic(createDriveClient(token), cache, config.folders, (p) => {
       setSyncText(p.total ? `${p.done} de ${p.total} canciones · ${mb(p.usedBytes)}` : 'Revisando carpetas…');
-    });
-    await refreshLib();
+    }, { onThemeReady });
     const bad = res.failed.length ? ` · ${res.failed.length} con error` : '';
-    setSyncText(`Listo: ${res.downloaded} descargadas, ${res.removed} eliminadas${bad}`);
-  } catch (e) {
+    saveDiag({ found: res.found, ignored: res.ignored, at: new Date().toISOString(), error: res.failed[0] ? `${res.failed.length} archivo(s) no se pudieron guardar: ${res.failed[0].error}` : '' });
     await refreshLib();
-    setSyncText(e instanceof TokenExpiredError ? 'La sesión de Google expiró. Vuelve a tocar SINCRONIZAR MÚSICA.' : `No se pudo sincronizar: ${e.message}`);
+    setSyncText(`Listo: ${res.downloaded} descargadas, ${res.removed} eliminadas${bad}`);
+    if (!engine.snapshot().track && S.musicMode) void startMusic(S.musicMode);
+  } catch (e) {
+    const msg = e instanceof TokenExpiredError ? 'La sesión de Google expiró. Vuelve a tocar SINCRONIZAR MÚSICA.' : `No se pudo sincronizar: ${e.message}`;
+    saveDiag({ error: e.message || String(e) });
+    await refreshLib();
+    setSyncText(msg);
   } finally { S.sync.busy = false; }
 }
+/** Called inside the profile click (user gesture): reconnect silently and sync, or ask the user to connect Google. */
+function musicSession(mode) {
+  S.musicMode = mode;
+  const { config } = readMusicConfig(); if (!config) return;
+  const hasMusic = () => cache.list().then((l) => l.some((e) => mode === 'pair' || e.profile === mode)).catch(() => false);
+  if (gValid()) { void runSync(true); return; }
+  if (gLinked()) {
+    // The silent request must start now, inside the click, or the browser blocks Google's popup.
+    getToken(config, true).then(() => runSync(true)).catch(async () => { if (!(await hasMusic())) showConnectNotice(); });
+    return;
+  }
+  void hasMusic().then((ok) => { if (!ok) showConnectNotice(); });
+}
+function showConnectNotice() {
+  if (stage.querySelector('#g-ov')) return;
+  const ov = document.createElement('div');
+  ov.id = 'g-ov'; ov.className = 'cast-ov';
+  ov.innerHTML = `<div class="cast-card" role="dialog" aria-label="Conecta Google para tu música">
+    <h2>CONECTA GOOGLE PARA TU MÚSICA</h2>
+    <p>Tu música está en tu Google Drive (carpetas MP3). Conéctalo una vez y se descarga a este dispositivo para sonar siempre, también sin internet.</p>
+    <p class="cast-note">Solo lectura. Las carpetas siguen privadas.</p>
+    <div class="cast-btns">
+      <button class="bigbtn" data-f data-autofocus data-act="gConnect">CONECTAR GOOGLE</button>
+      <button class="smallbtn" data-f data-act="gLater">AHORA NO</button>
+    </div></div>`;
+  stage.appendChild(ov);
+  ov.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
+}
+const closeGNotice = () => stage.querySelector('#g-ov')?.remove();
 
 /* ---------- progress (fase 5) ---------- */
 const prog = makeProgress({ S, repo, render: () => render(), esc, toast: (m) => toast(m), today, PROFILES, silhouette, stage,
@@ -214,11 +277,12 @@ const screens = {
       <h1 class="t set-h">AJUSTES</h1>
       <div class="set-card">
         <p class="set-p">Tus MP3 se descargan de Google Drive a este dispositivo (solo lectura) y se reproducen sin internet.
-          Tema de entrada: el archivo que empieza por <b>tema-entrada</b>. El resto es la playlist.</p>
+          Al elegir tu perfil suena <b>tema-entrada</b> y luego tu playlist en orden aleatorio, sin repetir hasta agotarla. Teclas: <b>M</b> silenciar · <b>N</b> siguiente.</p>
         ${missing.length ? `<p class="set-warn">Falta configurar: ${missing.join(', ')} (archivo .env.local)</p>` : ''}
         <button class="bigbtn primary t" data-f data-act="sync" data-autofocus ${y.busy ? 'disabled' : ''}>SINCRONIZAR MÚSICA</button>
         <p id="sync-status" class="set-status">${esc(syncText())}</p>
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
+        <div id="sync-diag" class="set-diag">${diagHtml()}</div>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
       </div>
       <div class="acc-card">
@@ -739,7 +803,7 @@ const actions = {
   ...prog.actions,
   pick(d) {
     S.last = d.id; S.profile = PROFILES[d.id]; S.over = null; S.overKey = null;
-    startMusic(d.id);
+    void startMusic(d.id); musicSession(d.id);
     S.today = todayPlan(repo, d.id, today());
     if (!S.today) { startOnb(d.id); return; } // first time: onboarding (SPEC §6)
     S.screen = 'home'; render();
@@ -764,7 +828,9 @@ const actions = {
   settings() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
   prepOff() { prepOffline(); },
   settingsBack() { S.screen = 'select'; render(); },
-  sync() { runSync(); },
+  sync() { runSync(false); },
+  gConnect() { closeGNotice(); void runSync(false); },
+  gLater() { closeGNotice(); },
   accLink() { account.sendLink(stage.querySelector('#acc-email')?.value ?? ''); },
   accSync() { account.syncNow(); },
   accOut() { account.signOut(); },
@@ -792,7 +858,7 @@ const actions = {
     const missing = !m ? 'memo' : !j ? 'jahziel' : null;
     if (missing) { toast(`Primero completa el perfil de ${PROFILES[missing].name}`); setTimeout(() => startOnb(missing), 900); return; }
     S.pt = { m, j, couple: coupleDay(m.day, j.day, lvls()) };
-    S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); startMusic('pair');
+    S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); void startMusic('pair'); musicSession('pair');
   },
   pairProgress() { S.screen = 'pairProgress'; render(); },
   pairBack() { S.screen = 'pairHome'; render(); },
@@ -829,6 +895,7 @@ function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
 
 function back() {
   if (stage.querySelector('#cast-ov')) { closeCast(); return; }
+  if (stage.querySelector('#g-ov')) { closeGNotice(); return; }
   if (S.screen === 'settings') actions.settingsBack();
   else if (S.screen === 'progress') actions.progBack();
   else if (S.screen === 'measure') actions.measBack();

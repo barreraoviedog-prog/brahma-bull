@@ -29,6 +29,25 @@ function fakeDrive(files: Record<string, RemoteFile[]>, fail: Record<string, Err
 }
 const entry = (id: string, profile: Profile, mt = 't1'): CacheEntry => ({ id, name: `${id}.mp3`, modifiedTime: mt, profile, size: 4 });
 
+describe('syncMusic: temas y diagnóstico', () => {
+  it('descarga primero el tema de entrada y avisa cuando está listo', async () => {
+    const { cache } = fakeCache();
+    const { drive, downloaded } = fakeDrive({ 'F-M': [rf('z', 'memo', 't', 'zeta.mp3'), rf('t', 'memo', 't', 'tema-entrada.mp3')], 'F-J': [] });
+    const ready: string[] = [];
+    await syncMusic(drive, cache, folders, () => {}, { onThemeReady: (p) => ready.push(p) });
+    expect(downloaded[0]).toBe('t');
+    expect(ready).toEqual(['memo']);
+  });
+  it('cuenta audios encontrados e ignorados por carpeta (imágenes, mayúsculas .MP3)', async () => {
+    const { cache } = fakeCache();
+    const img: RemoteFile = { id: 'i', name: 'portada.jpg', modifiedTime: 't', mimeType: 'image/jpeg', profile: 'jahziel' };
+    const { drive } = fakeDrive({ 'F-M': [], 'F-J': [rf('a', 'jahziel', 't', '03. Tema.MP3'), img] });
+    const r = await syncMusic(drive, cache, folders, () => {});
+    expect(r.found).toEqual({ memo: 0, jahziel: 1 });
+    expect(r.ignored).toEqual({ memo: 0, jahziel: 1 });
+  });
+});
+
 describe('syncMusic', () => {
   it('descarga solo lo nuevo o modificado y borra lo removido', async () => {
     const { cache, m } = fakeCache([entry('keep', 'memo'), entry('mod', 'memo', 'old'), entry('gone', 'jahziel')]);

@@ -1,5 +1,5 @@
 import { buildQueue, type Mode, type QFile, type Track } from './queue';
-import { loadResume, next as nextIdx, prev as prevIdx, resumeIndex, saveResume } from './playerState';
+import { next as nextIdx, prev as prevIdx, saveResume } from './playerState';
 import type { CacheEntry } from './cache';
 
 export const CROSSFADE_MS = 1000;
@@ -14,13 +14,13 @@ export interface Sound {
   fade(from: number, to: number, ms: number): void;
   duration(): number; playing(): boolean; unload(): void;
 }
-export interface PlayerSnapshot { mode: Mode | null; track: Track | null; playing: boolean; positionSec: number; durationSec: number; volume: number; shuffle: boolean }
+export interface PlayerSnapshot { mode: Mode | null; track: Track | null; playing: boolean; positionSec: number; durationSec: number; volume: number; shuffle: boolean; muted: boolean }
 export interface PlayerEngine {
   start(mode: Mode): Promise<void>;
   play(): void; pause(): void; next(): void; prev(): void;
   /** If the browser blocked autoplay (no user gesture yet), start again — call it from the next tap. */
   resumeIfBlocked(): void;
-  toggleShuffle(): void; setVolume(v: number): void; seek(sec: number): void;
+  toggleShuffle(): void; toggleMute(): void; setVolume(v: number): void; seek(sec: number): void;
   duck(on: boolean): void;
   save(): void;
   snapshot(): PlayerSnapshot;
@@ -44,16 +44,17 @@ export function createEngine(d: EngineDeps): PlayerEngine {
   let volume = 1;
   let ducked = false;
   let shuffle = true;
+  let muted = false;
   let wantPlaying = false;
   let fading = false;
   let lastSave = 0;
   let timer: unknown = null;
   const listeners = new Set<(s: PlayerSnapshot) => void>();
 
-  const eff = () => volume * (ducked ? DUCK_FACTOR : 1);
+  const eff = () => (muted ? 0 : volume * (ducked ? DUCK_FACTOR : 1));
   const snapshot = (): PlayerSnapshot => ({
     mode, track: queue[index] ?? null, playing: !!cur?.playing(), positionSec: cur ? Number(cur.seek()) || 0 : 0,
-    durationSec: cur?.duration() ?? 0, volume, shuffle,
+    durationSec: cur?.duration() ?? 0, volume, shuffle, muted,
   });
   const emit = () => { const s = snapshot(); listeners.forEach((l) => l(s)); };
   const persist = () => {
@@ -86,9 +87,19 @@ export function createEngine(d: EngineDeps): PlayerEngine {
     }
     cur = null; index = -1; emit();
   }
+  /** Playlist exhausted: mix it again (never the intro theme, never the song that just played first). */
+  function reshuffle() {
+    if (!mode) return;
+    const body = buildQueue(mode, files, d.rng).filter((t) => !t.isTheme);
+    if (!body.length) return; // only themes: they simply repeat
+    const last = queue[index];
+    if (body.length > 1 && body[0].id === last?.id) body.push(body.shift()!);
+    queue = body; index = -1;
+  }
   function goNext() {
-    const n = nextIdx(queue, index);
+    let n = nextIdx(queue, index);
     if (n < 0) return;
+    if (n === 0 && queue.length > 1) { reshuffle(); n = 0; }
     void playIndex(n, 0, true);
   }
 
@@ -110,14 +121,13 @@ export function createEngine(d: EngineDeps): PlayerEngine {
       queue = buildQueue(m, files, d.rng);
       cur?.stop(); cur?.unload(); cur = null; index = -1;
       if (!queue.length) { emit(); return; }
-      const r = resumeIndex(queue, loadResume(d.storage)[m]);
-      await playIndex(r.index, r.positionSec);
+      await playIndex(0, 0); // always the intro theme first, from 0 s (a saved position once left it silent)
       timer ??= d.setInterval(tick, TICK_MS);
     },
     play() { if (cur) { cur.play(); wantPlaying = true; emit(); } },
     pause() { if (cur) { cur.pause(); wantPlaying = false; persist(); emit(); } },
     resumeIfBlocked() { if (cur && wantPlaying && !cur.playing()) { cur.play(); emit(); } },
-    next() { if (queue.length) void playIndex(nextIdx(queue, index), 0, true); },
+    next() { if (queue.length) goNext(); },
     prev() { if (queue.length) void playIndex(prevIdx(queue, index, cur ? Number(cur.seek()) || 0 : 0), 0, true); },
     toggleShuffle() {
       if (!mode) return;
@@ -128,6 +138,7 @@ export function createEngine(d: EngineDeps): PlayerEngine {
       if (i >= 0) index = i;
       emit();
     },
+    toggleMute() { muted = !muted; if (!fading) cur?.volume(eff()); emit(); },
     setVolume(v) { volume = Math.min(1, Math.max(0, v)); cur?.volume(eff()); emit(); },
     seek(sec) { cur?.seek(sec); emit(); },
     duck(on) { ducked = on; if (!fading) cur?.volume(eff()); },

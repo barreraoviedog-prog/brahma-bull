@@ -18,17 +18,18 @@ function loadGis(): Promise<void> {
 }
 
 /** Opens Google's consent popup. The token lives only in memory (returned to the caller); it is never stored. */
-export async function requestAccessToken(clientId: string): Promise<string> {
+export interface GoogleToken { token: string; expiresAt: number }
+export async function requestAccessToken(clientId: string, opts: { silent?: boolean } = {}): Promise<GoogleToken> {
   await loadGis();
   return new Promise((resolve, reject) => {
     const client = (window as any).google.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope: SCOPE,
-      callback: (r: { access_token?: string; error?: string }) =>
-        r.access_token ? resolve(r.access_token) : reject(new Error(r.error ?? 'Acceso a Drive denegado')),
+      callback: (r: { access_token?: string; expires_in?: number | string; error?: string }) =>
+        r.access_token ? resolve({ token: r.access_token, expiresAt: Date.now() + (Number(r.expires_in) || 3600) * 1000 }) : reject(new Error(r.error ?? 'Acceso a Drive denegado')),
       error_callback: (e: { type?: string }) => reject(new Error(e.type ?? 'Acceso a Drive cancelado')),
     });
-    client.requestAccessToken({ prompt: '' });
+    client.requestAccessToken({ prompt: opts.silent ? 'none' : '' });
   });
 }
 

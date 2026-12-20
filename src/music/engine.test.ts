@@ -70,6 +70,48 @@ describe('engine', () => {
     e.resumeIfBlocked();
     expect(sounds[0].isPlaying).toBe(false);
   });
+  it('start(memo) siempre parte del tema en 0 s, aunque haya una posición guardada al final', async () => {
+    mem.set('bb.music.resume', JSON.stringify({ memo: { trackId: 'm0', positionSec: 99.9 } }));
+    const e = createEngine(deps());
+    await e.start('memo');
+    expect(e.snapshot().track?.id).toBe('m0');
+    expect(sounds[0].pos).toBe(0);
+  });
+  it('al agotar la lista vuelve a mezclar sin repetir el tema ni la última canción', async () => {
+    const many: QFile[] = [{ id: 't', name: 'tema-entrada.mp3', profile: 'memo' }, ...['a', 'b', 'c'].map((x) => ({ id: x, name: `${x}.mp3`, profile: 'memo' as const }))];
+    const e = createEngine({ ...deps(many), rng: () => 0.5 });
+    await e.start('memo');
+    const seen: string[] = [];
+    for (let i = 0; i < 8; i++) { seen.push(e.snapshot().track!.id); e.next(); await flush(); }
+    expect(seen[0]).toBe('t');
+    expect(seen.slice(1).includes('t')).toBe(false);          // el tema no vuelve
+    expect(new Set(seen.slice(1, 4)).size).toBe(3);           // primera vuelta: sin repetir
+    expect(seen[4]).not.toBe(seen[3]);                        // al reiniciar no repite la última
+    expect(new Set(seen.slice(4, 7)).size).toBe(3);           // segunda vuelta completa
+  });
+  it('con solo el tema, lo repite', async () => {
+    const e = createEngine(deps([files[0]]));
+    await e.start('memo');
+    e.next(); await flush();
+    expect(e.snapshot().track?.id).toBe('m0');
+    expect(sounds.length).toBe(2);
+  });
+  it('pareja: tema de MEMO → tema de JAHZIEL → mezcla de las dos carpetas', async () => {
+    const e = createEngine(deps());
+    await e.start('pair');
+    const ids = [e.snapshot().track!.id]; e.next(); await flush(); ids.push(e.snapshot().track!.id); e.next(); await flush(); ids.push(e.snapshot().track!.id);
+    expect(ids.slice(0, 2)).toEqual(['m0', 'j0']);
+    expect(['m1', 'j1']).toContain(ids[2]);
+  });
+  it('toggleMute silencia y vuelve al volumen anterior', async () => {
+    const e = createEngine(deps());
+    await e.start('memo');
+    e.toggleMute();
+    expect(sounds[0].vol).toBe(0);
+    expect(e.snapshot().muted).toBe(true);
+    e.toggleMute();
+    expect(sounds[0].vol).toBe(1);
+  });
   it('duck(true) baja a 30 % y duck(false) restablece', async () => {
     const e = createEngine(deps());
     await e.start('memo');
@@ -92,16 +134,16 @@ describe('engine', () => {
     e.next(); await flush();
     expect(e.snapshot().track?.id).toBe('m0');
   });
-  it('guarda la posición al pausar y reanuda en ella', async () => {
+  it('al elegir perfil de nuevo, siempre vuelve a sonar el tema desde el inicio', async () => {
     const e = createEngine(deps());
     await e.start('memo');
-    e.next(); await flush(); // m1
+    e.next(); await flush();
     sounds[1].pos = 42;
     e.pause();
     const e2 = createEngine(deps());
     await e2.start('memo');
-    expect(e2.snapshot().track?.id).toBe('m1');
-    expect(sounds.at(-1)!.pos).toBe(42);
+    expect(e2.snapshot().track?.id).toBe('m0');
+    expect(sounds.at(-1)!.pos).toBe(0);
   });
   it('pareja: tema MEMO, luego tema JAHZIEL', async () => {
     const e = createEngine(deps());
