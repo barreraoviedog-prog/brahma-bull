@@ -7,8 +7,8 @@ const HEAVY = 'bb-heavy-v1';
 const SHELL_FILES = __SHELL__;
 const url = (p) => new URL(p, self.registration.scope).href;
 
-// No skipWaiting: a new version waits until the app is reopened, so a running session is never swapped mid-way.
-self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map(url)))));
+// skipWaiting: a new version takes over at once. The page (js/app.js) only reloads itself when no workout is running, so a session is never swapped mid-way.
+self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map(url))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('bb-shell-') && k !== SHELL) await caches.delete(k);
   await self.clients.claim();

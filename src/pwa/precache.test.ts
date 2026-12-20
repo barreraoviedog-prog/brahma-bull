@@ -27,7 +27,7 @@ describe('renderSw', () => {
     expect(() => new Function(out)).not.toThrow();
   });
   it('las fuentes (modo CORS) se sirven offline: la coincidencia ignora Vary', () => { expect(out).toContain('ignoreVary: true'); });
-  it('reglas de seguridad: ignora otros orígenes, no usa skipWaiting y no toca la caché de música', () => {
-    expect(out).toContain('u.origin !== location.origin'); expect(out).not.toMatch(/skipWaiting\(/); expect(out).not.toMatch(/caches\.(open|delete)\([^)]*music/);
+  it('reglas de seguridad: ignora otros orígenes, actualiza al instante (skipWaiting; la página recarga solo sin sesión activa) y no toca la caché de música', () => {
+    expect(out).toContain('u.origin !== location.origin'); expect(out).toMatch(/skipWaiting\(/); expect(out).not.toMatch(/caches\.(open|delete)\([^)]*music/);
   });
 });
