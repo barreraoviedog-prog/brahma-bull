@@ -20,5 +20,10 @@ src/cloud    Supabase (sincronización con RLS)
 3. `duration.planMinutes` calcula minutos reales (intro, series, descansos, transiciones de 10 s).
 4. El día lleva `status`, `issues`, `notes` (en español, con alternativas) y `estMin`. La pantalla del plan muestra las notas.
 
+## BULL VISION y BULL MEMORY (Etapa 2)
+- `src/vision/`: `geometry` (ángulos, índices), `signal` (suavizado mediana+EMA), `exercises` (umbrales por ejercicio), `counter` (máquina de estados con histéresis; pura y probada), `synth` (secuencias etiquetadas), `pose` (PoseLandmarker VIDEO, lite+GPU → lite+CPU → full+CPU), `perf` (fps/latencia), `draw` (esqueleto), `runner` (cámara + bucle + apagado).
+- `js/vision-ui.js`: pantalla a viewport completo (patrón de `#cam-root`) con navegación por flechas/Enter/Atrás.
+- `src/memory/db.ts`: Dexie; todas las consultas filtran por `profile`.
+
 ## Próximas etapas (ver ROADMAP.md)
 `src/vision` (Pose Landmarker en un Worker, máquinas de estado por ejercicio) · `src/memory` (Dexie) · `src/coach` · `src/voice` · `src/connect`.

@@ -7,3 +7,4 @@
 - El token de Google Drive vive solo en memoria.
 - La app no entrega diagnósticos ni porcentajes de grasa. Las molestias o limitaciones declaradas solo sirven para omitir ejercicios.
 - Aviso: `public/brand/` contiene fotos reales de la pareja en un repositorio público (ver ROADMAP, decisión pendiente de volver el repositorio privado o sustituirlas).
+- BULL VISION: los cuadros de la cámara solo se procesan en memoria del dispositivo. Se guardan únicamente números (repeticiones, tiempos, confianza) en IndexedDB local. La copia exportada es un JSON sin imágenes.

@@ -13,6 +13,7 @@ import { readMusicConfig } from '../src/music/config';
 import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
 import { gentleMobility } from '../src/engine/generate';
+import { makeVision } from './vision-ui.js';
 import { CAM_SECS, CAM_KEY, normalizeCamSecs } from '../src/camera/timer';
 import QRCode from 'qrcode';
 import { initFullscreen } from './fullscreen.js';
@@ -411,6 +412,7 @@ const screens = {
       ${remind ? `<div class="notice"><button class="nt-go" data-f data-act="remindMeasure">Toca medirte esta semana</button><button class="nt-x" data-f data-act="dismissRemind" aria-label="Descartar aviso">✕</button></div>` : ''}
       <div class="home-right">
         <button class="bigbtn t" data-f data-act="progress">PROGRESO</button>
+        <button class="bigbtn t sm" data-f data-act="vision">CONTAR CON CÁMARA</button>
         <button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>
         <p class="today">Hoy: <b>${esc(S.today.day.focus)}</b> · Semana ${S.today.week + 1}${S.today.deload ? ' (descarga)' : ''}</p>
         <button class="smallbtn" data-f data-act="editProfile">Editar perfil y equipo</button>
@@ -932,7 +934,9 @@ function onbActions() {
 }
 
 /* ---------- actions ---------- */
+const vision = makeVision({ getProfile: () => S.profile, esc, toast });
 const actions = {
+  vision() { vision.open(); },
   ...prog.actions,
   pick(d) {
     S.last = d.id; S.profile = PROFILES[d.id]; S.over = null; S.overKey = null;
@@ -1021,6 +1025,7 @@ stage.addEventListener('click', (e) => {
 });
 
 function back() {
+  if (vision.isOpen()) return; // the vision overlay handles its own Back
   if (stage.querySelector('#g-ov')) { closeGNotice(); return; }
   if (S.screen === 'openTv' || S.screen === 'install') actions.settings();
   else if (S.screen === 'firstSteps') actions.fsBack();
