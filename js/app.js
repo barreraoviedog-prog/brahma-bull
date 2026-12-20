@@ -986,7 +986,7 @@ window.addEventListener('keydown', (e) => {
   if (isBack(e)) { back(); e.preventDefault(); }
 });
 
-const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest']);
+const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest', 'result']);
 function fit() {
   const pt = innerWidth < 768 && innerHeight > innerWidth && PORTRAIT_SCREENS.has(S.screen);
   stage.classList.toggle('pt', pt);

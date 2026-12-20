@@ -1,5 +1,8 @@
 import qrcode from 'qrcode-generator';
-import { measurePhoto } from '../src/analysis/client';
+import { measurePhoto, detectRaw } from '../src/analysis/client';
+import { drawResult } from '../src/analysis/draw';
+import { measurePosture, frontPosture, sidePosture, zoneRanking } from '../src/analysis/overlay';
+import { EXERCISES } from '../src/engine/exercises';
 import { buildMeasurement, evolution, weekLabels } from '../src/analysis/evolution';
 import { photos } from '../src/analysis/photos';
 import { beepTick } from './audio.js';
@@ -27,6 +30,59 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     const pts = vals.map((x, i) => (x == null ? null : `${(i / (vals.length - 1)) * 200},${46 - ((x - lo) / r) * 40}`)).filter(Boolean).join(' ');
     return `<svg class="spark" viewBox="0 0 200 52"><polyline points="${pts}" fill="none" stroke="var(--num)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   };
+
+
+  /* ----- Resultado: ranking, posture and muscle panels ----- */
+  const HALL = { hombros_desnivelados: 'Hombros desnivelados', pelvis_desnivelada: 'Pelvis desnivelada', cabeza_adelantada: 'Cabeza adelantada', hombros_redondeados: 'Hombros redondeados', hiperlordosis_lumbar: 'Hiperlordosis lumbar (aparente)', rodillas_hacia_adentro: 'Rodillas hacia adentro' };
+  const SEVR = { marcada: 3, moderada: 2, leve: 1 };
+  const pts = (v) => (v == null ? '' : v === 0 ? '= sin cambio' : `${v > 0 ? '▲ +' : '▼ −'}${Math.abs(Math.round(v))}`);
+  function rankHtml(id, rep) {
+    const ms = list(); const at = ms.findIndex((x) => x.id === id);
+    const withLevels = ms.slice(0, Math.max(at, 0)).map((m) => repo.getAnalysis(m.id)?.report?.zonas).filter((z) => z?.some((x) => x.nivel_relativo != null));
+    const prev = withLevels[withLevels.length - 1] ?? null; const base = withLevels[0] ?? null;
+    return `<div class="rk">${zoneRanking(rep.zonas, prev, base).map((r) => `<div class="rk-r"><b>${esc(r.zona)}</b><span class="rk-bar"><i class="${r.nivel >= 66 ? 'hi' : r.nivel >= 33 ? 'mid' : ''}" style="width:${r.nivel}%"></i></span><em>${r.nivel}</em>
+      <small>${r.vsPrev === 0 && (r.vsBase === 0 || r.vsBase == null) ? '= sin cambios' : `<span class="${r.vsPrev < 0 ? 'good' : r.vsPrev > 0 ? 'bad' : ''}">${r.vsPrev == null ? 'sin semana anterior' : `${pts(r.vsPrev)} vs sem. anterior`}</span>${r.vsBase == null ? '' : ` · <span class="${r.vsBase < 0 ? 'good' : r.vsBase > 0 ? 'bad' : ''}">${pts(r.vsBase)} vs base</span>`}`}</small></div>`).join('')}</div>`;
+  }
+  function postureRows(rep, local) {
+    const by = new Map();
+    for (const f of local ?? []) by.set(f.hallazgo, { ...f, src: 'medido en tu foto' });
+    for (const f of rep?.postura ?? []) if (!by.has(f.hallazgo)) by.set(f.hallazgo, { ...f, src: 'estimado por IA' });
+    return [...by.values()].sort((a, b) => SEVR[b.severidad] - SEVR[a.severidad]);
+  }
+  function postureHtml(rep, local) {
+    const rows = postureRows(rep, local); const cor = (repo.getProfile(prof().id)?.correctives ?? []).map((c) => EXERCISES[c]?.nombre).filter(Boolean);
+    const body = rows.length ? rows.map((f) => `<div class="pst"><b>${esc(HALL[f.hallazgo] ?? f.hallazgo)}</b><span class="sv-${f.severidad}">${esc(f.severidad)}${f.grados != null ? ` · ${String(f.grados).replace('.', ',')}°` : ''}</span><small>${esc(f.src)}</small></div>`).join('')
+      : (local ? '<p class="res-sub">No se ven desviaciones relevantes en tus fotos.</p>' : '<p class="res-sub">Midiendo postura en tus fotos…</p>');
+    return `${body}${rep?.observaciones_postura?.length ? `<p class="res-sub">${esc(rep.observaciones_postura.join(' '))}</p>` : ''}${cor.length ? `<p class="res-sub"><b>Correctivos en tu calentamiento:</b> ${esc(cor.join(' · '))}</p>` : ''}`;
+  }
+  const muscleHtml = (rep) => `<div class="mus">${rep.musculo.map((m) => `<span class="mu mu-${m.nivel}"><b>${esc(m.grupo)}</b> ${m.nivel === 'bajo' ? 'Bajo' : m.nivel === 'bueno' ? 'Bueno' : 'Medio'}${m.nivel === 'bajo' ? ' <small>+ volumen semanal</small>' : ''}</span>`).join('')}</div>`;
+
+  /* Draw the real photo with the heat layer for the selected view; detects (once per view) in the worker, offline. */
+  async function ensureRaw(c, id, v) {
+    if (v in c.raws) return;
+    const blob = await photos.get(id, v).catch(() => null);
+    if (!blob) { c.raws[v] = null; c.err[v] = 'Esta foto no está en este dispositivo.'; return; }
+    try { c.bmp[v] = await createImageBitmap(blob); c.raws[v] = await detectRaw(await createImageBitmap(blob), v); }
+    catch (e) { c.raws[v] = null; c.err[v] = e?.message ?? 'No se pudo leer la foto.'; }
+  }
+  async function paintResult() {
+    const id = S.resId; const cv = stage.querySelector('#res-cv'); if (!cv) return;
+    const view = S.resView ?? 'front';
+    const c = S.resCache?.id === id ? S.resCache : (S.resCache = { id, raws: {}, bmp: {}, err: {}, findings: null });
+    const rep = S.res?.id === id ? S.res.report : repo.getAnalysis(id)?.report ?? null;
+    await ensureRaw(c, id, view);
+    if (S.screen !== 'result' || S.resId !== id || (S.resView ?? 'front') !== view) return;
+    const note = stage.querySelector('#res-note'); const raw = c.raws[view];
+    if (!raw) { if (note) note.textContent = c.err[view] ?? 'No se pudo mostrar la foto.'; return; }
+    const own = view === 'side' ? sidePosture(raw) : frontPosture(raw);
+    drawResult(cv, c.bmp[view], raw, { view, zones: rep?.zonas, findings: own });
+    cv.dataset.ready = view; if (note) note.hidden = true;
+    if (!c.findings) { // measure posture on all three photos, then refresh the panel
+      for (const v of ['front', 'side', 'back']) await ensureRaw(c, id, v);
+      c.findings = measurePosture({ front: c.raws.front, side: c.raws.side, back: c.raws.back });
+      const el = stage.querySelector('#res-post'); if (el && S.screen === 'result' && S.resId === id) el.innerHTML = postureHtml(rep, c.findings);
+    }
+  }
 
   const screens = {
     progress() {
@@ -98,20 +154,24 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
       const id = S.resId; const mine = S.res?.id === id ? S.res : { report: repo.getAnalysis(id)?.report ?? null };
       const rep = mine.report; const ms = list(); const at = ms.findIndex((x) => x.id === id);
       const rows = at >= 0 ? evolution(ms, at).filter((r) => r.vsPrev != null || r.vsBase != null).slice(0, 4) : [];
-      const POS = { abdomen: [100, 128], cintura: [100, 112], pecho: [100, 86], espalda: [100, 80], brazos: [58, 100], gluteos: [100, 150], piernas: [100, 200] };
-      const dots = (rep?.zonas ?? []).map((z) => { const [x, y] = POS[z.zona] ?? [100, 120]; const both = z.zona === 'brazos'; return `<circle cx="${x}" cy="${y}" r="15" fill="${z.prioridad === 'alta' ? 'var(--hdr)' : 'var(--num)'}" opacity=".85"/>${both ? `<circle cx="${200 - x}" cy="${y}" r="15" fill="${z.prioridad === 'alta' ? 'var(--hdr)' : 'var(--num)'}" opacity=".85"/>` : ''}`; }).join('');
-      const zonas = (rep?.zonas ?? []).map((z) => `<div class="zn ${z.prioridad}"><b>${esc(z.zona)}</b> · ${esc(z.tipo)} · prioridad ${esc(z.prioridad)}</div>`).join('');
       const pr = repo.getProgram(prof().id);
       const cal = pr ? pr.weeks.map((w) => `<div class="cal-w"><b>S${w.n}${w.deload ? ' · descarga' : ''}</b>${DAYS.map((d) => `<i class="k-${w.days[d].kind}" title="${esc(w.days[d].focus)}"></i>`).join('')}</div>`).join('') : '';
+      const view = S.resView ?? 'front';
+      const hasAi = !!rep?.zonas?.some((z) => z.nivel_relativo != null);
       return `<div class="screen res">
         <h1 class="t prog-h">RESULTADO · ${esc(prof().name)}</h1>
-        <svg class="res-sil" viewBox="0 0 200 260" fill="none" stroke="#777" stroke-width="12" stroke-linecap="round"><circle cx="100" cy="38" r="22"/><path d="M100 70v82M100 90l-46 34M100 90l46 34M100 152l-34 82M100 152l34 82"/>${dots}</svg>
-        <div class="res-main">
-          ${rep ? `<p class="res-txt">${esc(rep.resumen)}</p><div class="zns">${zonas}</div>
-            ${rep.observaciones_postura.length ? `<p class="res-sub">Postura: ${esc(rep.observaciones_postura.join(' '))}</p>` : ''}${rep.advertencias.length ? `<p class="res-sub bad">${esc(rep.advertencias.join(' '))}</p>` : ''}`
-            : `<p class="res-txt bad">${esc(mine.aiError ?? 'No hay informe para esta medición.')}</p><p class="res-sub">Se muestran solo tus métricas${S.res?.id === id ? '; el plan usa el énfasis por defecto.' : '.'}</p>`}
-          <div class="res-var">${rows.map((r) => `<span><b>${esc(r.label)}</b> ${fmtP(r.vsPrev)} vs anterior · ${fmtP(r.vsBase)} vs S1</span>`).join('') || '<span>Primera medición: aún no hay con qué comparar.</span>'}</div>
-          ${cal ? `<div class="cal"><p class="res-sub">Programa de 4 semanas desde el ${esc(longDate(pr.startDate))}</p>${cal}<p class="cal-key"><i class="k-training"></i> entreno <i class="k-active-rest"></i> descanso activo <i class="k-rest"></i> descanso</p></div>` : ''}
+        <div class="res-photo"><canvas id="res-cv" width="3" height="4"></canvas><p id="res-note" class="res-load">Cargando tu foto…</p>
+          <div class="res-views">${VIEWS.map(([k, l]) => `<button class="smallbtn ${view === k ? 'sel' : ''}" data-f data-act="resView" data-v="${k}">${l}</button>`).join('')}</div>
+          <p class="res-key">${hasAi ? '<i class="hk-r"></i> prioridad alta <i class="hk-o"></i> media · <i class="hk-y"></i> postura' : '<i class="hk-y"></i> líneas de postura medidas en tu foto'}</p></div>
+        <div class="res-panel">
+          ${hasAi ? '' : `<p class="res-warn">${esc(mine.aiError ?? 'Aún no hay análisis con IA de esta medición.')} Se muestra solo lo medido en tu foto (silueta y postura)${S.res?.id === id ? '; el plan usa el énfasis por defecto' : ''}.</p>`}
+          ${hasAi ? `<section class="res-sec rank"><h2 class="t">ZONAS · NIVEL RELATIVO ESTIMADO</h2>${rankHtml(id, rep)}</section>` : ''}
+          <section class="res-sec"><h2 class="t">POSTURA</h2><div id="res-post">${postureHtml(rep, S.resCache?.id === id ? S.resCache.findings : null)}</div></section>
+          ${rep?.musculo?.length ? `<section class="res-sec"><h2 class="t">MASA MUSCULAR</h2>${muscleHtml(rep)}</section>` : ''}
+          ${rep ? `<section class="res-sec wide"><h2 class="t">RESUMEN</h2><p class="res-txt">${esc(rep.resumen)}</p>${rep.advertencias?.length ? `<p class="res-sub bad">${esc(rep.advertencias.join(' '))}</p>` : ''}</section>` : ''}
+          <section class="res-sec wide"><h2 class="t">ÍNDICES</h2><div class="res-var">${rows.map((r) => `<span><b>${esc(r.label)}</b> ${fmtP(r.vsPrev)} vs anterior · ${fmtP(r.vsBase)} vs S1</span>`).join('') || '<span>Primera medición: aún no hay con qué comparar.</span>'}</div></section>
+          ${cal ? `<section class="res-sec wide"><div class="cal"><p class="res-sub">Programa de 4 semanas desde el ${esc(longDate(pr.startDate))}</p>${cal}<p class="cal-key"><i class="k-training"></i> entreno <i class="k-active-rest"></i> descanso activo <i class="k-rest"></i> descanso</p></div></section>` : ''}
+          <p class="res-disc">Estimación visual con fines de entrenamiento, no es un diagnóstico médico.</p>
         </div>
         <div class="res-act"><button class="bigbtn primary t sm" data-f data-act="seePlan" data-autofocus>VER PLAN DE HOY</button><button class="smallbtn" data-f data-act="evolution">Mi evolución</button></div></div>`;
     },
@@ -178,7 +238,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
       const res = await runAnalysisFlow({ repo, profileId: prof().id, measurementId: id, today: today(), replace, getPhotos, ai: (req) => analyzeAi(prof().id, id, req), onStage: (i) => { S.an.stage = i; if (S.screen === 'analyzing') render(); } });
       S.res = { id, ...res };
     } catch (e) { S.res = { id, report: null, aiError: e.message }; }
-    S.screen = 'result'; render(); afterSave?.();
+    S.resView = 'front'; S.screen = 'result'; render(); afterSave?.();
   }
 
   const actions = {
@@ -201,8 +261,9 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     },
     replaceYes() { startFlow(S.resId, true); },
     replaceNo() { startFlow(S.resId, false); },
+    resView(d) { S.resView = d.v; render(); },
     seePlan() { S.today = pick(prof().id); S.screen = 'plan'; render(); },
-    report(d) { S.resId = d.id; S.res = null; S.screen = 'result'; render(); },
+    report(d) { S.resId = d.id; S.res = null; S.resView = 'front'; S.screen = 'result'; render(); },
     evolution() { S.confirmDel = false; S.evAt = list().length - 1; S.screen = 'evolution'; render(); },
     selWeek(d) { S.evAt = Number(d.i); S.confirmDel = false; render(); },
     async delMeas() {
@@ -219,6 +280,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
   };
   /** After each render: fill the side-by-side photos from this device (never from the network). */
   async function afterRender() {
+    if (S.screen === 'result') { void paintResult(); return; }
     if (S.screen !== 'evolution') return;
     const ms = list(); const at = Math.min(S.evAt ?? ms.length - 1, ms.length - 1);
     for (const [elId, m] of [['cmp-a', ms[at]], ['cmp-b', ms[ms.length - 1]]]) {
