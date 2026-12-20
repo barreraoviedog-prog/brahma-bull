@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_EXERCISES, EXERCISES } from './exercises';
 
+/** Need two chairs/benches by nature and have no bench-free version: the generator simply leaves them out without one (see routine-matrix.test.ts). */
+const NO_BENCH_VARIANT = ['fondos-banco'];
 describe('catálogo', () => {
   it('ids únicos', () => { expect(new Set(ALL_EXERCISES.map((e) => e.id)).size).toBe(ALL_EXERCISES.length); });
   it('las variantes apuntan a ejercicios que existen', () => {
@@ -8,7 +10,7 @@ describe('catálogo', () => {
   });
   it('un ejercicio que requiere banco tiene variante sinBanco; uno que no cabe en pareja tiene variante pareja', () => {
     for (const e of ALL_EXERCISES) {
-      if (e.requiereBanco) expect(e.variantes?.sinBanco, e.id).toBeTruthy();
+      if (e.requiereBanco && !NO_BENCH_VARIANT.includes(e.id)) expect(e.variantes?.sinBanco, e.id).toBeTruthy();
       if (!e.espacioPareja) expect(e.variantes?.pareja, e.id).toBeTruthy();
     }
   });

@@ -26,6 +26,7 @@ const LIST: Exercise[] = [
   ex('elevaciones-laterales', 'Elevaciones laterales', 'fuerza', ['hombros'], { equipo: ['mancuernas'], espacioPareja: false, perfiles: M, variantes: { pareja: 'press-hombro-de-pie' } }),
   ex('curl-biceps', 'Curl de bíceps', 'fuerza', ['biceps'], { equipo: ['mancuernas'], perfiles: M }),
   ex('curl-martillo', 'Curl martillo', 'fuerza', ['biceps'], { equipo: ['mancuernas'], perfiles: M }),
+  ex('fondos-banco', 'Fondos de tríceps entre dos sillas o bancos', 'fuerza', ['triceps', 'pecho'], { equipo: ['colchoneta'], requiereBanco: true, corto: 'Fondos de tríceps', tempo_s: 3 }),
   ex('extension-triceps', 'Extensión de tríceps', 'fuerza', ['triceps'], { equipo: ['mancuernas'], perfiles: M }),
   ex('sentadilla-goblet', 'Sentadilla goblet', 'fuerza', ['piernas', 'gluteos'], { equipo: ['mancuernas'], perfiles: M }),
   ex('peso-muerto-rumano', 'Peso muerto rumano', 'fuerza', ['gluteos', 'piernas', 'espalda'], { equipo: ['mancuernas'], corto: 'Peso muerto rumano' }),

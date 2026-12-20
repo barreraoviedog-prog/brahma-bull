@@ -146,7 +146,8 @@ function planModel() {
     }, 0) + (it.restSec ?? 60) * 1000 * it.sets;
     return ms;
   });
-  const total = steps.reduce((a, s) => a + (s.kind === 'work' ? s.targetMs : s.durationMs), 0);
+  // + 10 s of set-up between exercises (same estimate as src/engine/duration.ts)
+  const total = steps.reduce((a, s) => a + (s.kind === 'work' ? s.targetMs : s.durationMs), 0) + Math.max(0, items.length - 1) * 10000;
   return { steps, items, per, total };
 }
 
@@ -477,7 +478,7 @@ const screens = {
         <h1 class="t">PLAN DE HOY</h1><div class="sep"></div>
         <h2 class="t">${esc(planOf().focus)} · ${Math.round(m.total / 60000)} min</h2></div>
       <div class="plan-list">${rows}</div>
-      <div class="plan-panel"><img src="${p.panel}" alt=""></div>
+      <div class="plan-panel"><img src="${p.panel}" alt="">${(planOf().notes ?? []).length ? `<div class="plan-note">${planOf().notes.slice(0, 3).map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}</div>
       <button class="start t" data-f data-act="start" data-autofocus>${ICON.play}EMPEZAR</button>
     </div>`;
   },
