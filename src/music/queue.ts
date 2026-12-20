@@ -41,8 +41,9 @@ export function buildQueue(mode: Mode, files: QFile[], rng: () => number = Math.
   const { themes, playlist } = splitTracks(files);
   const shuffle = doShuffle ? shuffleArr : <T,>(a: T[], _r: () => number) => a.slice();
   if (mode === 'pair') {
-    const head = [themes.memo, themes.jahziel].filter((t): t is Track => !!t);
-    return [...head, ...shuffle([...playlist.memo, ...playlist.jahziel], rng)];
+    // Pair mode never plays entry themes: drop every tema-entrada* file, not just the first per folder.
+    const songs = [...playlist.memo, ...playlist.jahziel].filter((t) => !THEME.test(t.name));
+    return shuffle(songs, rng);
   }
   const head = themes[mode] ? [themes[mode] as Track] : [];
   return [...head, ...shuffle(playlist[mode], rng)];

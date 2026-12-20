@@ -53,6 +53,7 @@ export function buildSteps(plan, catalog) {
 }
 
 export function createSession(steps) {
+  if (!steps || !steps.some((x) => x.kind === 'work')) throw new Error('Sesión sin ejercicios: no se puede iniciar');
   return {
     steps,
     index: 0,

@@ -96,12 +96,12 @@ describe('engine', () => {
     expect(e.snapshot().track?.id).toBe('m0');
     expect(sounds.length).toBe(2);
   });
-  it('pareja: tema de MEMO → tema de JAHZIEL → mezcla de las dos carpetas', async () => {
+  it('pareja: suena una canción de la mezcla desde el inicio, nunca un tema; 30 cambios sin tema', async () => {
     const e = createEngine(deps());
     await e.start('pair');
-    const ids = [e.snapshot().track!.id]; e.next(); await flush(); ids.push(e.snapshot().track!.id); e.next(); await flush(); ids.push(e.snapshot().track!.id);
-    expect(ids.slice(0, 2)).toEqual(['m0', 'j0']);
-    expect(['m1', 'j1']).toContain(ids[2]);
+    const seen = [e.snapshot().track!];
+    for (let i = 0; i < 30; i++) { e.next(); await flush(); seen.push(e.snapshot().track!); }
+    expect(seen.every((t) => t && !t.isTheme && !/^tema-entrada/i.test(t.name))).toBe(true);
   });
   it('toggleMute silencia y vuelve al volumen anterior', async () => {
     const e = createEngine(deps());
@@ -144,13 +144,6 @@ describe('engine', () => {
     await e2.start('memo');
     expect(e2.snapshot().track?.id).toBe('m0');
     expect(sounds.at(-1)!.pos).toBe(0);
-  });
-  it('pareja: tema MEMO, luego tema JAHZIEL', async () => {
-    const e = createEngine(deps());
-    await e.start('pair');
-    expect(e.snapshot().track?.id).toBe('m0');
-    e.next(); await flush();
-    expect(e.snapshot().track?.id).toBe('j0');
   });
   it('un archivo sin URL en la caché se salta', async () => {
     const d = deps();

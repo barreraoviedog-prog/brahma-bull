@@ -567,3 +567,9 @@ brahma-bull/
 - Límites (honestos): solo Chrome/Edge en Android (iPhone/Safari no tiene Presentation API: se usa «Duplicar pantalla» de iOS/AirPlay); las TV Samsung/LG sin Chromecast no aparecen: se usa Smart View / Duplicar pantalla del sistema (instrucciones en la misma ventana). Una web no puede descubrir TV por sí sola fuera de esta API.
 - Probado: receptor y emisor con Playwright (la TV recibe el estado y el video sigue reproduciéndose); **no probado con una TV real**.
 
+
+### 16.14 Día de descanso, temporizador de cámara y música en PAREJA (v1.7)
+- **Plan de hoy nunca vacío.** En día de descanso (total o activo) cualquier ruta al plan (`actions.plan`, `seePlan` del Resultado, salir de una sesión) muestra "Hoy toca descanso 💤" con tres opciones: MOVILIDAD SUAVE · 15 min (7 ejercicios con animación), ENTRENAR IGUAL (la sesión pendiente de mayor prioridad) y ELEGIR RUTINA (sesiones de fuerza de la semana, `weekSessions`). Igual en PAREJA (`pairRest`, `pairChoose`).
+- **Validación.** `canStart(plan)` (`src/engine/startguard.ts`): EMPEZAR solo existe con ≥ 1 ejercicio y muestra la duración real; `createSession` lanza error con 0 pasos; `startSession`/`startPair` avisan y vuelven a la pantalla de descanso. Prueba: `e2e/restplan.cjs`.
+- **Cámara.** Cuenta regresiva 5-4-3-2-1 con número grande y pitido cada segundo; 3 / 5 / 10 s en Ajustes (`bb.camSecs`, por defecto 5).
+- **Música PAREJA.** Cola = mezcla aleatoria de MP3/MEMO + MP3/JAHZIEL; jamás un archivo `tema-entrada*` (sin distinguir mayúsculas), tampoco al cambiar o remezclar. Sin canciones: no suena nada y Ajustes › Música muestra "Aviso PAREJA".

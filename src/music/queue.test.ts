@@ -26,16 +26,29 @@ describe('buildQueue', () => {
     expect(ids(q.slice(1))).toEqual(['b']);
     expect(q[1].isTheme).toBe(false);
   });
-  it('pareja: tema MEMO, tema JAHZIEL y luego mezcla de ambas', () => {
+  it('pareja: mezcla MEMO + JAHZIEL, jamás un tema-entrada', () => {
     const q = buildQueue('pair', all);
-    expect([q[0].id, q[1].id]).toEqual(['m0', 'j0']);
-    expect(ids(q.slice(2)).sort()).toEqual(['j1', 'j2', 'm1', 'm2']);
-    expect(new Set(ids(q)).size).toBe(q.length);
+    expect(ids(q).sort()).toEqual(['j1', 'j2', 'm1', 'm2']);
+    expect(q.some((t) => t.isTheme || /^tema-entrada/i.test(t.name))).toBe(false);
   });
-  it('pareja con carpeta de JAHZIEL vacía usa lo disponible', () => {
-    const q = buildQueue('pair', memo);
-    expect(ids(q)[0]).toBe('m0');
-    expect(ids(q).sort()).toEqual(['m0', 'm1', 'm2']);
+  it('pareja con carpeta de JAHZIEL vacía usa lo disponible (sin tema)', () => {
+    expect(ids(buildQueue('pair', memo)).sort()).toEqual(['m1', 'm2']);
+  });
+  it('pareja: excluye TODO nombre que empiece por tema-entrada (sin importar mayúsculas)', () => {
+    const files = [...all, f('x1', 'Tema-Entrada-2.mp3', 'memo'), f('x2', 'TEMA-ENTRADA extra.m4a', 'jahziel')];
+    for (let k = 0; k < 30; k++) {
+      const q = buildQueue('pair', files, Math.random);
+      expect(q.every((t) => !/^tema-entrada/i.test(t.name))).toBe(true);
+      expect(q.length).toBe(4);
+    }
+  });
+  it('pareja: solo hay temas ⇒ cola vacía (no suena nada)', () => {
+    expect(buildQueue('pair', [f('m0', 'tema-entrada.mp3', 'memo'), f('j0', 'tema-entrada.mp3', 'jahziel')])).toEqual([]);
+  });
+  it('pareja: la primera canción es aleatoria (10 aperturas, no siempre la misma)', () => {
+    const many = Array.from({ length: 8 }, (_, i) => f(`s${i}`, `s${i}.mp3`, i % 2 ? 'memo' : 'jahziel'));
+    const firsts = new Set(Array.from({ length: 10 }, () => buildQueue('pair', [...many, ...all])[0].id));
+    expect(firsts.size).toBeGreaterThan(1);
   });
   it('sin archivos: cola vacía', () => { expect(buildQueue('pair', [])).toEqual([]); });
   it('rng determinista; rng distinto cambia el orden', () => {

@@ -46,3 +46,4 @@ App web (PWA) de entrenamiento en casa para 2 perfiles (MEMO y JAHZIEL), más un
 - Animaciones: mínimo 6 cuadros reales por ejercicio (`MIN_FRAMES`, `hasValidAnimation`). Sin animación válida, el ejercicio no entra a rutinas ni se muestra; free-exercise-db solo da datos. El test falla si algún ejercicio de las rutinas tiene frameCount < 6.
 - PAREJA: cada perfil tiene su propio botón NUEVA MEDICIÓN con su avatar.
 - Proyectar en la TV: Presentation API (`js/mirror.js`); la TV abre `#tv-espejo` vía `js/boot.js`. Solo la TV en la misma Wi-Fi con Chromecast/Google TV; el resto usa el duplicado del sistema. No enviar fotos al espejo.
+- Plan de hoy en descanso: nunca vacío; 3 opciones (MOVILIDAD SUAVE, ENTRENAR IGUAL, ELEGIR RUTINA); EMPEZAR solo con ≥ 1 ejercicio (`canStart`). Temporizador de foto 3/5/10 s (defecto 5). PAREJA: música aleatoria sin ningún `tema-entrada*` (SPEC §16.14).

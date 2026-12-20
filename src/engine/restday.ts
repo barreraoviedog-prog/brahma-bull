@@ -18,3 +18,10 @@ export function pickTrainAnyway(profile: ProfileData, program: Program, logs: Se
   const best = pool.reduce((b, d) => (score(d) > score(b) ? d : b), pool[0]);
   return { dayKey: best, day: week.days[best] };
 }
+
+/** "ELEGIR RUTINA": every strength session of the current program week, in calendar order. */
+export function weekSessions(program: Program, todayISO: string): { dayKey: DayKey; day: DayPlan }[] {
+  const pos = programPosition(program.startDate, todayISO);
+  const week = program.weeks[pos.week];
+  return DAYS.filter((d) => week.days[d].kind === 'training').map((d) => ({ dayKey: d, day: week.days[d] }));
+}

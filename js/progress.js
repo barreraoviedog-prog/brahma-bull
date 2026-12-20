@@ -6,6 +6,7 @@ import { EXERCISES } from '../src/engine/exercises';
 import { buildMeasurement, evolution, weekLabels } from '../src/analysis/evolution';
 import { photos } from '../src/analysis/photos';
 import { beepTick } from './audio.js';
+import { CAM_KEY, normalizeCamSecs, countdownSteps } from '../src/camera/timer';
 import { runAnalysisFlow, needsReplaceConfirm, STAGES } from '../src/analysis/flow';
 import { shrinkToBase64 } from '../src/analysis/shrink';
 import { DAYS } from '../src/engine/calendar';
@@ -193,7 +194,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     },
   };
 
-  /* ----- camera (phone) with the guide silhouette and a 10 s timer (tripod mode) ----- */
+  /* ----- camera (phone) with the guide silhouette and a 3/5/10 s timer (default 5) (tripod mode) ----- */
   let camRoot = null; let stream = null; let timer = null;
   const closeCam = () => { clearInterval(timer); stream?.getTracks().forEach((t) => t.stop()); stream = null; camRoot?.remove(); camRoot = null; };
   async function handleBlob(blob, view) {
@@ -216,9 +217,10 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     if (!navigator.mediaDevices?.getUserMedia) { pickFile(true); return; }
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
     catch { toast('No se pudo abrir la cámara. Elige una foto de la galería.'); pickFile(false); return; }
+    const camSecs = normalizeCamSecs(localStorage.getItem(CAM_KEY));
     camRoot = document.createElement('div'); camRoot.id = 'cam-root'; camRoot.dataset.theme = prof().theme; // full viewport (portrait phone), outside the 16:9 stage
     camRoot.innerHTML = `<video autoplay playsinline muted></video><div class="cam-guide">${avatarGuide(prof().id, view)}</div><div id="cam-count" class="t"></div>
-      <div class="cam-bar"><button class="bigbtn primary t sm" data-f data-cam="go">INICIAR · 10 s</button><button class="smallbtn" data-f data-cam="file">Galería</button><button class="smallbtn" data-f data-cam="close">Cancelar</button></div>`;
+      <div class="cam-bar"><button class="bigbtn primary t sm" data-f data-cam="go">INICIAR · ${camSecs} s</button><button class="smallbtn" data-f data-cam="file">Galería</button><button class="smallbtn" data-f data-cam="close">Cancelar</button></div>`;
     document.body.appendChild(camRoot);
     const video = camRoot.querySelector('video'); video.srcObject = stream;
     camRoot.addEventListener('click', (e) => {
@@ -226,13 +228,15 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
       if (a === 'close') closeCam();
       else if (a === 'file') { closeCam(); pickFile(false); }
       else if (a === 'go') {
-        let n = 10; const cnt = camRoot.querySelector('#cam-count'); cnt.textContent = n;
-        timer = setInterval(() => {
-          n--; if (n > 0) { cnt.textContent = n; beepTick(); return; }
+        const steps = countdownSteps(camSecs); let i = 0; const cnt = camRoot.querySelector('#cam-count');
+        camRoot.querySelector('[data-cam="go"]').disabled = true;
+        const tick = () => {
+          if (i < steps.length) { cnt.textContent = steps[i++]; beepTick(); return; } // big number + short beep every second
           clearInterval(timer); const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
           c.getContext('2d').drawImage(video, 0, 0); closeCam();
           c.toBlob((b) => b && handleBlob(b, S.camView), 'image/jpeg', 0.92);
-        }, 1000);
+        };
+        tick(); timer = setInterval(tick, 1000);
       }
     });
     camRoot.querySelector('[data-cam="go"]').focus();
@@ -272,7 +276,7 @@ export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, sil
     replaceYes() { startFlow(S.resId, true); },
     replaceNo() { startFlow(S.resId, false); },
     resView(d) { S.resView = d.v; render(); },
-    seePlan() { S.today = pick(prof().id); S.screen = 'plan'; render(); },
+    seePlan() { S.today = pick(prof().id); S.over = null; S.overKey = null; S.screen = S.today.day.kind !== 'training' ? 'restPlan' : 'plan'; render(); },
     report(d) { S.resId = d.id; S.res = null; S.resView = 'front'; S.screen = 'result'; render(); },
     evolution() { S.confirmDel = false; S.evAt = list().length - 1; S.screen = 'evolution'; render(); },
     selWeek(d) { S.evAt = Number(d.i); S.confirmDel = false; render(); },

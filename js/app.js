@@ -13,7 +13,9 @@ import { readMusicConfig } from '../src/music/config';
 import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
 import { gentleMobility } from '../src/engine/generate';
-import { pickTrainAnyway } from '../src/engine/restday';
+import { CAM_SECS, CAM_KEY, normalizeCamSecs } from '../src/camera/timer';
+import { canStart } from '../src/engine/startguard';
+import { pickTrainAnyway, weekSessions } from '../src/engine/restday';
 import { createAccount } from '../src/cloud/account';
 import { measurePhoto } from '../src/analysis/client';
 import { makeProgress } from './progress.js';
@@ -170,6 +172,7 @@ const diagHtml = () => {
     + row('En caché:', `MEMO ${songs('memo')} + tema · JAHZIEL ${songs('jahziel')} + tema`)
     + (l.length && songs('memo') === 0 ? row('Aviso:', 'Agrega más canciones a MP3/MEMO (hoy solo suena el tema de entrada).') : '')
     + (songs('jahziel') === 0 && l.some((e) => e.profile === 'jahziel') ? row('Aviso:', 'Agrega más canciones a MP3/JAHZIEL.') : '')
+    + (songs('memo') + songs('jahziel') === 0 ? row('Aviso PAREJA:', 'No hay canciones (sin contar los temas de entrada): en modo PAREJA no sonará nada. Agrega MP3 a MP3/MEMO o MP3/JAHZIEL y sincroniza.') : '')
     + row('Último error:', d.error || 'ninguno');
 };
 async function refreshLib() {
@@ -307,12 +310,13 @@ const screens = {
       <h1 class="t set-h">AJUSTES</h1>
       <div class="set-card">
         <p class="set-p">Tus MP3 se descargan de Google Drive a este dispositivo (solo lectura) y se reproducen sin internet.
-          Al elegir tu perfil suena <b>tema-entrada</b> y luego tu playlist en orden aleatorio, sin repetir hasta agotarla. Teclas: <b>M</b> silenciar · <b>N</b> siguiente.</p>
+          Al elegir tu perfil suena <b>tema-entrada</b> y luego tu playlist en orden aleatorio, sin repetir hasta agotarla. En PAREJA suena una canción al azar de ambas carpetas (nunca los temas de entrada). Teclas: <b>M</b> silenciar · <b>N</b> siguiente.</p>
         ${missing.length ? `<p class="set-warn">Falta configurar: ${missing.join(', ')} (archivo .env.local)</p>` : ''}
         <button class="bigbtn primary t" data-f data-act="sync" data-autofocus ${y.busy ? 'disabled' : ''}>SINCRONIZAR MÚSICA</button>
         <p id="sync-status" class="set-status">${esc(syncText())}</p>
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
+        <p class="set-p">Temporizador de la foto: ${CAM_SECS.map((n) => `<button class="smallbtn cam-secs${normalizeCamSecs(localStorage.getItem(CAM_KEY)) === n ? ' on' : ''}" data-f data-act="camSecs" data-k="${n}">${n} s</button>`).join(' ')}</p>
         <button class="smallbtn" data-f data-act="firstSteps">Primeros pasos (estado de la configuración)</button>
         <p class="set-credits"><b>Créditos</b> · Animaciones de ejercicios: namnq/workout-free-videos (CC0) y wger.de, autor Goulart, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC-BY-SA 4.0</a>. Imágenes fijas y datos: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
@@ -334,6 +338,7 @@ const screens = {
       </div></div>`;
   },
 
+  camSecs(d) { localStorage.setItem(CAM_KEY, String(normalizeCamSecs(d.k))); render(); },
   firstSteps() {
     const steps = buildChecklist(fsFacts());
     const done = steps.filter((x) => x.status === 'ok').length;
@@ -370,9 +375,28 @@ const screens = {
       <div class="plan-head"><img src="${p.bull}" alt=""><div class="sep"></div>
         <h1 class="t">PLAN DE HOY</h1><div class="sep"></div><h2 class="t">${esc(S.today.day.focus)}</h2></div>
       <div class="rest-box"><h2 class="t rest-h">Hoy toca descanso 💤</h2>
-        <button class="bigbtn primary t" data-f data-act="restMobility" data-autofocus>MOVILIDAD SUAVE (15 min)</button>
-        <button class="bigbtn t" data-f data-act="restTrain">ENTRENAR IGUAL</button></div>
+        <button class="bigbtn primary t" data-f data-act="restMobility" data-autofocus>MOVILIDAD SUAVE · 15 min</button>
+        <button class="bigbtn t" data-f data-act="restTrain">ENTRENAR IGUAL</button>
+        <button class="bigbtn t" data-f data-act="chooseRoutine">ELEGIR RUTINA</button></div>
     </div>`;
+  },
+
+  chooseRoutine() {
+    const p = S.profile;
+    const list = weekSessions(S.today.program, today()).map((r) => `<button class="bigbtn t routine" data-f data-act="pickRoutine" data-k="${r.dayKey}">
+        ${DAY_ES[r.dayKey]} · ${esc(r.day.focus)}</button>`).join('');
+    return `<div class="screen frame">
+      <div class="plan-head"><img src="${p.bull}" alt=""><div class="sep"></div><h1 class="t">ELEGIR RUTINA</h1></div>
+      <div class="rest-box">${list}<button class="smallbtn" data-f data-act="plan">Volver</button></div></div>`;
+  },
+
+  pairChoose() {
+    const t = S.pt.m.program ? S.pt.m : S.pt.j;
+    const list = weekSessions(t.program, today()).map((r) => `<button class="bigbtn t routine" data-f data-act="pairPick" data-k="${r.dayKey}">
+        ${DAY_ES[r.dayKey]} · ${esc(r.day.focus)}</button>`).join('');
+    return `<div class="screen frame">
+      <div class="plan-head pp-head"><img src="assets/brand/logo.png" alt="" style="height:96px"><div class="sep"></div><h1 class="t">ELEGIR RUTINA · EN PAREJA</h1></div>
+      <div class="rest-box">${list}<button class="smallbtn" data-f data-act="pairPlan">Volver</button></div></div>`;
   },
 
   pairRest() {
@@ -380,12 +404,14 @@ const screens = {
       <div class="plan-head pp-head"><img src="assets/brand/logo.png" alt="" style="height:96px"><div class="sep"></div>
         <h1 class="t">PLAN DE HOY · EN PAREJA</h1></div>
       <div class="rest-box"><h2 class="t rest-h">Hoy toca descanso 💤</h2><p class="set-p">${esc(restMsg())}</p>
-        <button class="bigbtn primary t" data-f data-act="pairMobility" data-autofocus>MOVILIDAD SUAVE (15 min)</button>
-        <button class="bigbtn t" data-f data-act="pairTrain">ENTRENAR IGUAL</button></div>
+        <button class="bigbtn primary t" data-f data-act="pairMobility" data-autofocus>MOVILIDAD SUAVE · 15 min</button>
+        <button class="bigbtn t" data-f data-act="pairTrain">ENTRENAR IGUAL</button>
+        <button class="bigbtn t" data-f data-act="pairChoose">ELEGIR RUTINA</button></div>
     </div>`;
   },
 
   plan() {
+    if (!canStart(planOf())) return screens.restPlan(); // never show an empty plan (SPEC §16.14)
     const p = S.profile;
     const m = planModel();
     let idx = 0;
@@ -620,6 +646,7 @@ function pairModel() {
 
 function startPair() {
   const m = pairModel();
+  if (!m.steps.some((x) => x.kind === 'work')) { toast('El plan en pareja no tiene ejercicios.'); S.screen = 'pairRest'; render(); return; }
   S.pairs = m.pairs;
   S.pair = P.createPair(m.steps);
   S.screen = 'pairSession';
@@ -715,6 +742,7 @@ function paintClock() {
 
 /* ---------- session control ---------- */
 function startSession() {
+  if (!canStart(planOf())) { toast('Este plan no tiene ejercicios. Elige movilidad o una rutina.'); S.screen = 'restPlan'; render(); return; }
   const m = planModel();
   S.items = m.items;
   S.sess = createSession(m.steps);
@@ -818,6 +846,7 @@ function startOnb(id) {
   S.onb = { id, step: 0, draft: newDraft(id, repo.getProfile(id)) };
   S.screen = 'onb'; render();
 }
+const DAY_ES = { lun: 'LUNES', mar: 'MARTES', mie: 'MIÉRCOLES', jue: 'JUEVES', vie: 'VIERNES', sab: 'SÁBADO', dom: 'DOMINGO' };
 const lvls = () => ({ memo: repo.getProfile('memo')?.level ?? 'principiante', jahziel: repo.getProfile('jahziel')?.level ?? 'principiante' });
 /** Rest day together: swap the resting profile(s) for mobility or a make-up session, then rebuild the couple plan. */
 function pairOverride(choose) {
@@ -874,6 +903,20 @@ const actions = {
   restTrain() {
     const r = pickTrainAnyway(repo.getProfile(S.profile.id), S.today.program, repo.getLogs(), today());
     S.over = r.day; S.overKey = r.dayKey; S.screen = 'plan'; render();
+  },
+  chooseRoutine() { S.screen = 'chooseRoutine'; render(); },
+  pickRoutine(d) {
+    const r = weekSessions(S.today.program, today()).find((x) => x.dayKey === d.k);
+    if (!r) return;
+    S.over = r.day; S.overKey = r.dayKey; S.screen = 'plan'; render();
+  },
+  pairChoose() { S.screen = 'pairChoose'; render(); },
+  pairPick(d) {
+    pairOverride((id, t) => {
+      if (t.day.kind === 'training') return null;
+      const r = weekSessions(t.program, today()).find((x) => x.dayKey === d.k);
+      return r ? { day: r.day, key: r.dayKey } : null;
+    });
   },
   pairMobility() { pairOverride((id) => ({ day: gentleMobility(repo.getProfile(id)), key: null })); },
   pairTrain() {
@@ -1022,7 +1065,7 @@ window.addEventListener('keydown', (e) => {
   if (isBack(e)) { back(); e.preventDefault(); }
 });
 
-const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest', 'result']);
+const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest', 'chooseRoutine', 'pairChoose', 'result']);
 function fit() {
   const pt = innerWidth < 768 && innerHeight > innerWidth && PORTRAIT_SCREENS.has(S.screen);
   stage.classList.toggle('pt', pt);

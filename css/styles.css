@@ -523,3 +523,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 body.receiver { cursor: none; overflow: hidden; background: #000; } .rc-wait { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; } .rc-wait .t { font-size: 120px; color: var(--hdr, #E10600); } .rc-wait p { font-size: 44px; color: #bbb; }
 #cast-ov .cast-card .bigbtn { margin: 10px 0; } #cast-avail { min-height: 2.6em; }
 #cast-ov .cast-card { max-height: 1000px; overflow: auto; } #cast-ov .cast-card p { font-size: 30px; margin: 8px 0; } #cast-ov .cast-card h2 { font-size: 64px; margin: 0 0 6px; } #cast-ov .cast-card .bigbtn { font-size: 54px; padding: 10px 40px; }
+.rest-box .bigbtn.routine { height: 120px; font-size: 52px; }
+.pt .rest-box .bigbtn.routine { height: 110px; font-size: 44px; }
+.cam-secs.on { background: var(--num); color: #000; }
