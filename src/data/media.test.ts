@@ -14,16 +14,16 @@ for (const id of ['memo', 'jahziel'] as const) {
     const v = EXERCISES[(it as any).exerciseId ?? (it as any).id]?.variantes; if (v) Object.values(v).forEach((x) => used.add(x as string)); // PAREJA variants
   }
 }
-const media = MEDIA as Record<string, { frameCount?: number; video?: string; author?: string; license?: string }>;
+const media = MEDIA as Record<string, { frameCount?: number; video?: string; gif?: string | null; author?: string; license?: string }>;
 
 describe('animaciones', () => {
   it('rutinas de MEMO, JAHZIEL y PAREJA usan ejercicios del catálogo', () => { expect(used.size).toBeGreaterThan(20); for (const id of used) expect(EXERCISES[id], id).toBeDefined(); });
   it('todo ejercicio usado tiene frameCount registrado', () => { for (const id of used) expect(typeof media[id]?.frameCount, id).toBe('number'); });
   it('lo que se muestra como video tiene ≥ 6 cuadros, autor y licencia', () => {
-    for (const id of used) { const m = media[id]; if (m?.video) { expect(m.frameCount!, id).toBeGreaterThanOrEqual(MIN_FRAMES); expect(m.author, id).toBeTruthy(); expect(m.license, id).toMatch(/CC-BY-SA|CC0/); } }
+    for (const id of used) { const m = media[id]; if (m?.video || m?.gif) { expect(m.frameCount!, id).toBeGreaterThanOrEqual(MIN_FRAMES); expect(m.author, id).toBeTruthy(); expect(m.license, id).toMatch(/CC-BY-SA|CC0/); } }
   });
   it('informe «ejercicios sin animación» (se mantienen con 2 cuadros por decisión del usuario)', () => {
-    const sin = [...used].filter((id) => !(media[id]?.video && media[id].frameCount! >= MIN_FRAMES));
+    const sin = [...used].filter((id) => !((media[id]?.video || (media[id] as any)?.gif) && media[id].frameCount! >= MIN_FRAMES));
     console.log(`ejercicios sin animación (${sin.length}): ${sin.join(', ')}`);
     for (const id of sin) expect(media[id]?.frameCount, id).toBeLessThan(MIN_FRAMES);
   });

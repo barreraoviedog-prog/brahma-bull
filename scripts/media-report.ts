@@ -18,7 +18,7 @@ const EN: Record<string, string> = {
 };
 const media = JSON.parse(readFileSync('src/data/exercise-media.json', 'utf8'));
 const rows = ALL_EXERCISES.map((e) => {
-  const m = media[e.id] ?? {}; const ok = !!m.video && m.frameCount >= MIN_FRAMES;
+  const m = media[e.id] ?? {}; const ok = !!(m.video || m.gif) && m.frameCount >= MIN_FRAMES;
   let fps = m.fps; if (ok && !fps) { const [n, d] = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', `public/${m.video}`]).toString().trim().split('/').map(Number); fps = Math.round(n / d * 10) / 10; }
   const eq = [...e.equipo, ...(e.requiereBanco ? ['banco'] : [])].join(', ') || 'peso corporal';
   return `| ${e.nombre} | ${EN[e.id] ?? '[FALTA]'} | ${eq} | ${ok ? `${m.source} (${m.license})` : '—'} | ${ok ? `${m.frameCount} @ ${fps} fps` : `${m.frameCount ?? 0} (solo imágenes fijas)`} | ${ok ? '✅ animado' : '❌ sin animación'} |`;

@@ -12,7 +12,8 @@
     "avatars": "node --experimental-strip-types scripts/crop-avatars.ts",
     "wger": "node --experimental-strip-types scripts/build-wger.ts",
     "namnq": "node --experimental-strip-types scripts/build-namnq.ts",
-    "media-report": "node --experimental-strip-types scripts/media-report.ts"
+    "media-report": "node --experimental-strip-types scripts/media-report.ts",
+    "gymvisual": "node --experimental-strip-types scripts/import-gymvisual.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
