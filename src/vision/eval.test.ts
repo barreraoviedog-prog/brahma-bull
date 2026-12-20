@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { RepCounter } from './counter';
-import { SENTADILLA, CURL } from './exercises';
+import { VISION_EXERCISES } from './exercises';
 import { makeSequence, type SynthSpec } from './synth';
 import type { RepConfig } from './exercises';
 
@@ -14,7 +14,7 @@ const scenarios: Array<[string, Partial<SynthSpec>]> = [
 ];
 (process.env.VISION_EVAL ? it : it.skip)('evaluación sintética (npm run vision-eval)', () => {
 const rows: any[] = []; const SEEDS = 20, REPS = 10;
-for (const cfg of [SENTADILLA, CURL] as RepConfig[]) for (const [name, over] of scenarios) {
+for (const cfg of Object.values(VISION_EXERCISES) as RepConfig[]) for (const [name, over] of scenarios) {
   let exp = 0, got = 0, missed = 0, extra = 0, exact = 0, partialsExp = 0, partialsGot = 0, partialsAsFull = 0, us: number[] = [];
   for (let seed = 1; seed <= SEEDS; seed++) {
     const seq = makeSequence(cfg, { reps: REPS, seed, ...over }); const c = new RepCounter(cfg);

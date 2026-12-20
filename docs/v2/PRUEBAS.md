@@ -26,7 +26,22 @@ Fallos reales encontrados (no se retocó el umbral para ocultarlos):
 - Curl a 10 fps: pierde 1 de 200.
 - Con 3 parciales por serie, los 60 parciales se detectan y ninguno se cuenta como completo (ambos ejercicios).
 
+## Etapa 3 — saltos de tijera, flexiones, puente de glúteos, calibración (2026-12-20)
+- Ejercicios nuevos con el mismo motor: saltos (elevación del brazo, **no verifica la apertura de piernas**), flexiones (ángulo del codo, cámara de lado), puente (ángulo de cadera, cámara de lado).
+- Calibración por persona: dos capturas de 3 s (posición inicial y punto más profundo); se rechaza si el rango es < 30° o hay pocas muestras; se guarda solo en el dispositivo.
+- Pruebas: `counter.test.ts` ahora corre las mismas 10 conductas en los 5 ejercicios + 3 de calibración. vitest completo y e2e `vision.cjs` (incluye calibrar sin persona → rechazado) en verde.
+- Evaluación **sintética** de los 5 ejercicios (11 escenarios × 20 series × 10 reps = 2200 por ejercicio, falsos positivos 0 en todos):
+
+| Ejercicio | Perdidas de 2200 | Dónde falla |
+|---|---|---|
+| Sentadilla | 0 | — |
+| Flexiones | 0 | — |
+| Curl | 27 | ruido 6°, oclusión 300 ms, 10 fps |
+| Saltos de tijera | 35 | ruido 3° (2), ruido 6° (9), oclusión 300 ms (20), 10 fps (4) |
+| Puente de glúteos | 200 | el escenario "rápido 1,2 s": el contador exige ≥ 0,9 s en rango y lo descarta por diseño; un puente real rara vez es tan rápido, pero **no está verificado con personas** |
+
 ## Qué NO está probado todavía
 - Precisión con personas reales (falta video etiquetado; ver PENDIENTES en CHANGELOG).
 - FPS y latencia en la TV (Philips Google TV) y en celulares reales.
 - Ni la TV ni el celular reales.
+- Web Worker: evaluado y **no implementado**. La inferencia corre en el hilo principal con tope adaptativo de fps; moverla a un Worker exige transferir ImageBitmap y cargar el wasm de MediaPipe en un Worker, y no se puede validar sin un dispositivo real. Se hará con las mediciones del TV/celular a la vista.

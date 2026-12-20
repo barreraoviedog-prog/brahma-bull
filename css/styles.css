@@ -433,6 +433,7 @@ body.receiver { cursor: none; overflow: hidden; background: #000; } .rc-wait { p
 .vis-ex { font-size: 5vmin; color: #fff; } .vis-n { font-size: 30vmin; line-height: .95; color: var(--num); } .vis-ph { font-size: 6vmin; color: #fff; }
 .vis-hint { font-size: 3.6vmin; color: #ffb4b4; font-weight: 700; min-height: 4.4vmin; } .vis-stat { font-size: 2.6vmin; color: #ccc; }
 .vis-bar { position: absolute; left: 0; right: 0; bottom: 3vmin; display: flex; gap: 3vmin; justify-content: center; } .vis-bar .bigbtn { height: auto; font-size: 5vmin; padding: 1.6vmin 4vmin; }
+.vis-cal { position: absolute; left: 0; right: 0; bottom: 18vmin; text-align: center; font-size: 4.4vmin; color: #fff; text-shadow: 0 0 2vmin #000, 0 0 1vmin #000; }
 .vis-sum { display: flex; gap: 6vmin; } .vis-sum div { display: flex; flex-direction: column; font-size: 3vmin; color: #ddd; } .vis-sum b { font-size: 5vmin; color: var(--num); }
 .vis-list { width: 70vw; } .vis-r { display: grid; grid-template-columns: 14vw 20vw 8vw 14vw auto; align-items: center; gap: 1.5vmin; font-size: 3vmin; border-bottom: 2px solid #333; padding: .8vmin 0; text-align: left; } .vis-r b { font-size: 5vmin; color: var(--num); }
 #vis-root [data-f]:focus-visible, #vis-root [data-f]:focus { outline: .8vmin solid #fff; outline-offset: .6vmin; }

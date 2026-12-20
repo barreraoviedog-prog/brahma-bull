@@ -8,7 +8,7 @@ const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.
 /** 33 landmarks where, on both sides, the joint triple of `cfg` forms exactly `angle` degrees. */
 export function frameFor(cfg: RepConfig, angle: number, visibility = 0.95): LM[] {
   const lms: LM[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: visibility }));
-  const th = (angle * Math.PI) / 180;
+  const th = ((cfg.invert ? 180 - angle : angle) * Math.PI) / 180;
   for (const [off, s] of [[-0.15, cfg.sides.l], [0.15, cfg.sides.r]] as const) {
     const [a, b, c] = s;
     lms[b] = { x: 0.5 + off, y: 0.55, visibility };
@@ -45,7 +45,7 @@ export function makeSequence(cfg: RepConfig, s: SynthSpec): Seq {
   for (let i = 0; i < idle; i++) angles.push({ a: high, repIndex: 0 });
   let fullNo = 0;
   kinds.forEach((k) => {
-    const low = k === 'full' ? cfg.bottom - 12 : (cfg.bottom + cfg.partialAt) / 2 + 8; // partial: stops between bottom and partialAt, clearly short of bottom
+    const low = k === 'full' ? cfg.bottom - 12 : cfg.bottom + 0.75 * (cfg.partialAt - cfg.bottom); // partial: stops between bottom and partialAt, clearly short of bottom
     if (k === 'full') fullNo++;
     const n = Math.round(tempo / dt);
     for (let f = 0; f < n; f++) { const ph = (1 - Math.cos((2 * Math.PI * f) / n)) / 2; angles.push({ a: high - (high - low) * ph, repIndex: k === 'full' ? fullNo : -1 }); }

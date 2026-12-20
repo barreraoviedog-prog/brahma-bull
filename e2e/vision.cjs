@@ -16,12 +16,13 @@ const { chromium } = require('playwright');
   await page.screenshot({ path: `${S}/v-home.png` });
   await page.click('[data-act=vision]'); await page.waitForSelector('#vis-root');
   await page.screenshot({ path: `${S}/v-menu.png` });
-  await page.click('[data-vis=start][data-ex=sentadilla]');
+  await page.click('[data-vis=prep][data-ex=sentadilla]'); await page.screenshot({ path: `${S}/v-prep.png` }); await page.click('[data-vis=start]');
   await page.waitForFunction(() => /fps/.test(document.querySelector('#v-stat')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});
   const stat = await page.textContent('#v-stat'); console.log('estado:', stat, '| fase:', await page.textContent('#v-ph'));
   ok(/fps/.test(stat), 'el modelo carga y el bucle de cámara corre');
   ok(await page.evaluate(() => !!document.querySelector('#vis-root video').srcObject), 'cámara encendida durante la serie');
   await page.screenshot({ path: `${S}/v-live.png` });
+  await page.click('[data-vis=cal]'); await page.waitForFunction(() => /No se pudo calibrar/.test(document.querySelector('#v-cal')?.textContent || ''), null, { timeout: 30000 }).then(() => ok(true, 'calibrar sin persona a la vista se rechaza y no cambia los umbrales'), () => ok(false, 'calibración sin persona debía rechazarse'));
   await page.click('[data-vis=adj][data-d="1"]'); await page.click('[data-vis=adj][data-d="1"]'); await page.click('[data-vis=adj][data-d="1"]'); await page.click('[data-vis=adj][data-d="-1"]');
   ok((await page.textContent('#v-n')) === '2', 'corrección manual +3 −1 = 2');
   let tracks = await page.evaluate(() => { window.__t = document.querySelector('#vis-root video').srcObject.getTracks(); return window.__t.length; });
@@ -34,7 +35,7 @@ const { chromium } = require('playwright');
   await page.screenshot({ path: `${S}/v-history.png` });
   // Back closes overlay; manual mode saves too
   await page.keyboard.press('Escape'); await page.waitForTimeout(150); ok(!!(await page.$('#vis-root')), 'Atrás vuelve al menú de visión (no cierra todo)');
-  await page.click('[data-vis=manual][data-ex=curl]'); await page.click('[data-vis=adj][data-d="1"]'); await page.keyboard.press('Escape'); await page.waitForSelector('.vis-big');
+  await page.click('[data-vis=history]').catch(() => {}); await page.click('[data-vis=menu]'); await page.click('[data-vis=prep][data-ex=curl]'); await page.click('[data-vis=manual]'); await page.click('[data-vis=adj][data-d="1"]'); await page.keyboard.press('Escape'); await page.waitForSelector('.vis-big');
   ok((await page.textContent('.vis-big')).trim() === '1', 'conteo manual (sin cámara) guarda 1');
   await page.click('[data-vis=close]'); await page.waitForTimeout(200); ok(!(await page.$('#vis-root')), 'Cerrar vuelve a la app');
   // memo/jahziel separated

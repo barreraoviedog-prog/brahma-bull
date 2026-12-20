@@ -45,8 +45,10 @@ export class RepCounter {
   readonly partialList: PartialRecord[] = [];
   private frames = 0; private framesVisible = 0;
 
-  readonly cfg: RepConfig;
+  cfg: RepConfig;
   constructor(cfg: RepConfig) { this.cfg = cfg; this.sm = new Smoother(cfg.tauMs); }
+  /** Swap thresholds (calibration) between repetitions; the count is kept. */
+  setConfig(cfg: RepConfig) { this.cfg = cfg; this.reset(); }
 
   get total() { return Math.max(0, this.autoReps + this.manual); }
   /** Manual correction of the counter (±n). The automatic count is never rewritten. */
@@ -63,8 +65,9 @@ export class RepCounter {
       if (!a || !b || !c) continue;
       const v = Math.min(vis(a), vis(b), vis(c));
       if (v < this.cfg.minVis) continue;
-      const ang = angleDeg(a, b, c, aspect);
-      if (Number.isNaN(ang)) continue;
+      const raw = angleDeg(a, b, c, aspect);
+      if (Number.isNaN(raw)) continue;
+      const ang = this.cfg.invert ? 180 - raw : raw;
       angles.push(ang); confs.push((vis(a) + vis(b) + vis(c)) / 3);
     }
     if (!angles.length) return null;

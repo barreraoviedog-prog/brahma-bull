@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Fase 0 auditoría + Fase 2 motor de rutinas validado + documentación | **Hecha** (esta rama) |
 | 2 | BULL VISION v1: sentadilla y curl con cámara (núcleo puro de ángulos, suavizado, histéresis, máquina de estados, corrección manual) + BULL MEMORY (Dexie, registros por perfil) | **Hecha** (esta rama, sin Worker ni calibración en pantalla) |
-| 3 | Jumping jacks, flexiones, puente; calibración; Worker; métricas con secuencias etiquetadas | Pendiente |
+| 3 | Jumping jacks, flexiones, puente; calibración; Worker; métricas con secuencias etiquetadas | **Hecha** (sin Worker; falta video real) |
 | 4 | BULL COACH (preguntas previas, esfuerzo, progresión explicada, resumen opcional con Claude vía Edge Function) | Pendiente |
 | 5 | BULL VOICE (SpeechSynthesis es-CL, bajar música al hablar) | Pendiente |
 | 6 | BULL CONNECT (celular como cámara y control; QR; Realtime o PeerJS) | Pendiente |

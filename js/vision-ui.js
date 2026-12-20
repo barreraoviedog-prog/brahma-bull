@@ -1,12 +1,13 @@
 // BULL VISION screen: count squats / bicep curls with the camera. Everything runs on the device; nothing is uploaded.
-import { VISION_EXERCISES } from '../src/vision/exercises';
+import { VISION_EXERCISES, VISION_ORDER } from '../src/vision/exercises';
+import { calibrate, loadCalibration, saveCalibration, clearCalibration } from '../src/vision/calibrate';
 import { startRunner, CameraError } from '../src/vision/runner';
 import { saveSession, listSessions, deleteSession, summarize, exportAll, importAll } from '../src/memory/db';
 import { focusables, pick, isBack } from './nav.js';
 import { beepGo } from './audio.js';
 
 const PHASE = { listo: 'LISTO', bajando: 'BAJANDO', abajo: 'ABAJO', subiendo: 'SUBIENDO', 'sin-vista': 'NO TE VEO' };
-const ORDER = ['sentadilla', 'curl'];
+const ORDER = VISION_ORDER;
 const COLORS = { bone: '#FFFFFF', joint: '#FFD400', warn: '#ff6b6b' };
 
 export function makeVision({ getProfile, esc, toast }) {
@@ -43,24 +44,30 @@ export function makeVision({ getProfile, esc, toast }) {
     if (v === 'menu') {
       root.innerHTML = `<div class="vis-box"><h1 class="t">CONTAR CON CÁMARA</h1>
         <p class="vis-note">La cámara solo cuenta tus repeticiones. El video se procesa aquí, en este dispositivo: no se graba ni se sube. Puede equivocarse: tú corriges con + y −.</p>
-        <div class="vis-row">${ORDER.map((id, i) => `<button class="bigbtn t ${i ? '' : 'primary'}" data-f data-vis="start" data-ex="${id}" ${i ? '' : 'data-autofocus'}>${VISION_EXERCISES[id].label.toUpperCase()}</button>`).join('')}</div>
-        <div class="vis-row"><button class="smallbtn" data-f data-vis="manual" data-ex="sentadilla">Sin cámara: sentadillas</button><button class="smallbtn" data-f data-vis="manual" data-ex="curl">Sin cámara: curl</button><button class="smallbtn" data-f data-vis="history">Mis resultados</button><button class="smallbtn" data-f data-vis="back">Volver</button></div></div>`;
+        <div class="vis-row">${ORDER.map((id, i) => `<button class="bigbtn t sm ${i ? '' : 'primary'}" data-f data-vis="prep" data-ex="${id}" ${i ? '' : 'data-autofocus'}>${VISION_EXERCISES[id].label.toUpperCase()}</button>`).join('')}</div>
+        <div class="vis-row"><button class="smallbtn" data-f data-vis="history">Mis resultados</button><button class="smallbtn" data-f data-vis="back">Volver</button></div></div>`;
+      root.querySelector('[data-autofocus]').focus();
+    } else if (v === 'prep') {
+      const c = loadCalibration(ex, getProfile().id), cal = c !== ex;
+      root.innerHTML = `<div class="vis-box"><h1 class="t">${esc(ex.label.toUpperCase())}</h1>
+        <p class="vis-note">Pon el celular o la cámara: ${esc(ex.tip)}<br>${cal ? 'Usando tu calibración.' : 'Usando valores generales; calibrar mejora el conteo.'}</p>
+        <div class="vis-row"><button class="bigbtn t primary sm" data-f data-vis="start" data-ex="${ex.id}" data-autofocus>EMPEZAR</button><button class="smallbtn" data-f data-vis="manual" data-ex="${ex.id}">Sin cámara</button>${cal ? `<button class="smallbtn" data-f data-vis="uncal">Borrar calibración</button>` : ''}<button class="smallbtn" data-f data-vis="menu">Atrás</button></div></div>`;
       root.querySelector('[data-autofocus]').focus();
     } else if (v === 'history') await history();
     else if (v === 'summary') summary();
   }
 
   async function start(id, isManual) {
-    ex = VISION_EXERCISES[id]; manual = isManual; live = { reps: 0, partials: 0, phase: 'listo', conf: 0, hint: null, fps: 0, lat: 0, eng: '' }; ending = false; view = 'live';
+    ex = loadCalibration(VISION_EXERCISES[id], getProfile().id); manual = isManual; live = { reps: 0, partials: 0, phase: 'listo', conf: 0, hint: null, fps: 0, lat: 0, eng: '' }; ending = false; view = 'live';
     root.innerHTML = `<video playsinline muted></video><canvas class="vis-cv"></canvas>
       <div class="vis-hud"><div class="vis-ex t">${esc(ex.label.toUpperCase())}</div><div class="vis-n t" id="v-n">0</div><div class="vis-ph t" id="v-ph">${manual ? 'MANUAL' : 'PREPARANDO…'}</div><div class="vis-hint" id="v-hint"></div><div class="vis-stat" id="v-stat"></div></div>
-      <div class="vis-bar"><button class="bigbtn t sm" data-f data-vis="adj" data-d="-1" aria-label="Quitar una">− 1</button><button class="bigbtn t sm primary" data-f data-vis="adj" data-d="1" aria-label="Sumar una" data-autofocus>+ 1</button><button class="bigbtn t sm" data-f data-vis="end">TERMINAR</button></div>`;
+      <div class="vis-bar"><button class="bigbtn t sm" data-f data-vis="adj" data-d="-1" aria-label="Quitar una">− 1</button><button class="bigbtn t sm primary" data-f data-vis="adj" data-d="1" aria-label="Sumar una" data-autofocus>+ 1</button><button class="bigbtn t sm" data-f data-vis="end">TERMINAR</button>${manual ? '' : '<button class="smallbtn" data-f data-vis="cal">Calibrar</button>'}</div><div class="vis-cal t" id="v-cal"></div>`;
     root.querySelector('[data-autofocus]').focus();
     if (manual) { root.querySelector('video').hidden = true; return; }
     try {
       runner = await startRunner({
         cfg: ex, base: base(), video: root.querySelector('video'), canvas: root.querySelector('canvas'), colors: { bone: css('--num', COLORS.bone), joint: COLORS.joint, warn: COLORS.warn },
-        onState: (s) => { const before = live.reps; live = { reps: s.frame.reps, partials: s.frame.partials, phase: s.frame.phase, conf: s.frame.confidence, hint: s.hint, fps: s.fps, lat: s.latencyMs, eng: s.engine }; paint(); if (live.reps > before) beepGo(); },
+        onState: (s) => { const before = live.reps; live = { angle: s.frame.angle, reps: s.frame.reps, partials: s.frame.partials, phase: s.frame.phase, conf: s.frame.confidence, hint: s.hint, fps: s.fps, lat: s.latencyMs, eng: s.engine }; paint(); if (live.reps > before) beepGo(); },
       });
     } catch (e) {
       const kind = e instanceof CameraError ? e.kind : 'model';
@@ -76,6 +83,19 @@ export function makeVision({ getProfile, esc, toast }) {
     $('#v-hint').textContent = live.hint ?? '';
     $('#v-stat').textContent = `confianza ${(live.conf * 100).toFixed(0)} % · ${live.fps.toFixed(0)} fps · ${live.lat.toFixed(0)} ms · ${live.eng}${live.partials ? ` · parciales ${live.partials}` : ''}`;
   }
+
+  /** Two 3-second captures of the person's own poses → personal thresholds (kept only on this device). */
+  async function calibrateFlow() {
+    if (!runner || calibrating) return; calibrating = true;
+    const box = root.querySelector('#v-cal'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const grab = async (msg) => { const out = []; for (let n = 3; n > 0; n--) { box.textContent = `${msg} · ${n}`; await wait(1000); } const t0 = performance.now(); while (performance.now() - t0 < 2500 && root && runner) { if (live.angle != null && live.conf > 0.5) out.push(live.angle); box.textContent = `${msg} · MANTÉN`; await wait(80); } return out; };
+    const rest = await grab('Quédate en la posición inicial');
+    const effort = root && runner ? await grab('Ahora llega al punto más profundo o contraído') : [];
+    const c = root && runner ? calibrate(ex, rest, effort) : null;
+    if (root) { if (c) { saveCalibration(c, getProfile().id); ex = c; runner.counter.setConfig(c); box.textContent = 'Calibrado'; toast('Calibración guardada en este dispositivo'); } else { box.textContent = 'No se pudo calibrar: no se vio bien el movimiento'; } setTimeout(() => { if (box) box.textContent = ''; }, 2500); }
+    calibrating = false;
+  }
+  let calibrating = false;
 
   function adj(d) {
     const n = Number(d);
@@ -119,6 +139,9 @@ export function makeVision({ getProfile, esc, toast }) {
   async function act(a, d = {}) {
     if (!root) return;
     if (a === 'back') { if (view === 'live') { await end(); return; } if (view === 'menu') close(); else go('menu'); }
+    else if (a === 'prep') { ex = VISION_EXERCISES[d.ex]; go('prep'); }
+    else if (a === 'uncal') { clearCalibration(ex, getProfile().id); toast('Calibración borrada'); go('prep'); }
+    else if (a === 'cal') calibrateFlow();
     else if (a === 'start') start(d.ex, false);
     else if (a === 'manual') start(d.ex, true);
     else if (a === 'again') start(d.ex, false);

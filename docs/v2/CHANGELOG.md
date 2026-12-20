@@ -18,3 +18,9 @@
 - Menú principal: botones algo más bajos para que quepan los tres botones grandes.
 - `npm run vision-eval`: evaluación sintética (ver PRUEBAS.md).
 - PENDIENTES de esta etapa: Web Worker (la inferencia corre en el hilo principal), calibración por persona en la interfaz (los umbrales existen en código), recuperación de una serie interrumpida, video real etiquetado para medir precisión.
+
+## Etapa 3 — más ejercicios y calibración
+- Saltos de tijera, flexiones y puente de glúteos con cámara (mismo contador, señal invertida para movimientos que suben el ángulo).
+- Pantalla previa por ejercicio con consejo de ubicación de la cámara; botón Calibrar en la sesión; calibración guardada por perfil y ejercicio en el dispositivo, con opción de borrarla.
+- Evaluación sintética ampliada a 5 ejercicios (ver PRUEBAS.md).
+- Web Worker: evaluado y pospuesto (ver PRUEBAS.md).

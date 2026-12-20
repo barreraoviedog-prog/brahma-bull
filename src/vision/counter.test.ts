@@ -20,7 +20,7 @@ describe('geometría', () => {
   it('frameFor produce el ángulo pedido en ambos lados', () => {
     for (const cfg of Object.values(VISION_EXERCISES)) for (const ang of [40, 90, 150]) {
       const l = frameFor(cfg, ang);
-      for (const s of [cfg.sides.l, cfg.sides.r]) expect(angleDeg(l[s[0]], l[s[1]], l[s[2]])).toBeCloseTo(ang, 3);
+      for (const s of [cfg.sides.l, cfg.sides.r]) expect(angleDeg(l[s[0]], l[s[1]], l[s[2]])).toBeCloseTo(cfg.invert ? 180 - ang : ang, 3);
     }
   });
 });
@@ -94,5 +94,23 @@ describe('encuadre', () => {
     const f = framing(lms, SENTADILLA);
     expect(f.ok).toBe(false); expect(f.missing).toEqual(['tobillo']);
     expect(framing(null, SENTADILLA).ok).toBe(false);
+  });
+});
+
+import { calibrate, loadCalibration, saveCalibration, MIN_RANGE } from './calibrate';
+describe('calibración por persona', () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it('calcula umbrales desde la pose de reposo y la de esfuerzo de la persona', () => {
+    const c = calibrate(SENTADILLA, Array(10).fill(170), Array(10).fill(80))!;
+    expect(c.top).toBe(161); expect(c.bottom).toBe(94); expect(c.partialAt).toBe(130);
+    const run = new RepCounter(c); const seq = makeSequence(c, { reps: 5 }); for (const f of seq.frames) run.push(f.t, f.lms); expect(run.autoReps).toBe(5);
+  });
+  it('rechaza una calibración con rango pequeño o pocas muestras', () => {
+    expect(calibrate(CURL, Array(10).fill(120), Array(10).fill(100))).toBeNull(); expect(calibrate(CURL, [150], [60])).toBeNull(); expect(MIN_RANGE).toBe(30);
+  });
+  it('guarda y recupera por perfil y ejercicio; un dato corrupto vuelve a los valores por defecto', () => {
+    const s = mem(); const c = calibrate(CURL, Array(8).fill(160), Array(8).fill(40))!;
+    saveCalibration(c, 'memo', s); expect(loadCalibration(CURL, 'memo', s).top).toBe(c.top); expect(loadCalibration(CURL, 'jahziel', s)).toBe(CURL);
+    s.setItem('bb.vision.cal.memo.curl', '{oops'); expect(loadCalibration(CURL, 'memo', s)).toBe(CURL);
   });
 });

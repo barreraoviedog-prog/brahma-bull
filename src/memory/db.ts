@@ -10,7 +10,7 @@ export const VisionSessionSchema = z.object({
   id: z.string().min(1),
   profile: z.string().min(1),
   date: z.string(),                       // ISO
-  exercise: z.enum(['sentadilla', 'curl']),
+  exercise: z.enum(['sentadilla', 'curl', 'saltos', 'flexiones', 'puente']),
   reps: z.number().int().min(0),          // final (auto + manual)
   autoReps: z.number().int().min(0),
   manualAdjust: z.number().int(),
