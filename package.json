@@ -22,6 +22,7 @@
     "@mediapipe/tasks-vision": "^1.5.0",
     "@supabase/supabase-js": "^2.120.1",
     "howler": "^2.2.4",
-    "motion": "^15.0.3"
+    "motion": "^15.0.3",
+    "qrcode-generator": "^2.0.4"
   }
 }

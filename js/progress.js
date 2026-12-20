@@ -1,0 +1,178 @@
+import qrcode from 'qrcode-generator';
+import { measurePhoto } from '../src/analysis/client';
+import { buildMeasurement, evolution, weekLabels } from '../src/analysis/evolution';
+import { photos } from '../src/analysis/photos';
+import { beepTick } from './audio.js';
+
+const VIEWS = [['front', 'FRONTAL'], ['side', 'LATERAL'], ['back', 'TRASERA']];
+const fmtV = (v) => (v == null ? '—' : v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const fmtP = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${v.toLocaleString('es-CL', { maximumFractionDigits: 1 })} %`);
+const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' });
+
+/** Progreso (SPEC §3.3): Nueva medición, Mi evolución. Photos stay on the device; only relative numbers are saved/synced. */
+export function makeProgress({ S, repo, render, esc, toast, today, PROFILES, silhouette, stage, afterSave, pick }) {
+  const urls = new Set();
+  const track = (u) => { urls.add(u); return u; };
+  const freeShots = () => { for (const v of VIEWS) { const u = S.meas?.shots[v[0]]?.url; if (u) { URL.revokeObjectURL(u); urls.delete(u); } } };
+  const prof = () => S.profile;
+  const list = () => repo.getMeasurements(prof().id);
+
+  const qrSvg = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); };
+  const spark = (vals) => {
+    const v = vals.filter((x) => x != null); if (v.length < 2) return '';
+    const lo = Math.min(...v); const hi = Math.max(...v); const r = hi - lo || 1;
+    const pts = vals.map((x, i) => (x == null ? null : `${(i / (vals.length - 1)) * 200},${46 - ((x - lo) / r) * 40}`)).filter(Boolean).join(' ');
+    return `<svg class="spark" viewBox="0 0 200 52"><polyline points="${pts}" fill="none" stroke="var(--num)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  };
+
+  const screens = {
+    progress() {
+      const ms = list(); const last = ms[ms.length - 1];
+      return `<div class="screen pgs">
+        <h1 class="t prog-h">PROGRESO · ${esc(prof().name)}</h1>
+        <p class="prog-p">${last ? `Última medición: <b>${esc(longDate(last.date))}</b> · ${ms.length} en total` : 'Aún no hay mediciones. Con 3 fotos semanales verás cómo cambian tus proporciones.'}</p>
+        <div class="prog-btns">
+          <button class="bigbtn primary t sm" data-f data-act="newMeas" data-autofocus>NUEVA MEDICIÓN</button>
+          <button class="bigbtn t sm" data-f data-act="evolution" ${ms.length ? '' : 'disabled'}>MI EVOLUCIÓN</button>
+          <button class="smallbtn" data-f data-act="progBack">Volver</button>
+        </div></div>`;
+    },
+    measure() {
+      const m = S.meas; const ready = VIEWS.every(([k]) => m.shots[k]?.result.verdict.ok);
+      const url = `${location.origin}${location.pathname}#medir=${prof().id}`;
+      const cards = VIEWS.map(([k, label]) => {
+        const s = m.shots[k]; const busy = m.busy === k;
+        const state = busy ? '<p class="m-state">Midiendo…</p>'
+          : !s ? '<p class="m-state">Toca para tomar la foto</p>'
+          : s.result.verdict.ok ? '<p class="m-state ok">✓ Foto lista</p>'
+          : `<p class="m-state bad">✗ ${esc(s.result.verdict.reasons.map((r) => r.msg).join(' '))}</p>`;
+        return `<button class="m-card" data-f data-act="cam" data-view="${k}" ${busy ? 'disabled' : ''} ${k === 'front' ? 'data-autofocus' : ''}>
+          <span class="m-guide">${s ? `<img src="${s.url}" alt="">` : silhouette('#888')}</span><b class="t m-name">${label}</b>${state}</button>`;
+      }).join('');
+      return `<div class="screen meas">
+        <h1 class="t prog-h">NUEVA MEDICIÓN · ${esc(prof().name)}</h1>
+        <div class="m-top"><label class="m-lab">Fecha <input id="m-date" class="limit m-in" data-f type="date" value="${esc(m.date)}"></label>
+          <label class="m-lab">Cintura con huincha (cm), opcional <input id="m-waist" class="limit m-in" data-f type="number" inputmode="decimal" min="40" max="200" step="0.5" value="${esc(m.waist)}" placeholder="—"></label>
+          <span class="m-hint">Mejora mucho la precisión.</span></div>
+        <div class="m-cards">${cards}</div>
+        <p class="m-protocol">Mismo lugar, luz y hora. Celular a la altura del ombligo, a 2,5–3 m, en vertical y apoyado. Ropa ajustada, fondo liso, cuerpo entero. Frontal y trasera con los brazos algo separados; de lado, con los brazos al frente o cruzados.</p>
+        <div class="m-qr"><div class="m-qr-img">${qrSvg(url)}</div><span>Abre esta pantalla en el celular para usar su cámara</span></div>
+        <div class="m-actions"><button class="bigbtn primary t sm" data-f data-act="analyze" ${ready ? '' : 'disabled'}>ANÁLISIS</button>
+          <button class="smallbtn" data-f data-act="measBack">Cancelar</button></div></div>`;
+    },
+    evolution() {
+      const ms = list(); const at = Math.min(S.evAt ?? ms.length - 1, ms.length - 1);
+      if (!ms.length) return screens.progress();
+      const labels = weekLabels(ms); const rows = evolution(ms, at); const cur = ms[at];
+      const chips = ms.map((m, i) => `<button class="chip ${i === at ? 'sel' : ''}" ${i === at ? 'data-autofocus' : ''} data-f data-act="selWeek" data-i="${i}">${labels[i]}</button>`).join('');
+      const cls = (r, v) => (v == null || v === 0 ? '' : (v > 0) === (r.betterWhen === 'up') ? 'good' : 'bad');
+      const trs = rows.map((r) => `<div class="ev-row"><span class="ev-l"><b>${esc(r.label)}</b><i>${esc(r.note)}</i></span>
+        <span class="ev-v">${fmtV(r.value)}</span><span class="ev-d ${cls(r, r.vsPrev)}">${fmtP(r.vsPrev)}</span><span class="ev-d ${cls(r, r.vsBase)}">${fmtP(r.vsBase)}</span>
+        ${spark(ms.map((m) => m.indices[r.key] ?? null))}</div>`).join('');
+      return `<div class="screen evo">
+        <h1 class="t prog-h">MI EVOLUCIÓN · ${esc(prof().name)}</h1>
+        <div class="ev-chips">${chips}</div>
+        <p class="ev-date">${esc(longDate(cur.date))}${cur.reliable ? '' : ' · <span class="bad">dato poco confiable (faltó una foto)</span>'}</p>
+        <div class="ev-table"><div class="ev-row ev-head"><span></span><span>Valor</span><span>vs anterior</span><span>vs S1</span><span></span></div>${trs}</div>
+        <div class="ev-cmp"><figure><img id="cmp-a" alt="" onerror="this.closest('figure').classList.add('nophoto')"><figcaption>${labels[at]}</figcaption></figure><figure><img id="cmp-b" alt="" onerror="this.closest('figure').classList.add('nophoto')"><figcaption>${labels[ms.length - 1]} · hoy</figcaption></figure></div>
+        <div class="ev-actions"><button class="smallbtn" data-f data-act="newMeas">Nueva medición</button>
+          <button class="smallbtn ${S.confirmDel ? 'danger' : ''}" data-f data-act="delMeas">${S.confirmDel ? '¿Seguro? Borra la medición y sus fotos' : 'Borrar esta medición'}</button>
+          <button class="smallbtn" data-f data-act="progress">Volver</button></div></div>`;
+    },
+    pairProgress() {
+      const col = (id) => { const ms = repo.getMeasurements(id); const l = ms[ms.length - 1]; return `<div class="pp-col" data-theme="${id}"><h2 class="t">${PROFILES[id].name}</h2>
+        <p>${l ? `Última: ${esc(longDate(l.date))} · ${ms.length} mediciones` : 'Sin mediciones'}</p>
+        <button class="smallbtn" data-f data-act="progressOf" data-id="${id}">Abrir progreso de ${PROFILES[id].name}</button></div>`; };
+      return `<div class="screen pgs"><h1 class="t prog-h">PROGRESO DE AMBOS</h1><p class="prog-p">Las mediciones son individuales: abre el progreso de cada uno.</p>
+        <div class="pp-cols">${col('memo')}${col('jahziel')}</div><div class="prog-btns"><button class="smallbtn" data-f data-act="pairBack" data-autofocus>Volver</button></div></div>`;
+    },
+  };
+
+  /* ----- camera (phone) with the guide silhouette and a 10 s timer (tripod mode) ----- */
+  let camRoot = null; let stream = null; let timer = null;
+  const closeCam = () => { clearInterval(timer); stream?.getTracks().forEach((t) => t.stop()); stream = null; camRoot?.remove(); camRoot = null; };
+  async function handleBlob(blob, view) {
+    S.meas.busy = view; render();
+    try {
+      const bitmap = await createImageBitmap(blob);
+      const result = await measurePhoto(bitmap, view);
+      const old = S.meas.shots[view]?.url; if (old) URL.revokeObjectURL(old);
+      S.meas.shots[view] = { result, blob, url: track(URL.createObjectURL(blob)) };
+    } catch (e) { toast(`No se pudo medir la foto: ${e.message}`); }
+    S.meas.busy = null; render();
+  }
+  function pickFile(view) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (view) inp.setAttribute('capture', 'environment');
+    inp.onchange = () => { const f = inp.files?.[0]; if (f) handleBlob(f, S.camView); };
+    inp.click();
+  }
+  async function openCam(view) {
+    S.camView = view;
+    if (!navigator.mediaDevices?.getUserMedia) { pickFile(true); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch { toast('No se pudo abrir la cámara. Elige una foto de la galería.'); pickFile(false); return; }
+    camRoot = document.createElement('div'); camRoot.id = 'cam-root'; camRoot.dataset.theme = prof().theme; // full viewport (portrait phone), outside the 16:9 stage
+    camRoot.innerHTML = `<video autoplay playsinline muted></video><div class="cam-guide">${silhouette('rgba(255,255,255,.7)')}</div><div id="cam-count" class="t"></div>
+      <div class="cam-bar"><button class="bigbtn primary t sm" data-f data-cam="go">INICIAR · 10 s</button><button class="smallbtn" data-f data-cam="file">Galería</button><button class="smallbtn" data-f data-cam="close">Cancelar</button></div>`;
+    document.body.appendChild(camRoot);
+    const video = camRoot.querySelector('video'); video.srcObject = stream;
+    camRoot.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-cam]')?.dataset.cam; if (!a) return;
+      if (a === 'close') closeCam();
+      else if (a === 'file') { closeCam(); pickFile(false); }
+      else if (a === 'go') {
+        let n = 10; const cnt = camRoot.querySelector('#cam-count'); cnt.textContent = n;
+        timer = setInterval(() => {
+          n--; if (n > 0) { cnt.textContent = n; beepTick(); return; }
+          clearInterval(timer); const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+          c.getContext('2d').drawImage(video, 0, 0); closeCam();
+          c.toBlob((b) => b && handleBlob(b, S.camView), 'image/jpeg', 0.92);
+        }, 1000);
+      }
+    });
+    camRoot.querySelector('[data-cam="go"]').focus();
+  }
+
+  const actions = {
+    progress() { S.confirmDel = false; S.screen = 'progress'; render(); },
+    progressOf(d) { pick(d.id); S.screen = 'progress'; render(); },
+    progBack() { S.screen = 'home'; render(); },
+    newMeas() { freeShots(); S.meas = { date: today(), waist: '', shots: {}, busy: null }; S.screen = 'measure'; render(); },
+    measBack() { closeCam(); freeShots(); S.meas = null; S.screen = 'progress'; render(); },
+    cam(d) { if (S.meas.busy) return; openCam(d.view); },
+    async analyze() {
+      const m = S.meas; if (!VIEWS.every(([k]) => m.shots[k]?.result.verdict.ok)) return;
+      const id = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
+      const waist = parseFloat(String(m.waist).replace(',', '.'));
+      const heightCm = repo.getProfile(prof().id)?.heightCm;
+      const meas = buildMeasurement({ id, profile: prof().id, date: m.date || today(), front: m.shots.front.result, side: m.shots.side.result, back: m.shots.back.result, waistCm: waist >= 40 && waist <= 200 ? waist : undefined, heightCm });
+      repo.saveMeasurement(meas);
+      try { for (const [k] of VIEWS) await photos.put(id, k, m.shots[k].blob); } catch { toast('No se pudieron guardar las fotos en este dispositivo; las medidas sí.'); }
+      freeShots(); S.meas = null; S.evAt = list().findIndex((x) => x.id === id); S.screen = 'evolution'; render(); afterSave?.();
+    },
+    evolution() { S.confirmDel = false; S.evAt = list().length - 1; S.screen = 'evolution'; render(); },
+    selWeek(d) { S.evAt = Number(d.i); S.confirmDel = false; render(); },
+    async delMeas() {
+      const ms = list(); const cur = ms[Math.min(S.evAt ?? ms.length - 1, ms.length - 1)]; if (!cur) return;
+      if (!S.confirmDel) { S.confirmDel = true; render(); return; }
+      S.confirmDel = false; repo.deleteMeasurement(cur.id); await photos.removeMeasurement(cur.id).catch(() => {});
+      S.evAt = undefined; S.screen = list().length ? 'evolution' : 'progress'; render(); afterSave?.();
+    },
+  };
+  const onInput = (e) => {
+    if (!S.meas) return;
+    if (e.target.id === 'm-date') S.meas.date = e.target.value;
+    else if (e.target.id === 'm-waist') S.meas.waist = e.target.value;
+  };
+  /** After each render: fill the side-by-side photos from this device (never from the network). */
+  async function afterRender() {
+    if (S.screen !== 'evolution') return;
+    const ms = list(); const at = Math.min(S.evAt ?? ms.length - 1, ms.length - 1);
+    for (const [elId, m] of [['cmp-a', ms[at]], ['cmp-b', ms[ms.length - 1]]]) {
+      const el = stage.querySelector(`#${elId}`); if (!el || !m) continue;
+      const b = await photos.get(m.id, 'front').catch(() => null);
+      if (b) el.src = track(URL.createObjectURL(b)); else el.closest('figure')?.classList.add('nophoto');
+    }
+  }
+  return { screens, actions, onInput, afterRender };
+}

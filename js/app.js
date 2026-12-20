@@ -14,6 +14,7 @@ import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
 import { createAccount } from '../src/cloud/account';
 import { measurePhoto } from '../src/analysis/client';
+import { makeProgress } from './progress.js';
 import { readCloudConfig } from '../src/cloud/config';
 import { todayISO } from '../src/engine/calendar';
 import { coupleDay } from '../src/engine/couple';
@@ -126,8 +127,14 @@ async function runSync() {
   } finally { S.sync.busy = false; }
 }
 
+/* ---------- progress (fase 5) ---------- */
+const prog = makeProgress({ S, repo, render: () => render(), esc, toast: (m) => toast(m), today, PROFILES, silhouette, stage,
+  afterSave: () => { void account.syncNow(); },
+  pick: (id) => { S.last = id; S.profile = PROFILES[id]; S.today = todayPlan(repo, id, today()); } });
+
 /* ---------- screens ---------- */
 const screens = {
+  ...prog.screens,
   select() {
     return `<div class="screen select">
       <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL">
@@ -500,6 +507,7 @@ function render() {
   el?.focus({ preventScroll: true });
   if (S.screen === 'session') paintClock();
   if (S.screen === 'pairSession') paintClockPair();
+  void prog.afterRender();
 }
 
 function toast(msg) {
@@ -669,6 +677,7 @@ function onbActions() {
 
 /* ---------- actions ---------- */
 const actions = {
+  ...prog.actions,
   pick(d) {
     S.last = d.id; S.profile = PROFILES[d.id];
     startMusic(d.id);
@@ -686,7 +695,6 @@ const actions = {
   accSync() { account.syncNow(); },
   accOut() { account.signOut(); },
   switch() { S.profile = null; S.screen = 'select'; render(); },
-  progress() { toast('PROGRESO (fotos y medición) llega en la fase 5'); },
   plan() { S.screen = 'plan'; render(); },
   start() { startSession(); },
   pause() { setPaused(true); },
@@ -704,7 +712,8 @@ const actions = {
     S.pt = { m, j, couple: coupleDay(m.day, j.day, lvls()) };
     S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); startMusic('pair');
   },
-  pairProgress() { toast('PROGRESO DE AMBOS llega en la fase 5 (medición con fotos)'); },
+  pairProgress() { S.screen = 'pairProgress'; render(); },
+  pairBack() { S.screen = 'pairHome'; render(); },
   pairPlan() { if (!S.pt.couple.ok) { toast(restMsg()); return; } S.screen = 'pairPlan'; render(); },
   startPair() { startPair(); },
   pairFinish() { S.pt = { ...S.pt, m: todayPlan(repo, 'memo', today()), j: todayPlan(repo, 'jahziel', today()) }; S.pt.couple = coupleDay(S.pt.m.day, S.pt.j.day, lvls()); S.screen = 'pairHome'; render(); },
@@ -719,6 +728,10 @@ stage.addEventListener('click', (e) => {
 
 function back() {
   if (S.screen === 'settings') actions.settingsBack();
+  else if (S.screen === 'progress') actions.progBack();
+  else if (S.screen === 'measure') actions.measBack();
+  else if (S.screen === 'evolution') actions.progress();
+  else if (S.screen === 'pairProgress') actions.pairBack();
   else if (S.screen === 'onb') actions.onbBack();
   else if (S.screen === 'home') actions.switch();
   else if (S.screen === 'plan') { S.screen = 'home'; render(); }
@@ -728,7 +741,7 @@ function back() {
   else if (S.screen === 'pairDone') actions.pairFinish();
 }
 
-stage.addEventListener('input', (e) => { if (e.target.id === 'lim' && S.onb) S.onb.draft.limitations = e.target.value; });
+stage.addEventListener('input', (e) => { if (e.target.id === 'lim' && S.onb) S.onb.draft.limitations = e.target.value; prog.onInput(e); });
 window.addEventListener('keydown', (e) => {
   unlock();
   if (e.target?.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); return; } // typing: arrows/keys belong to the field
@@ -770,8 +783,14 @@ addEventListener('resize', fit);
 fit();
 mountMusicPlayer(musicRoot);
 void account.init();
-fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); });
+fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); openFromHash(); });
 render();
+
+/* Phone link from the TV's QR: #medir=memo opens that profile's new-measurement screen. */
+function openFromHash() {
+  const id = location.hash.match(/medir=(memo|jahziel)/)?.[1]; if (!id) return;
+  actions.pick({ id }); if (S.screen === 'home') { actions.progress(); actions.newMeas(); }
+}
 
 // Handy for tests / debugging
 window.__bb = { S, actions, render, P, music: { cache }, measurePhoto };

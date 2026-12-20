@@ -39,3 +39,15 @@ Opcional: sin estas variables la app funciona igual, solo en el dispositivo.
 4. Vuelve a construir (`npm run build`) y despliega. En **Ajustes → Cuenta y respaldo** escribe tu correo, abre el enlace que llega y la app respalda sola al terminar cada sesión.
 
 Cómo funciona: cada hogar (cuenta) ve solo sus filas (RLS, probado en `src/cloud/rls.test.ts` con Postgres en WASM). Perfil y programa: gana la edición más reciente. Registros: unión por id, sin duplicar. Si no hay internet, todo queda en el dispositivo y se sube después. El bucket `body-photos` queda privado (URLs firmadas de 5 min) para la fase 5.
+
+## Fase 5 · Progreso y medición corporal
+
+**PROGRESO → NUEVA MEDICIÓN**: 3 fotos (frontal, lateral, trasera) con cámara del celular, silueta guía y temporizador de 10 s (modo trípode), o desde la galería. En el TV aparece un QR que abre esa misma pantalla en el celular (`#medir=memo` / `#medir=jahziel`). La cámara necesita HTTPS.
+
+- La medición corre en tu dispositivo (MediaPipe en un Web Worker). El modelo y el wasm van dentro de la app (`public/models`, `public/mediapipe`, ~23 MB), así que funciona sin internet.
+- Cada foto se valida al tomarla (una persona, cuerpo entero visible, sin recortes, postura derecha). Si falla, la tarjeta explica qué corregir.
+- Solo se guardan **números relativos** (fracciones de la altura del cuerpo). Nunca % de grasa, peso ni diagnósticos; sin dato se muestra "—".
+- **Las fotos quedan solo en este dispositivo** (IndexedDB). Al respaldar en Supabase se suben únicamente las métricas (`0003_measurements.sql`). Borrar una medición borra sus fotos locales y la fila en la nube. La subida opcional de fotos al bucket privado `body-photos` llega con la fase 6.
+- **MI EVOLUCIÓN**: S1, S2… por semana, variación % contra la semana anterior y contra S1, gráfico por índice y comparación lado a lado de la foto frontal.
+
+Pendiente [FALTA]: las maquetas `10-progreso`, `11-analizando` y `12-resultado` no están en el repo; la pantalla sigue la descripción del SPEC §3.3. "Analizando…" por etapas y el informe con Claude son de la fase 6.
