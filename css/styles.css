@@ -231,3 +231,36 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pd-stats .stat { height: 150px; padding-top: 12px; } .pd-stats .stat .k { font-size: 40px; } .pd-stats .stat .v { font-size: 66px; margin-top: 2px; }
 .pd-btn { position: absolute; left: 560px; top: 930px; width: 800px; height: 118px; border-radius: 34px; background: #fff; color: #0B0B0B; font-size: 72px; display: flex; align-items: center; justify-content: center; gap: 24px; }
 .pd-btn svg { width: 64px; height: 64px; fill: currentColor; }
+
+/* ---- Music player (root-mounted; top-bar pill in profile colours) ---- */
+.mini-slot { margin-left: auto; width: 540px; height: 92px; }
+#music-root { position: absolute; right: 50px; top: 49px; width: 640px; height: 92px; z-index: 20; }
+#music-root[data-screen="select"], #music-root[data-screen="home"], #music-root[data-screen="plan"], #music-root[data-screen="done"],
+#music-root[data-screen="pairHome"], #music-root[data-screen="pairPlan"], #music-root[data-screen="pairDone"], #music-root[data-screen="settings"] { top: auto; bottom: 36px; right: 50px; }
+#music-root[data-screen="select"] { right: auto; left: 50%; transform: translateX(-50%); }
+.mp { height: 92px; border-radius: 46px; border: 3px solid var(--edge-a); background: rgba(11,11,11,.88); display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; }
+.mp-ico { width: 62px; height: 62px; border-radius: 12px; border: 2px solid var(--edge-a); display: grid; place-items: center; color: var(--num); flex: none; }
+.mp-ico svg { width: 36px; height: 36px; }
+.mp-txt { flex: 1; min-width: 0; line-height: 1.05; }
+.mp-title { display: block; color: var(--num); font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-sub { display: block; font-size: 20px; color: #bbb; }
+.mp-bar { height: 8px; margin-top: 6px; background: #333; border-radius: 4px; cursor: pointer; }
+.mp-bar i { display: block; height: 100%; width: 0; background: var(--num); border-radius: 4px; }
+.mp-b { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #777; flex: none; }
+.mp-b svg { width: 26px; height: 26px; fill: currentColor; }
+.mp-b.main { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+.mp-b.sh { opacity: .45; } .mp-b.sh.on { opacity: 1; color: var(--num); border-color: var(--num); }
+.mp-vol { width: 84px; accent-color: var(--num); flex: none; }
+#music-root.empty .mp-b, #music-root.empty .mp-vol { opacity: .35; pointer-events: none; }
+.set-btn { position: absolute; right: 50px; top: 50px; font-size: 34px; padding: 14px 26px; border: 3px solid #666; border-radius: 40px; }
+.settings .set-h { position: absolute; left: 230px; top: 62px; font-size: 80px; color: var(--hdr); }
+.set-card { position: absolute; left: 60px; top: 220px; width: 1100px; display: flex; flex-direction: column; gap: 26px; align-items: flex-start; }
+.set-p { font-size: 34px; line-height: 1.25; color: #ddd; } .set-p b { color: var(--num); }
+.set-warn { font-size: 30px; color: #ffb4b4; background: #3a0d0d; padding: 10px 20px; border-radius: 14px; }
+.set-status { font-size: 40px; color: var(--num); min-height: 50px; }
+.set-lib { font-size: 30px; color: #aaa; }
+.set-card button[disabled] { opacity: .5; }
+
+#music-root[data-screen="session"], #music-root[data-screen="pairSession"] { width: 540px; }
+#music-root[data-screen="session"] .mp-vol, #music-root[data-screen="pairSession"] .mp-vol { display: none; }
+.mp-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

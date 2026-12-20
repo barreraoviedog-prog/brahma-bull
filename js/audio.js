@@ -1,5 +1,7 @@
 // Short beeps (Web Audio) and Screen Wake Lock. Both need a user gesture first; we resume on the first click/key.
 
+import { duckFor } from '../src/music/player';
+
 let ctx = null;
 export function unlock() {
   try {
@@ -10,6 +12,7 @@ export function unlock() {
 
 export function beep(freq = 880, ms = 120, vol = 0.12) {
   if (!ctx || ctx.state !== 'running') return;
+  duckFor(ms + 250); // music to 30 % while the beep plays, then back
   try {
     const o = ctx.createOscillator();
     const g = ctx.createGain();

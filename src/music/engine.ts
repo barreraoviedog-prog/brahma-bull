@@ -20,6 +20,7 @@ export interface PlayerEngine {
   play(): void; pause(): void; next(): void; prev(): void;
   toggleShuffle(): void; setVolume(v: number): void; seek(sec: number): void;
   duck(on: boolean): void;
+  save(): void;
   snapshot(): PlayerSnapshot;
   onChange(cb: (s: PlayerSnapshot) => void): () => void;
 }
@@ -127,6 +128,7 @@ export function createEngine(d: EngineDeps): PlayerEngine {
     setVolume(v) { volume = Math.min(1, Math.max(0, v)); cur?.volume(eff()); emit(); },
     seek(sec) { cur?.seek(sec); emit(); },
     duck(on) { ducked = on; if (!fading) cur?.volume(eff()); },
+    save: persist,
     snapshot,
     onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
   };

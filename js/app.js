@@ -6,9 +6,15 @@ import {
 } from './session.js';
 import { focusables, move, KEYS, isBack } from './nav.js';
 import { unlock, beepTick, beepGo, keepAwake } from './audio.js';
+import { startMusic, mountMusicPlayer, cache } from '../src/music/player';
+import { syncMusic, TokenExpiredError } from '../src/music/sync';
+import { requestAccessToken, createDriveClient } from '../src/music/drive';
+import { readMusicConfig } from '../src/music/config';
 
 const stage = document.getElementById('stage');
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
+const musicRoot = document.createElement('div');
+musicRoot.id = 'music-root';
 const S = { screen: 'select', profile: null, sess: null, items: null, result: null, lastSec: null };
 
 /* ---------- helpers ---------- */
@@ -66,6 +72,39 @@ function planModel() {
   return { steps, items, per, total };
 }
 
+/* ---------- music sync (Ajustes) ---------- */
+S.sync = { busy: false, text: '', lib: [], used: 0 };
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+const syncText = () => S.sync.text;
+const libText = () => {
+  const l = S.sync.lib;
+  const by = (p) => l.filter((e) => e.profile === p).length;
+  return `En este dispositivo: MEMO ${by('memo')} · JAHZIEL ${by('jahziel')} canciones · ${mb(S.sync.used)} usados`;
+};
+async function refreshLib() {
+  try { S.sync.lib = await cache.list(); S.sync.used = await cache.usedBytes(); } catch { /* no storage */ }
+  const el = stage.querySelector('#sync-lib'); if (el) el.textContent = libText();
+}
+function setSyncText(t) { S.sync.text = t; const el = stage.querySelector('#sync-status'); if (el) el.textContent = t; }
+async function runSync() {
+  if (S.sync.busy) return;
+  const { config, missing } = readMusicConfig();
+  if (!config) { setSyncText(`Falta configurar ${missing.join(', ')}`); return; }
+  S.sync.busy = true; setSyncText('Conectando con Google…');
+  try {
+    const token = await requestAccessToken(config.clientId); // memory only, never stored
+    const res = await syncMusic(createDriveClient(token), cache, config.folders, (p) => {
+      setSyncText(p.total ? `${p.done} de ${p.total} canciones · ${mb(p.usedBytes)}` : 'Revisando carpetas…');
+    });
+    await refreshLib();
+    const bad = res.failed.length ? ` · ${res.failed.length} con error` : '';
+    setSyncText(`Listo: ${res.downloaded} descargadas, ${res.removed} eliminadas${bad}`);
+  } catch (e) {
+    await refreshLib();
+    setSyncText(e instanceof TokenExpiredError ? 'La sesión de Google expiró. Vuelve a tocar SINCRONIZAR MÚSICA.' : `No se pudo sincronizar: ${e.message}`);
+  } finally { S.sync.busy = false; }
+}
+
 /* ---------- screens ---------- */
 const screens = {
   select() {
@@ -76,7 +115,25 @@ const screens = {
         <div class="strips"><img src="${PROFILES.memo.card}" alt=""><img src="${PROFILES.jahziel.card}" alt=""></div>
         <div class="lbl t">PAREJA<small>MEMO &amp; JAHZIEL</small></div></div></button>
       <button class="pcard jahziel" data-f data-act="pick" data-id="jahziel" ${autoIf(S.last === 'jahziel')} aria-label="JAHZIEL"><img src="${PROFILES.jahziel.card}" alt="JAHZIEL"></button>
+      <button class="smallbtn set-btn" data-f data-act="settings">♪ AJUSTES · MÚSICA</button>
     </div>`;
+  },
+
+  settings() {
+    const { missing } = readMusicConfig();
+    const y = S.sync;
+    return `<div class="screen settings">
+      <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL" style="left:60px;top:40px;height:110px">
+      <h1 class="t set-h">AJUSTES · MÚSICA</h1>
+      <div class="set-card">
+        <p class="set-p">Tus MP3 se descargan de Google Drive a este dispositivo (solo lectura) y se reproducen sin internet.
+          Tema de entrada: el archivo que empieza por <b>tema-entrada</b>. El resto es la playlist.</p>
+        ${missing.length ? `<p class="set-warn">Falta configurar: ${missing.join(', ')} (archivo .env.local)</p>` : ''}
+        <button class="bigbtn primary t" data-f data-act="sync" data-autofocus ${y.busy ? 'disabled' : ''}>SINCRONIZAR MÚSICA</button>
+        <p id="sync-status" class="set-status">${esc(syncText())}</p>
+        <div id="sync-lib" class="set-lib">${esc(libText())}</div>
+        <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
+      </div></div>`;
   },
 
   home() {
@@ -126,7 +183,7 @@ const screens = {
       <div class="focus t">${esc(planOf().focus)}</div>
       <div class="prog"><div class="bar"><i id="pbar" style="width:${progress(st) * 100}%"></i></div>
         <div class="lbl t">Ejercicio ${step.itemIndex + 1} de ${S.items.length}</div></div>
-      <div class="mini"><img src="${p.bull}" alt=""><div class="mtxt"><b>♪ MÚSICA</b>[FALTA: ID]</div><span class="pp">❚❚</span></div></div>`;
+      <div class="mini-slot"></div></div>`;
     const buttons = (mainLabel) => `<div class="btns">
       <button class="btn t" data-act="prev">${ICON.prev}ANTERIOR</button>
       <button class="btn main t" data-act="pause">${ICON.pause}${mainLabel}</button>
@@ -218,7 +275,7 @@ const screens = {
     const topbar = `<div class="topbar p"><div class="logos"><img src="${PROFILES.memo.bull}" alt=""><img src="${PROFILES.jahziel.bull}" alt=""></div><div class="sep"></div>
       <div class="focus t">BLOQUE ${pi + 1} DE ${S.pairs.length}</div>
       <div class="prog"><div class="bar"><i id="pbar" style="width:${P.progress(st) * 100}%"></i></div><div class="lbl t">${esc(pair.label)}</div></div>
-      <div class="mini"><img src="${PROFILES.memo.bull}" alt=""><div class="mtxt"><b>♪ MÚSICA</b>[FALTA: ID]</div><span class="pp">❚❚</span></div></div>`;
+      <div class="mini-slot"></div></div>`;
     const half = (l) => {
       const L = lanes[l]; const who = LANES[l]; const ex = CATALOG[L.exerciseId];
       const other = PROFILES[LANES[1 - l]].name;
@@ -362,6 +419,8 @@ function paintClockPair() {
 function render() {
   stage.dataset.theme = S.profile?.theme ?? 'none';
   stage.innerHTML = screens[S.screen]();
+  stage.appendChild(musicRoot); // root-mounted: survives every screen change
+  musicRoot.dataset.screen = S.screen;
   const el = stage.querySelector('[data-autofocus]') ?? focusables(stage)[0];
   el?.focus({ preventScroll: true });
   if (S.screen === 'session') paintClock();
@@ -480,7 +539,10 @@ setInterval(() => {
 
 /* ---------- actions ---------- */
 const actions = {
-  pick(d) { S.profile = PROFILES[d.id]; S.last = d.id; S.screen = 'home'; render(); }, // F1: its theme song starts here
+  pick(d) { S.profile = PROFILES[d.id]; S.last = d.id; S.screen = 'home'; render(); startMusic(d.id); },
+  settings() { S.screen = 'settings'; render(); refreshLib(); },
+  settingsBack() { S.screen = 'select'; render(); },
+  sync() { runSync(); },
   switch() { S.profile = null; S.screen = 'select'; render(); },
   progress() { toast('PROGRESO (fotos y medición) llega en la fase 5'); },
   plan() { S.screen = 'plan'; render(); },
@@ -493,7 +555,7 @@ const actions = {
   listo() { apply(listo); },
   plus() { if (S.screen === 'pairSession') applyPair(P.addRest); else apply(addRest); },
   finish() { S.screen = 'home'; render(); },
-  pickPair() { S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); },
+  pickPair() { S.profile = PAIR; S.last = 'pair'; S.screen = 'pairHome'; render(); startMusic('pair'); },
   pairProgress() { toast('PROGRESO DE AMBOS llega en la fase 5 (medición con fotos)'); },
   pairPlan() { S.screen = 'pairPlan'; render(); },
   startPair() { startPair(); },
@@ -508,7 +570,8 @@ stage.addEventListener('click', (e) => {
 });
 
 function back() {
-  if (S.screen === 'home') actions.switch();
+  if (S.screen === 'settings') actions.settingsBack();
+  else if (S.screen === 'home') actions.switch();
   else if (S.screen === 'plan') { S.screen = 'home'; render(); }
   else if (S.screen === 'done') actions.finish();
   else if (S.screen === 'pairHome') actions.switch();
@@ -554,7 +617,10 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+mountMusicPlayer(musicRoot);
 render();
 
 // Handy for tests / debugging
-window.__bb = { S, actions, render, P };
+window.__bb = { S, actions, render, P, music: { cache } };
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('sw.js').catch(() => {});
