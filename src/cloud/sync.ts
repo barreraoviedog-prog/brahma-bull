@@ -1,4 +1,4 @@
-import type { Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Analysis, Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 import type { Repo } from '../store/repo';
 
 /** The cloud, as the app sees it. Models in, models out; the Supabase adapter does the row mapping. */
@@ -11,6 +11,8 @@ export interface Remote {
   /** Idempotent: re-sending a log with the same id never duplicates it. */
   pushLogs(logs: SessionLog[]): Promise<void>;
   pullMeasurements(): Promise<Measurement[]>;
+  /** Reports are written by the Edge Function; devices only read them. */
+  pullAnalyses(): Promise<Analysis[]>;
   pushMeasurements(ms: Measurement[]): Promise<void>;
   deleteMeasurements(ids: string[]): Promise<void>;
 }
@@ -25,7 +27,7 @@ const stamp = (x?: { updatedAt?: string }) => x?.updatedAt ?? '';
  * Everything is read from the cloud first, so a failed pull leaves the device untouched.
  */
 export async function syncAll(repo: Repo, remote: Remote): Promise<SyncSummary> {
-  const [rProfiles, rPrograms, rLogs, rMeas] = await Promise.all([remote.pullProfiles(), remote.pullPrograms(), remote.pullLogs(), remote.pullMeasurements()]);
+  const [rProfiles, rPrograms, rLogs, rMeas, rAn] = await Promise.all([remote.pullProfiles(), remote.pullPrograms(), remote.pullLogs(), remote.pullMeasurements(), remote.pullAnalyses()]);
   const out: SyncSummary = { pulled: { profiles: 0, programs: 0, logs: 0, measurements: 0 }, pushed: { profiles: 0, programs: 0, logs: 0, measurements: 0 } };
 
   for (const id of IDS) {
@@ -52,6 +54,7 @@ export async function syncAll(repo: Repo, remote: Remote): Promise<SyncSummary> 
   out.pulled.measurements = repo.mergeMeasurements(rMeas.filter((m) => !del.includes(m.id)));
   const mine = [...repo.getMeasurements('memo'), ...repo.getMeasurements('jahziel')];
   const upM = mine.filter((m) => { const c = cloudM.get(m.id); return !c || stamp(m) > stamp(c); });
+  repo.mergeAnalyses(rAn.filter((a) => !del.includes(a.measurementId)));
   if (upM.length) { await remote.pushMeasurements(upM); out.pushed.measurements = upM.length; }
   return out;
 }

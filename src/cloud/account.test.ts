@@ -4,7 +4,7 @@ import { createLocalRepo } from '../store/repo';
 import type { Remote } from './sync';
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
-const emptyRemote = (over: Partial<Remote> = {}): Remote => ({ pullProfiles: async () => [], pullPrograms: async () => [], pullLogs: async () => [], pushProfile: async () => {}, pushProgram: async () => {}, pushLogs: async () => {}, pullMeasurements: async () => [], pushMeasurements: async () => {}, deleteMeasurements: async () => {}, ...over });
+const emptyRemote = (over: Partial<Remote> = {}): Remote => ({ pullProfiles: async () => [], pullPrograms: async () => [], pullLogs: async () => [], pushProfile: async () => {}, pushProgram: async () => {}, pushLogs: async () => {}, pullMeasurements: async () => [], pullAnalyses: async () => [], pushMeasurements: async () => {}, deleteMeasurements: async () => {}, ...over });
 function fakeClient(session: unknown = null) {
   let cb: (e: string, s: unknown) => void = () => {};
   return {
@@ -14,6 +14,7 @@ function fakeClient(session: unknown = null) {
       signInWithOtp: vi.fn(async () => ({ error: null })),
       signOut: vi.fn(async () => ({ error: null })),
     },
+    functions: { invoke: vi.fn(async (..._a: unknown[]): Promise<{ data: any; error: any }> => ({ data: { ok: true, report: { resumen: 'ok', zonas: [], observaciones_postura: [], enfasis_sugerido: {}, advertencias: [] } }, error: null as unknown })) },
     fire: (s: unknown) => cb('SIGNED_IN', s),
   };
 }
@@ -64,5 +65,20 @@ describe('account', () => {
     const a = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => fakeClient({ user: {} }) as never, makeRemote: () => emptyRemote({ pullLogs: async () => { n++; await gate; return []; } }) });
     const first = a.init(); await vi.waitFor(() => expect(n).toBe(1));
     await a.syncNow(); expect(n).toBe(1); release(); await first;
+  });
+  it('analyze: exige sesión; con sesión invoca la función con perfil, medición y petición', async () => {
+    const req = { profile: {}, current: {}, history: [], images: { front: 'a', side: 'b', back: 'c' } } as never;
+    const out = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => fakeClient(null) as never, makeRemote: () => emptyRemote() }); await out.init();
+    expect(await out.analyze('memo', 'm1', req)).toMatchObject({ ok: false, code: 'auth' });
+    const c = fakeClient({ user: {} }); const a = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => c as never, makeRemote: () => emptyRemote() }); await a.init();
+    const r = await a.analyze('memo', 'm1', req); expect(r.ok).toBe(true);
+    expect(c.functions.invoke).toHaveBeenCalledWith('analyze-body', { body: { profile: 'memo', measurementId: 'm1', request: req } });
+  });
+  it('analyze: errores de la función llegan como mensaje legible, sin lanzar', async () => {
+    const c = fakeClient({ user: {} }); const a = createAccount({ repo: createLocalRepo(mem()), cfg, makeClient: () => c as never, makeRemote: () => emptyRemote() }); await a.init();
+    c.functions.invoke.mockResolvedValueOnce({ data: null, error: { context: new Response(JSON.stringify({ message: 'La foto front es demasiado grande' }), { status: 400 }) } });
+    expect(await a.analyze('memo', 'm1', {} as never)).toMatchObject({ ok: false, message: 'La foto front es demasiado grande' });
+    c.functions.invoke.mockResolvedValueOnce({ data: { ok: false, code: 'invalid_report', message: 'x' }, error: null });
+    expect(await a.analyze('memo', 'm1', {} as never)).toMatchObject({ ok: false, code: 'invalid_report' });
   });
 });

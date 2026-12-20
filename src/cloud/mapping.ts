@@ -1,4 +1,4 @@
-import type { Measurement, Equipment, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Analysis, Measurement, Equipment, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 
 /** Row shapes follow supabase/migrations/0001_init.sql. household_id and ids are filled by the database. */
 export interface ProfileRow { slug: ProfileId; name: string; theme: ProfileId; goal: string; emphasis: ProfileData['emphasis']; height_cm: number | null; level: ProfileData['level']; limitations_text: string | null; onboarded_at: string; updated_at: string }
@@ -39,3 +39,6 @@ export function rowToMeasurement(id: ProfileId, r: MeasurementRow): Measurement 
   if (r.height_cm != null) m.heightCm = r.height_cm;
   return m;
 }
+
+export interface AnalysisRow { measurement_client_id: string; report: Analysis['report']; created_at: string }
+export const rowToAnalysis = (id: ProfileId, r: AnalysisRow): Analysis => ({ measurementId: r.measurement_client_id, profile: id, report: r.report, createdAt: r.created_at });

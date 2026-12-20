@@ -3,6 +3,9 @@ import type { Repo } from '../store/repo';
 import type { CloudConfig } from './config';
 import { createCloudClient, createSupabaseRemote, sendMagicLink } from './supabase';
 import { syncAll, type Remote } from './sync';
+import type { AnalyzeRequest } from '../analysis/handler-core';
+import type { AiResult } from '../analysis/flow';
+import type { ProfileId } from '../engine/types';
 
 export interface AccountState { configured: boolean; signedIn: boolean; busy: boolean; text: string }
 export interface AccountDeps {
@@ -57,5 +60,17 @@ export function createAccount(d: AccountDeps) {
     set({ signedIn: false, text: 'Sesión cerrada. Tus datos siguen en este dispositivo.' });
   }
 
-  return { state, init, syncNow, sendLink, signOut };
+  /** Calls the `analyze-body` Edge Function. Photos go in the body and are not stored; only the report is saved. */
+  async function analyze(profile: ProfileId, measurementId: string, request: AnalyzeRequest): Promise<AiResult> {
+    if (!client || !state.signedIn) return { ok: false, code: 'auth', message: 'Para generar el informe, inicia sesión en Ajustes → Cuenta y respaldo.' };
+    const { data, error } = await client.functions.invoke('analyze-body', { body: { profile, measurementId, request } });
+    if (error) {
+      let message = 'No se pudo generar el informe ahora.';
+      try { const j = await (error as { context?: Response }).context?.json(); if (j?.message) message = j.message; } catch { /* keep generic */ }
+      return { ok: false, code: 'function_error', message };
+    }
+    return data?.ok ? { ok: true, report: data.report } : { ok: false, code: data?.code ?? 'function_error', message: data?.message ?? 'No se pudo generar el informe ahora.' };
+  }
+
+  return { state, init, syncNow, sendLink, signOut, analyze };
 }

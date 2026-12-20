@@ -23,6 +23,7 @@ function fakeRemote(init: { profiles?: ProfileData[]; programs?: Program[]; logs
     pushProfile: async (p) => { calls.push(`profile:${p.id}`); profiles.set(p.id, p); },
     pushProgram: async (p) => { calls.push(`program:${p.profile}`); programs.set(p.profile, p); },
     pullMeasurements: async () => [...meas.values()],
+    pullAnalyses: async () => [],
     pushMeasurements: async (ms) => { calls.push(`meas:${ms.length}`); ms.forEach((m) => meas.set(m.id, m)); },
     deleteMeasurements: async (ids) => { calls.push(`del:${ids.length}`); ids.forEach((i) => meas.delete(i)); },
     pushLogs: async (ls) => { calls.push(`logs:${ls.length}`); ls.forEach((l) => logs.set(l.id!, l)); },
@@ -101,5 +102,16 @@ describe('syncAll', () => {
     const r = createLocalRepo(mem()); r.saveMeasurement({ id: 'z', profile: 'memo', date: '2026-12-21', front: null, side: null, back: null, reliable: false, indices: {} }); r.deleteMeasurement('z');
     const f = fakeRemote(); f.remote.deleteMeasurements = async () => { throw new Error('caída'); };
     await expect(syncAll(r, f.remote)).rejects.toThrow('caída'); expect(r.pendingMeasurementDeletes()).toEqual(['z']);
+  });
+});
+
+describe('syncAll · informes', () => {
+  it('baja los informes de la nube (los escribe la Edge Function) y no resucita los de una medición borrada aquí', async () => {
+    const rep = { resumen: 'ok', zonas: [], observaciones_postura: [], enfasis_sugerido: {}, advertencias: [] };
+    const an = (id: string) => ({ measurementId: id, profile: 'memo' as const, report: rep, createdAt: '2026-12-21T00:00:00Z' });
+    const r = createLocalRepo(mem()); const f = fakeRemote(); f.remote.pullAnalyses = async () => [an('a'), an('b')];
+    r.saveMeasurement({ id: 'b', profile: 'memo', date: '2026-12-21', front: null, side: null, back: null, reliable: false, indices: {} }); r.deleteMeasurement('b');
+    await syncAll(r, f.remote);
+    expect(r.getAnalysis('a')).not.toBeNull(); expect(r.getAnalysis('b')).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { CloudConfig } from './config';
 import type { Remote } from './sync';
-import { measurementToRow, rowToMeasurement, logToRow, profileToRows, programToRow, rowToLog, rowsToProfile, rowToProgram } from './mapping';
+import { rowToAnalysis, measurementToRow, rowToMeasurement, logToRow, profileToRows, programToRow, rowToLog, rowsToProfile, rowToProgram } from './mapping';
 import type { ProfileId } from '../engine/types';
 
 export function createCloudClient(cfg: CloudConfig): SupabaseClient {
@@ -87,7 +87,13 @@ export function createSupabaseRemote(c: SupabaseClient): Remote {
       if (rows.some((r) => !r.profile_id)) throw new Error('Hay mediciones de un perfil que aún no está en la nube');
       const { error } = await c.from('measurements').upsert(rows, { onConflict: 'profile_id,client_id' }); fail('Mediciones', error);
     },
+    async pullAnalyses() {
+      const ids = await profileIds(); const slugOf = new Map([...ids].map(([s, i]) => [i, s]));
+      const { data, error } = await c.from('analyses').select('*'); fail('Informes', error);
+      return (data ?? []).map((r: { profile_id: string }) => rowToAnalysis(slugOf.get(r.profile_id)!, r as never));
+    },
     async deleteMeasurements(clientIds) {
+      const a = await c.from('analyses').delete().in('measurement_client_id', clientIds); fail('Borrar informes', a.error);
       const { error } = await c.from('measurements').delete().in('client_id', clientIds); fail('Borrar mediciones', error);
       // Cloud photos (opt-in, phase 6) would be removed here with the same ids; none are uploaded in phase 5.
     },
