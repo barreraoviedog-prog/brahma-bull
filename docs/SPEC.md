@@ -530,3 +530,10 @@ brahma-bull/
 - Con foto tomada, la tarjeta muestra la miniatura real y un ✓. En PAREJA, cada columna usa el avatar de su perfil.
 - Si falta una imagen, se usa una silueta genérica rellena en el color del perfil. Nunca los monigotes de puntos.
 - `[FALTA: hojas de personaje]` mientras no estén los PNG en `public/brand/`.
+
+### 16.9 Animaciones de ejercicios: mínimo 6 cuadros (v1.2)
+- Fuente: wger.de (videos, CC-BY-SA 4.0, autor Goulart, visible en Ajustes › Créditos). `npm run wger` descarga, recorta a 8 s, escala a 960 px, cuenta cuadros con ffprobe y guarda `video`, `frameCount`, `author`, `license` en `src/data/exercise-media.json`. Imprime el informe «ejercicios sin animación».
+- Gym visual NO se usa: su NOTICE limita la redistribución a 180×180 y no concede licencia (ver `docs/ejercicios-media.md`). free-exercise-db (2 imágenes) queda solo para datos y como respaldo.
+- Cobertura: 15 de 41 ejercicios con video (≥ 6 cuadros). **Decisión del usuario: los 26 restantes se mantienen con 2 cuadros** (no se sacan de las rutinas) y figuran en el informe hasta tener animaciones propias (`public/exercises/{perfil}/{id}_1…_N.png`, solo si hay 6 o más).
+- Reproducción: bucle continuo a tamaño grande; **L** = cámara lenta 0,5×; **P** = pausa en un cuadro; **▲▼** avanzan/retroceden un cuadro mientras está en pausa. Debajo del nombre, 2–3 pistas de técnica (`src/data/cues.ts`).
+- Test `src/data/media.test.ts`: recorre las rutinas de MEMO, JAHZIEL y PAREJA (variantes incluidas); exige `frameCount` registrado, ≥ 6 cuadros + autor + licencia en todo lo que se muestre como video, 2–3 pistas por ejercicio, y reporta los que no llegan a 6.

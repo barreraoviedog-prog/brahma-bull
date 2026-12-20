@@ -26,6 +26,8 @@ import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS,
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
 import MEDIA from '../src/data/exercise-media.json';
+import { CUES } from '../src/data/cues.ts';
+import { MIN_FRAMES } from '../src/data/media-rules.ts';
 import { buildChecklist } from '../src/onboarding/firststeps';
 
 const stage = document.getElementById('stage');
@@ -81,6 +83,10 @@ const thumb = (ex, who) => {
 
 /** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s (driven by src/anim), animated silhouette if frames are missing. */
 function animator(ex, { still = false } = {}, who) {
+  const mv = MEDIA[ex.id];
+  if (!framesFor(FRAMES, ex.id, who) && mv?.video && mv.frameCount >= MIN_FRAMES) { // real animation (≥ 6 frames): continuous loop, L = slow motion, P = pause, ▲▼ = frame by frame
+    return `<div class="anim vid"><video src="${mv.video}" loop muted playsinline ${still ? '' : 'autoplay'} preload="auto" aria-label="${esc(ex.nombre)}"></video></div>`;
+  }
   if (!framesFor(FRAMES, ex.id, who) && gifOf(ex)) return `<div class="anim gif"><img src="${gifOf(ex)}" alt="${esc(ex.nombre)}"></div>`; // GIF loops by itself
   const f = exImages(ex, who);
   const st = still ? ' data-still="1"' : '';
@@ -88,6 +94,18 @@ function animator(ex, { still = false } = {}, who) {
     return `<div class="sil" data-tempo="${ex.tempo_s}"${st}><div data-body>${silhouette()}</div><div class="miss">[FALTA: imágenes de ${esc(ex.nombre)}]</div></div>`;
   }
   return `<div class="anim" data-tempo="${ex.tempo_s}"${st}>${f.map((src, i) => `<img src="${src}" alt="" style="opacity:${i === 0 ? 1 : 0}">`).join('')}<span class="arrows" aria-hidden="true">↑↓</span></div>`;
+}
+
+const cuesHtml = (ex) => { const c = (CUES[ex.id] ?? []).slice(0, 3); return c.length ? `<ul class="cues">${c.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; };
+/** Playback keys on the big card: L slow motion (0.5×), P pause on a frame, ▲▼ step a frame while paused. Returns true if handled. */
+const curVideo = () => stage.querySelector('.wcard video, .pcardw video');
+function videoKey(e) {
+  const v = curVideo(); if (!v) return false;
+  const k = e.key.toLowerCase();
+  if (k === 'l') { v.playbackRate = v.playbackRate === 1 ? 0.5 : 1; toast(v.playbackRate === 1 ? 'Velocidad normal' : 'Cámara lenta 0,5×'); return true; }
+  if (k === 'p') { if (v.paused) v.play(); else v.pause(); toast(v.paused ? 'Pausa en el cuadro · ▲▼ avanzan' : 'Reproduciendo'); return true; }
+  if (v.paused && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { v.currentTime = Math.max(0, Math.min(v.duration || 8, v.currentTime + (e.key === 'ArrowUp' ? 1 : -1) / 30)); return true; }
+  return false;
 }
 
 function itemSummary(it) {
@@ -293,7 +311,7 @@ const screens = {
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
         <button class="smallbtn" data-f data-act="firstSteps">Primeros pasos (estado de la configuración)</button>
-        <p class="set-credits"><b>Créditos</b> · Imágenes de ejercicios: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
+        <p class="set-credits"><b>Créditos</b> · Animaciones de ejercicios: wger.de, autor Goulart, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC-BY-SA 4.0</a>. Imágenes fijas y datos: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
       </div>
       <div class="acc-card">
@@ -414,6 +432,7 @@ const screens = {
       return `<div class="screen frame">${topbar}
         <div class="wcard">${animator(ex)}</div>
         <div class="exname t">${esc(ex.nombre)}</div>
+        ${cuesHtml(ex)}
         <div class="setline t">SERIE ${step.setIndex + 1} DE ${it.sets} <span style="display:flex;gap:12px;margin-left:10px">${dots}</span></div>
         <div class="reps t">${timed ? `${it.workSec} SEGUNDOS` : `${it.reps} REPETICIONES`}</div>
         ${it.load ? `<div class="load">${esc(it.load)}</div>` : ''}
@@ -958,6 +977,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target?.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); return; } // typing: arrows/keys belong to the field
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const pairMode = S.screen === 'pairSession' && S.pair;
+  if ((S.screen === 'session' || S.screen === 'pairSession') && videoKey(e)) { e.preventDefault(); return; }
   const running = (S.screen === 'session' && S.sess && !S.sess.paused) || (pairMode && !S.pair.paused);
   if (pairMode && running) { // couple shortcuts (SPEC §11.1)
     const k = e.key;

@@ -1,7 +1,7 @@
 /**
  * Animated exercise media from wger.de (videos, CC-BY-SA 4.0, author shown in Ajustes › Créditos).
- * For each app exercise with an equivalent wger video: downloads it, cuts the first 8 s, scales to 640 px wide,
- * drops audio (H.264, ~300 KB) into public/exercises/vid/, counts the real frames with ffprobe and records
+ * For each app exercise with an equivalent wger video: downloads it, cuts the first 8 s, scales to 960 px wide,
+ * drops audio (H.264, ~600 KB) into public/exercises/vid/, counts the real frames with ffprobe and records
  * `video`, `frameCount`, `author`, `license` in src/data/exercise-media.json.
  * Then prints the "ejercicios sin animación" report (frameCount < 6 or no video).
  *
@@ -34,7 +34,7 @@ async function main() {
     const out = `public/exercises/vid/${app}.mp4`; const tmp = `/tmp/wger-${v.id}.mp4`;
     if (!existsSync(out)) {
       if (!existsSync(tmp)) writeFileSync(tmp, Buffer.from(await (await fetch(v.video)).arrayBuffer()));
-      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', tmp, '-t', '8', '-an', '-vf', 'scale=640:-2', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', '-pix_fmt', 'yuv420p', out]);
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', tmp, '-t', '8', '-an', '-vf', 'scale=960:-2', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', '-pix_fmt', 'yuv420p', out]);
     }
     const frameCount = Number(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out]).toString().trim());
     media[app] = { ...(media[app] ?? {}), video: `exercises/vid/${app}.mp4`, frameCount, source: 'wger', wgerExercise: wid, author: v.license_author || 'wger.de', license: 'CC-BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', videoUrl: v.video };
