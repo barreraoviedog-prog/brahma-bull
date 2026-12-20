@@ -6,7 +6,8 @@
    "exercises/img/sentadilla_0.jpg",
    "exercises/img/sentadilla_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "sentadilla-rapida": {
   "source": "free-exercise-db",
@@ -15,7 +16,8 @@
    "exercises/img/sentadilla-rapida_0.jpg",
    "exercises/img/sentadilla-rapida_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "flexiones": {
   "source": "free-exercise-db",
@@ -24,7 +26,8 @@
    "exercises/img/flexiones_0.jpg",
    "exercises/img/flexiones_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "flexiones-rodillas": {
   "source": "free-exercise-db",
@@ -33,7 +36,8 @@
    "exercises/img/flexiones-rodillas_0.jpg",
    "exercises/img/flexiones-rodillas_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "jumping-jacks": {
   "source": "free-exercise-db",
@@ -42,7 +46,8 @@
    "exercises/img/jumping-jacks_0.jpg",
    "exercises/img/jumping-jacks_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "rodillas-altas": {
   "source": "free-exercise-db",
@@ -51,7 +56,8 @@
    "exercises/img/rodillas-altas_0.jpg",
    "exercises/img/rodillas-altas_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "circulos-brazos": {
   "source": "free-exercise-db",
@@ -60,7 +66,8 @@
    "exercises/img/circulos-brazos_0.jpg",
    "exercises/img/circulos-brazos_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "puente-gluteo": {
   "source": "free-exercise-db",
@@ -69,7 +76,8 @@
    "exercises/img/puente-gluteo_0.jpg",
    "exercises/img/puente-gluteo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "escaladores": {
   "source": "free-exercise-db",
@@ -78,7 +86,8 @@
    "exercises/img/escaladores_0.jpg",
    "exercises/img/escaladores_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "sentadilla-salto": {
   "source": "free-exercise-db",
@@ -87,7 +96,8 @@
    "exercises/img/sentadilla-salto_0.jpg",
    "exercises/img/sentadilla-salto_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "burpee-sin-salto": {
   "source": "free-exercise-db",
@@ -96,115 +106,200 @@
    "exercises/img/burpee-sin-salto_0.jpg",
    "exercises/img/burpee-sin-salto_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "press-banca-suelo": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Dumbbell_Floor_Press",
   "frames": [
    "exercises/img/press-banca-suelo_0.jpg",
    "exercises/img/press-banca-suelo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/press-banca-suelo.mp4",
+  "frameCount": 240,
+  "wgerExercise": 75,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4"
  },
  "aperturas-suelo": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Dumbbell_Flyes",
   "frames": [
    "exercises/img/aperturas-suelo_0.jpg",
    "exercises/img/aperturas-suelo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/aperturas-suelo.mp4",
+  "frameCount": 240,
+  "wgerExercise": 238,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4"
  },
  "remo-mancuerna": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "One-Arm_Dumbbell_Row",
   "frames": [
    "exercises/img/remo-mancuerna_0.jpg",
    "exercises/img/remo-mancuerna_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/remo-mancuerna.mp4",
+  "frameCount": 480,
+  "wgerExercise": 81,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4"
  },
  "remo-inclinado-dos-manos": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Bent_Over_Two-Dumbbell_Row",
   "frames": [
    "exercises/img/remo-inclinado-dos-manos_0.jpg",
    "exercises/img/remo-inclinado-dos-manos_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/remo-inclinado-dos-manos.mp4",
+  "frameCount": 240,
+  "wgerExercise": 2669,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/2669/812acc12-bc73-4fed-b00f-732c43dcf369.mp4"
  },
  "remo-inclinado-barra": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Bent_Over_Barbell_Row",
   "frames": [
    "exercises/img/remo-inclinado-barra_0.jpg",
    "exercises/img/remo-inclinado-barra_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/remo-inclinado-barra.mp4",
+  "frameCount": 480,
+  "wgerExercise": 83,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/83/3719fa1a-33f3-44f8-a521-44f26731f7cf.mp4"
  },
  "pullover-suelo": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Bent-Arm_Dumbbell_Pullover",
   "frames": [
    "exercises/img/pullover-suelo_0.jpg",
    "exercises/img/pullover-suelo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/pullover-suelo.mp4",
+  "frameCount": 480,
+  "wgerExercise": 161,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/161/3d9b72f6-22da-49f1-93eb-3d09ba7070e4.mp4"
  },
  "press-hombro-sentado": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Seated_Dumbbell_Press",
   "frames": [
    "exercises/img/press-hombro-sentado_0.jpg",
    "exercises/img/press-hombro-sentado_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/press-hombro-sentado.mp4",
+  "frameCount": 388,
+  "wgerExercise": 567,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4"
  },
  "press-hombro-de-pie": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Standing_Dumbbell_Press",
   "frames": [
    "exercises/img/press-hombro-de-pie_0.jpg",
    "exercises/img/press-hombro-de-pie_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/press-hombro-de-pie.mp4",
+  "frameCount": 388,
+  "wgerExercise": 567,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4"
  },
  "elevaciones-laterales": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Side_Lateral_Raise",
   "frames": [
    "exercises/img/elevaciones-laterales_0.jpg",
    "exercises/img/elevaciones-laterales_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/elevaciones-laterales.mp4",
+  "frameCount": 480,
+  "wgerExercise": 348,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4"
  },
  "curl-biceps": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Dumbbell_Bicep_Curl",
   "frames": [
    "exercises/img/curl-biceps_0.jpg",
    "exercises/img/curl-biceps_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/curl-biceps.mp4",
+  "frameCount": 480,
+  "wgerExercise": 92,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/92/4b2bd6aa-6104-48c1-a7db-4a333dc2aff0.mp4"
  },
  "curl-martillo": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Hammer_Curls",
   "frames": [
    "exercises/img/curl-martillo_0.jpg",
    "exercises/img/curl-martillo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/curl-martillo.mp4",
+  "frameCount": 480,
+  "wgerExercise": 272,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4"
  },
  "extension-triceps": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Dumbbell_One-Arm_Triceps_Extension",
   "frames": [
    "exercises/img/extension-triceps_0.jpg",
    "exercises/img/extension-triceps_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/extension-triceps.mp4",
+  "frameCount": 239,
+  "wgerExercise": 211,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4"
  },
  "sentadilla-goblet": {
   "source": "free-exercise-db",
@@ -213,16 +308,24 @@
    "exercises/img/sentadilla-goblet_0.jpg",
    "exercises/img/sentadilla-goblet_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "peso-muerto-rumano": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Romanian_Deadlift",
   "frames": [
    "exercises/img/peso-muerto-rumano_0.jpg",
    "exercises/img/peso-muerto-rumano_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/peso-muerto-rumano.mp4",
+  "frameCount": 480,
+  "wgerExercise": 507,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4"
  },
  "puente-gluteo-mancuerna": {
   "source": "free-exercise-db",
@@ -231,16 +334,24 @@
    "exercises/img/puente-gluteo-mancuerna_0.jpg",
    "exercises/img/puente-gluteo-mancuerna_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "hip-thrust": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Barbell_Hip_Thrust",
   "frames": [
    "exercises/img/hip-thrust_0.jpg",
    "exercises/img/hip-thrust_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/hip-thrust.mp4",
+  "frameCount": 240,
+  "wgerExercise": 294,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4"
  },
  "sentadilla-sumo": {
   "source": "free-exercise-db",
@@ -249,16 +360,24 @@
    "exercises/img/sentadilla-sumo_0.jpg",
    "exercises/img/sentadilla-sumo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "zancada-atras": {
-  "source": "free-exercise-db",
+  "source": "wger",
   "fed": "Dumbbell_Rear_Lunge",
   "frames": [
    "exercises/img/zancada-atras_0.jpg",
    "exercises/img/zancada-atras_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "video": "exercises/vid/zancada-atras.mp4",
+  "frameCount": 480,
+  "wgerExercise": 205,
+  "author": "Goulart",
+  "license": "CC-BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "videoUrl": "https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4"
  },
  "patada-gluteo": {
   "source": "free-exercise-db",
@@ -267,7 +386,8 @@
    "exercises/img/patada-gluteo_0.jpg",
    "exercises/img/patada-gluteo_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "abduccion-lateral": {
   "source": "free-exercise-db",
@@ -276,7 +396,8 @@
    "exercises/img/abduccion-lateral_0.jpg",
    "exercises/img/abduccion-lateral_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "bicicleta-abdominal": {
   "source": "free-exercise-db",
@@ -285,7 +406,8 @@
    "exercises/img/bicicleta-abdominal_0.jpg",
    "exercises/img/bicicleta-abdominal_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "plancha": {
   "source": "free-exercise-db",
@@ -294,7 +416,8 @@
    "exercises/img/plancha_0.jpg",
    "exercises/img/plancha_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "dead-bug": {
   "source": "free-exercise-db",
@@ -303,7 +426,8 @@
    "exercises/img/dead-bug_0.jpg",
    "exercises/img/dead-bug_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "gato-vaca": {
   "source": "free-exercise-db",
@@ -312,7 +436,8 @@
    "exercises/img/gato-vaca_0.jpg",
    "exercises/img/gato-vaca_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "rotacion-toracica": {
   "source": "free-exercise-db",
@@ -321,7 +446,8 @@
    "exercises/img/rotacion-toracica_0.jpg",
    "exercises/img/rotacion-toracica_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "apertura-cadera": {
   "source": "free-exercise-db",
@@ -330,7 +456,8 @@
    "exercises/img/apertura-cadera_0.jpg",
    "exercises/img/apertura-cadera_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "postura-nino": {
   "source": "free-exercise-db",
@@ -339,7 +466,8 @@
    "exercises/img/postura-nino_0.jpg",
    "exercises/img/postura-nino_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "estiramiento-isquios": {
   "source": "free-exercise-db",
@@ -348,7 +476,8 @@
    "exercises/img/estiramiento-isquios_0.jpg",
    "exercises/img/estiramiento-isquios_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "circulos-hombros": {
   "source": "free-exercise-db",
@@ -357,7 +486,8 @@
    "exercises/img/circulos-hombros_0.jpg",
    "exercises/img/circulos-hombros_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  },
  "plancha-lateral": {
   "source": "free-exercise-db",
@@ -366,6 +496,7 @@
    "exercises/img/plancha-lateral_0.jpg",
    "exercises/img/plancha-lateral_1.jpg"
   ],
-  "gif": null
+  "gif": null,
+  "frameCount": 2
  }
 }
