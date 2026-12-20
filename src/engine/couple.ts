@@ -51,11 +51,11 @@ function adaptSpace(plan: DayPlan, who: string, notes: string[]): DayPlan {
   return { ...plan, blocks: blocks.filter((b) => b.items.length) };
 }
 
-export function coupleDay(memo: DayPlan, jahziel: DayPlan, levels: Record<ProfileId, Level> = { memo: 'principiante', jahziel: 'principiante' }): CoupleResult {
+export function coupleDay(memo: DayPlan, jahziel: DayPlan, levels: Record<ProfileId, Level> = { memo: 'principiante', jahziel: 'principiante' }, force = false): CoupleResult {
   const resting: ProfileId[] = [];
   if (memo.kind !== 'training') resting.push('memo');
   if (jahziel.kind !== 'training') resting.push('jahziel');
-  if (resting.length) return { ok: false, resting, notes: [] };
+  if (resting.length && !force) return { ok: false, resting, notes: [] };
   const notes: string[] = [];
   const [A, B] = unifyShared(memo, jahziel, levels);
   return { ok: true, plans: { memo: adaptSpace(A, 'MEMO', notes), jahziel: adaptSpace(B, 'JAHZIEL', notes) }, notes };

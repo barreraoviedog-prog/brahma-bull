@@ -365,3 +365,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cast-note { font-size: 30px !important; color: #aaa !important; }
 .cast-btns { display: flex; gap: 30px; align-items: center; margin-top: 10px; }
 .cast-btns .bigbtn { width: 640px; height: 120px; font-size: 52px; justify-content: center; }
+
+/* ---- Menu v2: dismissible reminder, rest-day choices ---- */
+.notice { position: absolute; top: 34px; right: 50px; display: flex; gap: 10px; z-index: 15; }
+.nt-go { font-size: 30px; padding: 10px 26px; border: 3px solid var(--num); border-radius: 30px; color: var(--num); background: rgba(0,0,0,.85); }
+.nt-x { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #777; font-size: 28px; color: #ddd; background: rgba(0,0,0,.85); }
+.rest-box { position: absolute; left: 60px; top: 250px; width: 1100px; display: flex; flex-direction: column; gap: 30px; }
+.rest-h { font-size: 96px; color: var(--num); }
+.rest-box .bigbtn { height: 170px; font-size: 64px; justify-content: center; }

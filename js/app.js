@@ -12,6 +12,8 @@ import { requestAccessToken, createDriveClient } from '../src/music/drive';
 import { readMusicConfig } from '../src/music/config';
 import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
+import { gentleMobility } from '../src/engine/generate';
+import { pickTrainAnyway } from '../src/engine/restday';
 import { createAccount } from '../src/cloud/account';
 import { measurePhoto } from '../src/analysis/client';
 import { makeProgress } from './progress.js';
@@ -41,7 +43,7 @@ const account = createAccount({ repo, cfg: readCloudConfig(), onChange: (st) => 
 } });
 const FECHA = location.hash.match(/fecha=(\d{4}-\d{2}-\d{2})/)?.[1]; // #fecha=2026-12-24: pretend it is that day (testing)
 const today = () => FECHA ?? todayISO();
-const planOf = () => S.today.day; // the DayPlan of the profile for today's date (engine, SPEC §10)
+const planOf = () => S.over ?? S.today.day; // the DayPlan of the profile for today's date (engine, SPEC §10)
 const warned = new Set();
 
 const ICON = {
@@ -238,18 +240,38 @@ const screens = {
 
   home() {
     const p = S.profile;
+    const remind = needsWeeklyMeasure(repo.getMeasurements(p.id), today()) && localStorage.getItem(`bb.remind.${p.id}`) !== today();
     return `<div class="screen">
       <img class="bg" src="${p.banner}" alt="">
+      ${remind ? `<div class="notice"><button class="nt-go" data-f data-act="remindMeasure">Toca medirte esta semana</button><button class="nt-x" data-f data-act="dismissRemind" aria-label="Descartar aviso">✕</button></div>` : ''}
       <div class="home-right">
         <button class="bigbtn t" data-f data-act="progress">PROGRESO</button>
-        ${planOf().kind === 'rest'
-          ? '<button class="bigbtn primary t" data-f data-act="restInfo" data-autofocus>DESCANSO</button>'
-          : '<button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>'}
-        ${needsWeeklyMeasure(repo.getMeasurements(p.id), today()) ? '<button class="smallbtn remind" data-f data-act="remindMeasure">Toca medirte esta semana</button>' : ''}
-        <p class="today">Hoy: <b>${esc(planOf().focus)}</b> · Semana ${S.today.week + 1}${S.today.deload ? ' (descarga)' : ''}</p>
+        <button class="bigbtn primary t" data-f data-act="plan" data-autofocus>EJERCICIOS</button>
+        <p class="today">Hoy: <b>${esc(S.today.day.focus)}</b> · Semana ${S.today.week + 1}${S.today.deload ? ' (descarga)' : ''}</p>
         <button class="smallbtn" data-f data-act="editProfile">Editar perfil y equipo</button>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
       </div>
+    </div>`;
+  },
+
+  restPlan() {
+    const p = S.profile;
+    return `<div class="screen frame">
+      <div class="plan-head"><img src="${p.bull}" alt=""><div class="sep"></div>
+        <h1 class="t">PLAN DE HOY</h1><div class="sep"></div><h2 class="t">${esc(S.today.day.focus)}</h2></div>
+      <div class="rest-box"><h2 class="t rest-h">Hoy toca descanso 💤</h2>
+        <button class="bigbtn primary t" data-f data-act="restMobility" data-autofocus>MOVILIDAD SUAVE (15 min)</button>
+        <button class="bigbtn t" data-f data-act="restTrain">ENTRENAR IGUAL</button></div>
+    </div>`;
+  },
+
+  pairRest() {
+    return `<div class="screen frame">
+      <div class="plan-head pp-head"><img src="assets/brand/logo.png" alt="" style="height:96px"><div class="sep"></div>
+        <h1 class="t">PLAN DE HOY · EN PAREJA</h1></div>
+      <div class="rest-box"><h2 class="t rest-h">Hoy toca descanso 💤</h2><p class="set-p">${esc(restMsg())}</p>
+        <button class="bigbtn primary t" data-f data-act="pairMobility" data-autofocus>MOVILIDAD SUAVE (15 min)</button>
+        <button class="bigbtn t" data-f data-act="pairTrain">ENTRENAR IGUAL</button></div>
     </div>`;
   },
 
@@ -333,8 +355,8 @@ const screens = {
       <div class="ph-img ph-a"><img src="${PROFILES.memo.card}" alt="MEMO"></div>
       <div class="ph-img ph-b"><img src="${PROFILES.jahziel.card}" alt="JAHZIEL"></div>
       <div class="home-right" style="top:230px">
-        <button class="bigbtn primary t sm" data-f data-act="pairPlan" data-autofocus>ENTRENAR JUNTOS</button>
-        <button class="bigbtn t sm" data-f data-act="pairProgress">PROGRESO DE AMBOS</button>
+        <button class="bigbtn t sm" data-f data-act="pairProgress">PROGRESO</button>
+        <button class="bigbtn primary t sm" data-f data-act="pairPlan" data-autofocus>EJERCICIOS</button>
         <p class="today">Hoy · <b class="who-m">MEMO: ${esc(S.pt.m.day.focus)}</b><br><b class="who-j">JAHZIEL: ${esc(S.pt.j.day.focus)}</b>${S.pt.couple.ok ? '' : `<br><small>${esc(restMsg())}</small>`}</p>
         <button class="smallbtn" data-f data-act="switch">Cambiar de perfil</button>
       </div></div>`;
@@ -581,7 +603,7 @@ function startSession() {
 
 function logSolo(completed) {
   const st = S.sess; if (!st || !st.setsDone.length) return;
-  repo.addLog({ date: today(), profile: S.profile.id, day: S.today.dayKey, week: S.today.week, completed, mode: 'solo',
+  repo.addLog({ date: today(), profile: S.profile.id, day: S.overKey ?? S.today.dayKey, week: S.today.week, completed, mode: 'solo',
     sets: S.items.map((it, i) => ({ exerciseId: it.exerciseId, planned: it.sets, done: st.setsDone.filter((k) => k.startsWith(`${i}:`)).length, reps: it.reps, loadKg: it.loadKg })) });
 }
 function logPair(completed) {
@@ -673,6 +695,17 @@ function startOnb(id) {
   S.screen = 'onb'; render();
 }
 const lvls = () => ({ memo: repo.getProfile('memo')?.level ?? 'principiante', jahziel: repo.getProfile('jahziel')?.level ?? 'principiante' });
+/** Rest day together: swap the resting profile(s) for mobility or a make-up session, then rebuild the couple plan. */
+function pairOverride(choose) {
+  const next = {};
+  for (const [k, id] of [['m', 'memo'], ['j', 'jahziel']]) {
+    const t = S.pt[k]; const c = choose(id, t);
+    next[k] = c ? { ...t, day: c.day, dayKey: c.key ?? t.dayKey } : t;
+  }
+  S.pt = { ...S.pt, ...next };
+  S.pt.couple = coupleDay(S.pt.m.day, S.pt.j.day, lvls(), true);
+  S.screen = 'pairPlan'; render();
+}
 function restMsg() {
   const r = S.pt.couple.resting ?? [];
   const nm = r.map((w) => PROFILES[w].name).join(' y ');
@@ -705,14 +738,27 @@ function onbActions() {
 const actions = {
   ...prog.actions,
   pick(d) {
-    S.last = d.id; S.profile = PROFILES[d.id];
+    S.last = d.id; S.profile = PROFILES[d.id]; S.over = null; S.overKey = null;
     startMusic(d.id);
     S.today = todayPlan(repo, d.id, today());
     if (!S.today) { startOnb(d.id); return; } // first time: onboarding (SPEC §6)
     S.screen = 'home'; render();
   },
   remindMeasure() { actions.progress(); actions.newMeas(); },
-  restInfo() { toast('Hoy toca descanso total. Mañana sigue el plan 💪'); },
+  dismissRemind() { localStorage.setItem(`bb.remind.${S.profile.id}`, today()); render(); },
+  restMobility() { S.over = gentleMobility(repo.getProfile(S.profile.id)); S.overKey = S.today.dayKey; S.screen = 'plan'; render(); },
+  restTrain() {
+    const r = pickTrainAnyway(repo.getProfile(S.profile.id), S.today.program, repo.getLogs(), today());
+    S.over = r.day; S.overKey = r.dayKey; S.screen = 'plan'; render();
+  },
+  pairMobility() { pairOverride((id) => ({ day: gentleMobility(repo.getProfile(id)), key: null })); },
+  pairTrain() {
+    pairOverride((id, t) => {
+      if (t.day.kind === 'training') return null;
+      const r = pickTrainAnyway(repo.getProfile(id), t.program, repo.getLogs(), today());
+      return { day: r.day, key: r.dayKey };
+    });
+  },
   editProfile() { startOnb(S.profile.id); },
   ...onbActions(),
   settings() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
@@ -730,8 +776,8 @@ const actions = {
     try { await screen.orientation?.lock?.('landscape'); } catch { /* iOS / desktop: rotate by hand */ }
     closeCast();
   },
-  switch() { S.profile = null; S.screen = 'select'; render(); },
-  plan() { S.screen = 'plan'; render(); },
+  switch() { S.over = null; S.overKey = null; S.profile = null; S.screen = 'select'; render(); },
+  plan() { S.screen = S.today.day.kind !== 'training' && !S.over ? 'restPlan' : 'plan'; render(); },
   start() { startSession(); },
   pause() { setPaused(true); },
   resume() { setPaused(false); },
@@ -740,7 +786,7 @@ const actions = {
   skip() { if (S.screen === 'pairSession') applyPair(P.skip); else apply(skip); },
   listo() { apply(listo); },
   plus() { if (S.screen === 'pairSession') applyPair(P.addRest); else apply(addRest); },
-  finish() { S.today = todayPlan(repo, S.profile.id, today()); S.screen = 'home'; render(); },
+  finish() { S.over = null; S.overKey = null; S.today = todayPlan(repo, S.profile.id, today()); S.screen = 'home'; render(); },
   pickPair() {
     const m = todayPlan(repo, 'memo', today()); const j = todayPlan(repo, 'jahziel', today());
     const missing = !m ? 'memo' : !j ? 'jahziel' : null;
@@ -750,7 +796,7 @@ const actions = {
   },
   pairProgress() { S.screen = 'pairProgress'; render(); },
   pairBack() { S.screen = 'pairHome'; render(); },
-  pairPlan() { if (!S.pt.couple.ok) { toast(restMsg()); return; } S.screen = 'pairPlan'; render(); },
+  pairPlan() { S.screen = S.pt.couple.ok ? 'pairPlan' : 'pairRest'; render(); },
   startPair() { startPair(); },
   pairFinish() { S.pt = { ...S.pt, m: todayPlan(repo, 'memo', today()), j: todayPlan(repo, 'jahziel', today()) }; S.pt.couple = coupleDay(S.pt.m.day, S.pt.j.day, lvls()); S.screen = 'pairHome'; render(); },
   plisto(d) { applyPair((s) => P.listo(s, Number(d.lane))); },
@@ -790,10 +836,10 @@ function back() {
   else if (S.screen === 'pairProgress') actions.pairBack();
   else if (S.screen === 'onb') actions.onbBack();
   else if (S.screen === 'home') actions.switch();
-  else if (S.screen === 'plan') { S.screen = 'home'; render(); }
+  else if (S.screen === 'plan' || S.screen === 'restPlan') { S.over = null; S.overKey = null; S.screen = 'home'; render(); }
   else if (S.screen === 'done') actions.finish();
   else if (S.screen === 'pairHome') actions.switch();
-  else if (S.screen === 'pairPlan') { S.screen = 'pairHome'; render(); }
+  else if (S.screen === 'pairPlan' || S.screen === 'pairRest') { S.screen = 'pairHome'; render(); }
   else if (S.screen === 'pairDone') actions.pairFinish();
 }
 

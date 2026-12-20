@@ -131,9 +131,21 @@ function buildDay(tpl: DayTpl, c: Ctx, week: number): DayPlan {
   return { key: tpl.focus, focus: tpl.focus, kind: 'training', blocks };
 }
 
+function ctxOf(profile: ProfileData): Ctx {
+  return { p: profile, l: ladder(profile.equipment), hasBench: profile.equipment.bench || profile.equipment.chair, loads: new Map() };
+}
+
+/** Gentle ~15 min mobility session for a rest day ("MOVILIDAD SUAVE"). Same exercises as the Thursday block, shorter. */
+export function gentleMobility(profile: ProfileData): DayPlan {
+  const c = ctxOf(profile);
+  const items = ALL_EXERCISES.filter((e) => e.tipo === 'movilidad' && usable(e, c)).slice(0, 7)
+    .map((e): Item => ({ exerciseId: e.id, sets: 2, workSec: 50, restSec: 15 }));
+  return { key: 'mov-suave', focus: 'Movilidad suave', kind: 'active-rest', blocks: [{ key: 'movilidad', label: 'MOVILIDAD', items }] };
+}
+
 /** SPEC §10: 4 weeks, week 4 = deload. Pure and deterministic. */
 export function generateProgram(profile: ProfileData, startDate: string): Program {
-  const c: Ctx = { p: profile, l: ladder(profile.equipment), hasBench: profile.equipment.bench || profile.equipment.chair, loads: new Map() };
+  const c = ctxOf(profile);
   const weeks: Week[] = [0, 1, 2, 3].map((w) => ({
     n: w + 1, deload: w === 3,
     days: Object.fromEntries(DAYS.map((d) => [d, buildDay(WEEK[profile.id][d], c, w)])),
