@@ -1,0 +1,44 @@
+# BRHAMA BULL — instrucciones para Claude Code
+
+App web (PWA) de entrenamiento en casa para 2 perfiles (MEMO y JAHZIEL), más un **modo PAREJA** para entrenar juntos en pantalla dividida, cada uno con su propio programa. Está diseñada para verse en un TV 16:9 y usarse con control remoto, teclado o celular. La especificación completa está en `docs/SPEC.md`: léela antes de cada fase.
+
+## Reglas del proyecto
+
+- **Idioma**: toda la interfaz en español de Chile. El código, los nombres de variables y los commits van en inglés.
+- **TV primero**: el diseño base es 1920×1080 y se escala con `rem`/`vw`. El texto mínimo es de 28 px a 1080p y tiene que leerse a 3 m. Todo lo navegable lleva un anillo de foco grande y visible.
+- **Navegación con control remoto**: usa `@noriginmedia/norigin-spatial-navigation` en todas las pantallas. Flechas, Enter y Atrás (Backspace/Escape) tienen que funcionar sin mouse.
+- **Diseño**: las maquetas en `design-refs/` son la referencia visual obligatoria. Repliquen su estructura, jerarquía y paleta. Los números que aparecen en las maquetas son de ejemplo.
+- **Temas por perfil**: los colores salen de variables CSS en `src/theme/`. No escribas colores en duro dentro de los componentes.
+  - MEMO: negro `#0B0B0B`, rojo `#E10600`, amarillo `#FFD400`, blanco `#FFFFFF`.
+  - JAHZIEL: negro `#0B0B0B`, rosado `#FF4FA3`, violeta `#7B2FF7`, blanco `#FFFFFF`.
+  - PAREJA: pantalla dividida. La mitad izquierda usa el tema de MEMO y la derecha el de JAHZIEL; los elementos compartidos (reloj, barra superior, botones) van en blanco sobre negro. Cada mitad se envuelve en su propio proveedor de tema.
+- **Modo pareja**: nunca mezcla los programas. Solo los sincroniza con un reloj compartido (`src/engine/couple.ts`, SPEC §10.3 y §11.1), y cada perfil guarda su propio registro.
+- **Tipografía**: Barlow Condensed (800, cursiva) para títulos y Barlow para el texto, desde Google Fonts.
+- **Nunca inventes métricas corporales, % de grasa ni diagnósticos.** La app mide proporciones relativas y muestra "—" cuando no hay dato.
+- **Motor de rutinas determinista**: funciones puras en `src/engine/` con tests en Vitest. Claude (API) puede sugerir énfasis, pero el motor valida y decide.
+- **Fotos corporales privadas**: van en un bucket privado de Supabase con URLs firmadas de corta duración. Nunca deben quedar públicas ni aparecer en logs.
+- **Claves**: la API key de Anthropic vive solo en la Edge Function de Supabase, nunca en el frontend.
+- **Reproductor de música**: `<MusicPlayer/>` (howler.js) va montado en la raíz, fuera del router, para que la música no se corte al cambiar de pantalla.
+- **Música**: solo MP3/M4A propios de Google Drive (SPEC §8). Nada de YouTube, YouTube Music ni Spotify. Los IDs de carpeta van en `.env`/`household_settings`, nunca en el código. El token de Drive vive solo en memoria (no en Supabase ni en logs) y nunca se usan links públicos. El entrenamiento reproduce siempre desde la caché local y debe funcionar sin internet; con la caché vacía solo suenan los pitidos.
+
+## Comandos
+
+- `npm run dev` levanta el servidor de desarrollo.
+- `npm run test` corre Vitest (motor de rutinas, métricas, temporizador).
+- `npm run e2e` corre Playwright en un viewport de 1920×1080.
+- `npm run build` genera el build de producción y la PWA.
+
+## Forma de trabajo
+
+1. Trabaja por fases, en el orden de `docs/SPEC.md` §12. No pases a la siguiente sin cumplir sus criterios de aceptación.
+2. Antes de cada fase, usa el skill de brainstorming y luego writing-plans (superpowers). Escribe primero los tests de la lógica.
+3. Al cerrar una pantalla, revísala con Playwright a 1920×1080, compárala con su maqueta y corrige las diferencias.
+4. Si falta un dato (pesos de las mancuernas, IDs de canciones, etc.), usa un placeholder visible `[FALTA: …]` y avísame. No lo inventes.
+
+## Reglas añadidas (v1.1)
+- Música: sin barra de reproducción; solo tema de entrada + mezcla; M/N; aviso de 3 s. El token de Drive vive en memoria.
+- Análisis: la foto real es la base; nunca monigote. Nada de % de grasa, IMC, kg ni diagnóstico (texto rechazado por Zod). Fotos privadas; la API key de Anthropic solo en la Edge Function.
+- MediaPipe: delegado GPU primero (el CPU aborta con máscaras en tasks-vision 1.5.0).
+- Ejercicios: imágenes de free-exercise-db; no publicar GIF de Gym visual sin licencia.
+- Responsive: bajo 768 px vertical, `#stage.pt` (1080 px de ancho); las pantallas en `PORTRAIT_SCREENS` (js/app.js) tienen diseño vertical.
+- Cada commit lleva el trailer Co-Authored-By y Claude-Session.
