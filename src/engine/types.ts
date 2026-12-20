@@ -29,10 +29,16 @@ export interface DayPlan { key: string; focus: string; kind: 'training' | 'activ
 export interface ProfileData {
   id: ProfileId; goal: string; emphasis: Partial<Record<Group, number>>;
   level: Level; heightCm?: number; limitations?: string; equipment: Equipment; onboardedAt: string;
+  /** ISO timestamp of the last local edit; used for last-write-wins when syncing (phase 4). */
+  updatedAt?: string;
 }
 export interface Week { n: number; deload: boolean; days: Record<string, DayPlan> }
-export interface Program { profile: ProfileId; startDate: string; weeks: Week[] }
+export interface Program { profile: ProfileId; startDate: string; weeks: Week[]; updatedAt?: string }
 export interface SessionLog {
+  /** Stable id made on the device; re-sending the same log never duplicates it. */
+  id?: string;
+  /** Shared by the two logs of one couple session. */
+  coupleId?: string;
   date: string; profile: ProfileId; day: string; week: number; completed: boolean; mode: 'solo' | 'pareja';
   sets: { exerciseId: string; planned: number; done: number; reps?: number; loadKg?: number }[];
 }

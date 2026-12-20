@@ -531,10 +531,11 @@ function logSolo(completed) {
 }
 function logPair(completed) {
   const st = S.pair; if (!st) return;
+  const coupleId = st.coupleId || (st.coupleId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())));
   LANES.forEach((who, l) => {
     if (!st.done[l].length) return;
     const t = S.pt[who === 'memo' ? 'm' : 'j'];
-    repo.addLog({ date: today(), profile: who, day: t.dayKey, week: t.week, completed, mode: 'pareja',
+    repo.addLog({ coupleId, date: today(), profile: who, day: t.dayKey, week: t.week, completed, mode: 'pareja',
       sets: S.pairs.map((p, i) => ({ it: l ? p.b : p.a, i })).filter((x) => !x.it.filler)
         .map(({ it, i }) => ({ exerciseId: it.exerciseId, planned: it.sets, done: st.done[l].filter((k) => k.startsWith(`${i}:`)).length, reps: it.reps, loadKg: it.loadKg })) });
   });

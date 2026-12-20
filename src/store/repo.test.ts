@@ -16,7 +16,7 @@ describe('repo', () => {
     expect(r.getProfile('memo')!.equipment.dumbbells).toHaveLength(3);
     expect(r.getProfile('jahziel')).toBeNull();
     const p = generateProgram(profile(), '2026-12-21'); r.saveProgram(p);
-    expect(r.getProgram('memo')).toEqual(p);
+    expect(r.getProgram('memo')).toMatchObject(p);
     const log: SessionLog = { date: '2026-12-21', profile: 'memo', day: 'lun', week: 0, completed: true, mode: 'solo', sets: [] };
     r.addLog(log); r.addLog({ ...log, date: '2026-12-22' });
     expect(r.getLogs().map((l) => l.date)).toEqual(['2026-12-21', '2026-12-22']);
@@ -63,5 +63,39 @@ describe('todayPlan', () => {
     r.clearProgram('memo');
     const t = todayPlan(r, 'memo', '2026-12-21')!;
     for (const i of t.day.blocks.flatMap((b) => b.items)) if (i.loadKg != null) expect(i.loadKg).toBe(9);
+  });
+});
+
+describe('repo · campos de sincronización', () => {
+  const log = (o: Partial<SessionLog> = {}): SessionLog => ({ date: '2026-12-21', profile: 'memo', day: 'lun', week: 0, completed: true, mode: 'solo', sets: [], ...o });
+  it('saveProfile / saveProgram sellan updatedAt con el reloj inyectado', () => {
+    const r = createLocalRepo(mem(), () => '2026-12-21T10:00:00.000Z');
+    r.saveProfile(profile()); r.saveProgram(generateProgram(profile(), '2026-12-21'));
+    expect(r.getProfile('memo')!.updatedAt).toBe('2026-12-21T10:00:00.000Z');
+    expect(r.getProgram('memo')!.updatedAt).toBe('2026-12-21T10:00:00.000Z');
+  });
+  it('importProfile / importProgram conservan el updatedAt remoto (no lo re-sellan)', () => {
+    const r = createLocalRepo(mem(), () => '2030-01-01T00:00:00.000Z');
+    r.importProfile({ ...profile(), updatedAt: '2026-12-01T00:00:00.000Z' });
+    r.importProgram({ ...generateProgram(profile(), '2026-12-21'), updatedAt: '2026-12-02T00:00:00.000Z' });
+    expect(r.getProfile('memo')!.updatedAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(r.getProgram('memo')!.updatedAt).toBe('2026-12-02T00:00:00.000Z');
+  });
+  it('addLog asigna un id único y estable; los registros viejos sin id reciben uno determinista', () => {
+    const s = mem(); const r = createLocalRepo(s);
+    r.addLog(log()); r.addLog(log());
+    const ids = r.getLogs().map((l) => l.id);
+    expect(new Set(ids).size).toBe(2); expect(ids.every(Boolean)).toBe(true);
+    expect(r.getLogs().map((l) => l.id)).toEqual(ids);
+    const old = mem(); old.setItem('bb.logs', JSON.stringify([log(), log(), log({ date: '2026-12-22' })]));
+    const a = createLocalRepo(old).getLogs().map((l) => l.id); const b = createLocalRepo(old).getLogs().map((l) => l.id);
+    expect(a).toEqual(b); expect(new Set(a).size).toBe(3);
+  });
+  it('mergeLogs hace la unión por id sin duplicar y devuelve cuántos eran nuevos', () => {
+    const r = createLocalRepo(mem());
+    r.addLog(log({ id: 'a' }));
+    expect(r.mergeLogs([log({ id: 'a' }), log({ id: 'b', date: '2026-12-22' })])).toBe(1);
+    expect(r.getLogs().map((l) => l.id).sort()).toEqual(['a', 'b']);
+    expect(r.mergeLogs([log({ id: 'b' })])).toBe(0);
   });
 });
