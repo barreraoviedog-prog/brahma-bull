@@ -11,14 +11,14 @@ const goodJson = JSON.stringify({ resumen: 'Buen avance, sigue así.', zonas: [{
 
 describe('handleAnalyze', () => {
   it('camino feliz: llama al modelo con las 3 imágenes en orden y devuelve el informe validado', async () => {
-    const call = vi.fn(async () => goodJson);
+    const call = vi.fn(async (_a: { system: string; user: string; images: string[] }) => goodJson);
     const r = await handleAnalyze(req(), call);
     expect(r.ok).toBe(true); if (r.ok) expect(r.report.zonas[0].zona).toBe('espalda');
     expect(call).toHaveBeenCalledTimes(1);
     const arg = call.mock.calls[0][0]; expect(arg.images).toEqual([img, img, img]); expect(arg.system).toContain('JSON');
   });
   it('JSON inválido: reintenta UNA vez avisando el error; si sigue mal ⇒ invalid_report', async () => {
-    const call = vi.fn().mockResolvedValueOnce('no json').mockResolvedValueOnce(goodJson);
+    const call = vi.fn<(a: { system: string; user: string; images: string[] }) => Promise<string>>().mockResolvedValueOnce('no json').mockResolvedValueOnce(goodJson);
     expect((await handleAnalyze(req(), call)).ok).toBe(true); expect(call).toHaveBeenCalledTimes(2);
     expect(call.mock.calls[1][0].user).toMatch(/no cumplió el formato/);
     const bad = vi.fn(async () => 'nada');

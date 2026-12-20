@@ -1,4 +1,4 @@
-import type { Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
+import type { Analysis, Measurement, ProfileData, ProfileId, Program, SessionLog } from '../engine/types';
 
 /** Persistence boundary. Today: localStorage. Phase 4 swaps in Supabase without touching the engine. */
 export interface Repo {
@@ -19,6 +19,9 @@ export interface Repo {
   saveMeasurement(m: Measurement): void;
   /** Removes it and remembers the id so the next sync deletes it in the cloud too. */
   deleteMeasurement(id: string): void;
+  getAnalysis(measurementId: string): Analysis | null;
+  saveAnalysis(a: Analysis): void;
+  mergeAnalyses(as: Analysis[]): number;
   pendingMeasurementDeletes(): string[];
   clearPendingDeletes(ids: string[]): void;
   /** Union by id; the newer updatedAt wins. Ids deleted on this device are not brought back. */
@@ -47,7 +50,13 @@ export function createLocalRepo(s: Store = localStorage, now: () => string = () 
   return {
     getMeasurements: (id) => allM().filter((m) => m.profile === id).sort((a, b) => a.date.localeCompare(b.date)),
     saveMeasurement: (m) => { const rest = allM().filter((x) => x.id !== m.id); write('bb.measurements', [...rest, { ...m, id: m.id || newId(), updatedAt: now() }]); },
-    deleteMeasurement: (id) => { write('bb.measurements', allM().filter((x) => x.id !== id)); write('bb.measurements.deleted', [...new Set([...dels(), id])]); },
+    deleteMeasurement: (id) => { write('bb.analyses', read<Analysis[]>('bb.analyses', []).filter((a) => a.measurementId !== id)); write('bb.measurements', allM().filter((x) => x.id !== id)); write('bb.measurements.deleted', [...new Set([...dels(), id])]); },
+    getAnalysis: (id) => read<Analysis[]>('bb.analyses', []).find((a) => a.measurementId === id) ?? null,
+    saveAnalysis: (a) => write('bb.analyses', [...read<Analysis[]>('bb.analyses', []).filter((x) => x.measurementId !== a.measurementId), a]),
+    mergeAnalyses: (incoming) => {
+      const have = read<Analysis[]>('bb.analyses', []); const ids = new Set(have.map((a) => a.measurementId));
+      const fresh = incoming.filter((a) => !ids.has(a.measurementId)); if (fresh.length) write('bb.analyses', [...have, ...fresh]); return fresh.length;
+    },
     pendingMeasurementDeletes: dels,
     clearPendingDeletes: (ids) => write('bb.measurements.deleted', dels().filter((x) => !ids.includes(x))),
     mergeMeasurements: (incoming) => {

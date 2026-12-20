@@ -53,3 +53,9 @@ export interface Measurement {
   indices: Record<string, number | null>;
   updatedAt?: string;
 }
+
+/** AI report of one measurement (phase 6). Only text and numbers; never photos. */
+export interface Analysis {
+  measurementId: string; profile: ProfileId; createdAt: string;
+  report: { resumen: string; zonas: { zona: string; prioridad: string; tipo: string }[]; observaciones_postura: string[]; enfasis_sugerido: Record<string, number | undefined>; advertencias: string[] };
+}
