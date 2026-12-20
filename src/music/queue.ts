@@ -15,7 +15,7 @@ function toTrack(f: QFile, isTheme: boolean): Track {
   return { id: f.id, name: f.name, profile: f.profile, isTheme, title: titleOf(f.name, isTheme) };
 }
 
-function shuffle<T>(arr: T[], rng: () => number): T[] {
+function shuffleArr<T>(arr: T[], rng: () => number): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -37,8 +37,9 @@ export function splitTracks(files: QFile[]) {
   return { themes, playlist };
 }
 
-export function buildQueue(mode: Mode, files: QFile[], rng: () => number = Math.random): Track[] {
+export function buildQueue(mode: Mode, files: QFile[], rng: () => number = Math.random, doShuffle = true): Track[] {
   const { themes, playlist } = splitTracks(files);
+  const shuffle = doShuffle ? shuffleArr : <T,>(a: T[], _r: () => number) => a.slice();
   if (mode === 'pair') {
     const head = [themes.memo, themes.jahziel].filter((t): t is Track => !!t);
     return [...head, ...shuffle([...playlist.memo, ...playlist.jahziel], rng)];
