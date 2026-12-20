@@ -13,6 +13,7 @@ import { readMusicConfig } from '../src/music/config';
 import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
 import { createAccount } from '../src/cloud/account';
+import { measurePhoto } from '../src/analysis/client';
 import { readCloudConfig } from '../src/cloud/config';
 import { todayISO } from '../src/engine/calendar';
 import { coupleDay } from '../src/engine/couple';
@@ -773,6 +774,6 @@ fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() =>
 render();
 
 // Handy for tests / debugging
-window.__bb = { S, actions, render, P, music: { cache } };
+window.__bb = { S, actions, render, P, music: { cache }, measurePhoto };
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('sw.js').catch(() => {});
