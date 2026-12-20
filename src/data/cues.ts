@@ -14,6 +14,7 @@ export const CUES: Record<string, string[]> = {
   'elevaciones-laterales': ['Codos levemente flexionados', 'Sube hasta la altura de los hombros', 'Baja lento'],
   'curl-biceps': ['Codos pegados al cuerpo', 'Sube sin balancear el tronco', 'Baja lento'],
   'curl-martillo': ['Palmas enfrentadas', 'Codos fijos junto al cuerpo', 'Baja controlado'],
+  'fondos-banco': ['Manos en un banco o silla firme, talones en otro', 'Baja doblando los codos hacia atrás', 'Sube sin encoger los hombros'],
   'extension-triceps': ['Codo apuntando al techo y fijo', 'Estira el brazo completo', 'Baja lento detrás de la cabeza'],
   'sentadilla-goblet': ['Mancuerna pegada al pecho', 'Baja entre las rodillas con la espalda recta', 'Empuja con los talones'],
   'peso-muerto-rumano': ['Cadera hacia atrás, rodillas suaves', 'Pesos cerca de las piernas', 'Espalda recta, sube apretando glúteos'],

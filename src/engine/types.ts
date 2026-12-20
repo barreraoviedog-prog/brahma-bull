@@ -24,7 +24,18 @@ export interface Equipment {
 
 export interface Item { exerciseId: string; sets: number; reps?: number; workSec?: number; restSec: number; load?: string; loadKg?: number; perLane?: [string, string] }
 export interface Block { key: 'calentamiento' | 'fuerza' | 'hiit' | 'movilidad'; label: string; items: Item[] }
-export interface DayPlan { key: string; focus: string; kind: 'training' | 'active-rest' | 'rest'; blocks: Block[]; notes?: string[] }
+/** A problem found by the routine validator (src/engine/validate.ts). `error` = the plan must not be delivered as is. */
+export interface PlanIssue { code: 'EMPTY_MAIN' | 'OFF_TARGET' | 'MISSING_GROUP' | 'TOO_FEW' | 'TOO_SHORT' | 'LIMITATION'; severity: 'error' | 'warning'; message: string; groups?: Group[] }
+export interface DayPlan {
+  key: string; focus: string; kind: 'training' | 'active-rest' | 'rest'; blocks: Block[];
+  /** User-facing explanations (Spanish): what is missing and what to do about it. */
+  notes?: string[];
+  /** 'ok' normal; 'reducida' = shorter than the target for lack of compatible exercises; 'insuficiente' = no valid main block. */
+  status?: 'ok' | 'reducida' | 'insuficiente';
+  issues?: PlanIssue[];
+  /** Real estimated duration in minutes (work + rests + transitions). */
+  estMin?: number;
+}
 
 export interface ProfileData {
   id: ProfileId; goal: string; emphasis: Partial<Record<Group, number>>;
@@ -33,9 +44,13 @@ export interface ProfileData {
   updatedAt?: string;
   /** Corrective drill ids (from the posture analysis) added to the warm-up of training days. */
   correctives?: string[];
+  /** Exercise ids the person never wants (any reason). */
+  excluded?: string[];
+  /** Exercise ids to prefer when several fit. */
+  preferred?: string[];
 }
 export interface Week { n: number; deload: boolean; days: Record<string, DayPlan> }
-export interface Program { profile: ProfileId; startDate: string; weeks: Week[]; updatedAt?: string }
+export interface Program { profile: ProfileId; startDate: string; weeks: Week[]; updatedAt?: string; }
 export interface SessionLog {
   /** Stable id made on the device; re-sending the same log never duplicates it. */
   id?: string;

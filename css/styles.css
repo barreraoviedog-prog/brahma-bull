@@ -52,7 +52,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pcard.pareja .lbl small { font-size: 36px; letter-spacing: .1em; color: #ccc; margin-top: 8px; }
 /* ---------- Profile home ---------- */
 .bg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
-.home-right { position: absolute; left: 1290px; top: 250px; width: 570px; display: flex; flex-direction: column; gap: 36px; }
+.home-right { position: absolute; left: 1290px; top: 170px; width: 570px; display: flex; flex-direction: column; gap: 22px; }
 .bigbtn { height: 190px; border-radius: 34px; border: 4px solid var(--edge-a); background: rgba(0,0,0,.7); font-size: 86px; padding: 0 44px; display: flex; align-items: center; }
 .bigbtn.primary { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
 .today { font-size: 32px; color: #ddd; line-height: 1.25; }
@@ -75,6 +75,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row .sr { color: var(--num); text-align: center; } .row .tm { text-align: right; padding-right: 22px; }
 .plan-panel { position: absolute; left: 1110px; top: 130px; width: 770px; height: 700px; border-radius: 36px; overflow: hidden; }
 .plan-panel img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.plan-note { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px; background: rgba(5,5,5,.97); border-top: 3px solid var(--num); font-size: 26px; line-height: 1.2; color: #fff; }
+.plan-note p { margin: 4px 0; }
 .start { position: absolute; left: 1110px; top: 850px; width: 770px; height: 190px; border-radius: 48px; background: var(--btn); color: var(--btn-ink); display: flex; align-items: center; justify-content: center; gap: 34px; font-size: 110px; }
 .start svg { width: 78px; height: 78px; fill: currentColor; }
 .note { position: absolute; left: 1110px; top: 1050px; font-size: 28px; color: #bbb; }
@@ -419,3 +421,22 @@ body.receiver { cursor: none; overflow: hidden; background: #000; } .rc-wait { p
 
 /* Ajustes is taller than 1080 px with all options: the card scrolls (the remote's focus scrolls it) */
 .settings .set-card { max-height: 830px; overflow-y: auto; padding: 14px 18px 14px 14px; }
+/* ---------- BULL VISION (contar con cámara) ---------- */
+#vis-root { position: fixed; inset: 0; z-index: 60; background: #0B0B0B; color: #fff; font-family: 'Barlow', sans-serif; }
+#vis-root video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); background: #000; }
+#vis-root .vis-cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vis-box { position: absolute; inset: 6vmin 8vw; display: flex; flex-direction: column; gap: 3vmin; justify-content: center; align-items: center; text-align: center; }
+.vis-box h1 { font-size: 9vmin; color: var(--hdr); } .vis-note { font-size: 3.2vmin; line-height: 1.25; color: #ddd; max-width: 80vw; }
+.vis-row { display: flex; flex-wrap: wrap; gap: 2.4vmin; justify-content: center; } .vis-row .bigbtn { height: auto; font-size: 6vmin; padding: 2vmin 4vmin; } .vis-row .bigbtn.sm { font-size: 4.4vmin; } .vis-row .smallbtn { font-size: 3.2vmin; padding: 1.4vmin 2.6vmin; }
+.vis-big { font-size: 34vmin; line-height: 1; color: var(--num); }
+.vis-hud { position: absolute; left: 3vw; top: 3vh; display: flex; flex-direction: column; gap: .6vmin; text-shadow: 0 0 2vmin #000, 0 0 1vmin #000; }
+.vis-ex { font-size: 5vmin; color: #fff; } .vis-n { font-size: 30vmin; line-height: .95; color: var(--num); } .vis-ph { font-size: 6vmin; color: #fff; }
+.vis-hint { font-size: 3.6vmin; color: #ffb4b4; font-weight: 700; min-height: 4.4vmin; } .vis-stat { font-size: 2.6vmin; color: #ccc; }
+.vis-bar { position: absolute; left: 0; right: 0; bottom: 3vmin; display: flex; gap: 3vmin; justify-content: center; } .vis-bar .bigbtn { height: auto; font-size: 5vmin; padding: 1.6vmin 4vmin; }
+.vis-cal { position: absolute; left: 0; right: 0; bottom: 18vmin; text-align: center; font-size: 4.4vmin; color: #fff; text-shadow: 0 0 2vmin #000, 0 0 1vmin #000; }
+.vis-sum { display: flex; gap: 6vmin; } .vis-sum div { display: flex; flex-direction: column; font-size: 3vmin; color: #ddd; } .vis-sum b { font-size: 5vmin; color: var(--num); }
+.vis-list { width: 70vw; } .vis-r { display: grid; grid-template-columns: 14vw 20vw 8vw 14vw auto; align-items: center; gap: 1.5vmin; font-size: 3vmin; border-bottom: 2px solid #333; padding: .8vmin 0; text-align: left; } .vis-r b { font-size: 5vmin; color: var(--num); }
+#vis-root [data-f]:focus-visible, #vis-root [data-f]:focus { outline: .8vmin solid #fff; outline-offset: .6vmin; }
+.home-right .bigbtn { height: 150px; font-size: 76px; } .home-right .bigbtn.sm { font-size: 58px; }
+.back-btn { position: fixed; right: 50px; bottom: 36px; z-index: 5; font-size: 40px; padding: 14px 34px; border-radius: 26px; border: 3px solid rgba(255,255,255,.75); background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+.back-btn:active { background: var(--btn); color: var(--btn-ink); }

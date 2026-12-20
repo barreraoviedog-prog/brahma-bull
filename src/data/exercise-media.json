@@ -625,5 +625,20 @@
   "webp": "exercises/webp/movilidad-cadera-rodillas.webp",
   "webpFrames": 52,
   "gender": "male"
+ },
+ "fondos-banco": {
+  "video": "exercises/vid/fondos-banco.mp4",
+  "frameCount": 104,
+  "fps": 24,
+  "source": "namnq/workout-free-videos",
+  "sourceSlug": "tricep-bench-dip",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/tricep-bench-dip.mp4",
+  "thumb": "exercises/thumb/fondos-banco.jpg",
+  "webp": "exercises/webp/fondos-banco.webp",
+  "webpFrames": 35,
+  "gender": "male"
  }
 }
