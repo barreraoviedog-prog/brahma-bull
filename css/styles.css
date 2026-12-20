@@ -386,3 +386,77 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .set-diag b { color: var(--num); }
 .set-credits { font-size: 24px; color: #888; } .set-credits b { color: #bbb; }
 .anim.gif img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 1 !important; }
+
+/* ================= PHONE · portrait (<768 px) =================
+   Canvas is 1080 px wide and as tall as the phone needs (app.js fit()). Only the
+   screens listed in PORTRAIT_SCREENS use it; the others keep the 16:9 TV layout. */
+#stage.pt { background: var(--bg); }
+.pt .select .logo { left: 50%; top: 20px; width: 380px; height: 380px; transform: translateX(-50%); }
+.pt .select .pcard { left: 70px !important; width: 940px; height: 440px; }
+.pt .select .pcard.memo { top: 420px; } .pt .select .pcard.pareja { top: 890px; } .pt .select .pcard.jahziel { top: 1360px; }
+.pt .select .pcard img { object-fit: cover; object-position: 50% 18%; }
+.pt .pcard.pareja .strips { height: 270px; } .pt .pcard.pareja .lbl { font-size: 76px; }
+.pt .set-btn { left: 70px; right: 70px; top: auto; bottom: 60px; text-align: center; font-size: 38px; }
+
+.pt .bg { width: 1080px; height: 608px; object-fit: cover; }
+.pt .home-right { left: 40px; top: 680px; width: 1000px; gap: 34px; }
+.pt .bigbtn { height: 220px; font-size: 92px; }
+.pt .today { font-size: 38px; }
+.pt .smallbtn { font-size: 34px; }
+.pt .notice { top: auto; bottom: 40px; left: 40px; right: 40px; }
+.pt .nt-go { flex: 1; font-size: 34px; }
+.pt #music-root[data-screen] { top: 24px !important; bottom: auto !important; right: 20px !important; }
+
+.pt .plan-head { left: 30px; right: 30px; top: 16px; height: auto; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 10px; padding-right: 170px; }
+.pt .plan-head .sep { display: none; }
+.pt .plan-head img { height: 80px; }
+.pt .plan-head h1 { font-size: 64px; }
+.pt .plan-head h2 { font-size: 42px; white-space: normal; width: 100%; }
+.pt .plan-list { left: 20px; width: 1040px; top: 190px; bottom: 230px; overflow-y: auto; }
+.pt .row { grid-template-columns: 150px 1fr 130px 110px; column-gap: 14px; height: 92px; padding-left: 8px; }
+.pt .row .th { width: 148px; height: 76px; }
+.pt .row .nm { font-size: 40px; } .pt .row .sr, .pt .row .tm { font-size: 42px; } .pt .row .tm { padding-right: 6px; }
+.pt .blk { font-size: 42px; }
+.pt .plan-panel { display: none; }
+.pt .start { left: 40px; right: 40px; width: auto; top: auto; bottom: 40px; height: 170px; font-size: 90px; }
+.pt .rest-box { left: 40px; top: 260px; width: 1000px; }
+.pt .rest-h { font-size: 84px; }
+.pt .rest-box .bigbtn { height: 150px; font-size: 56px; }
+.pt .home-right .bigbtn.sm { height: 190px; font-size: 70px; }
+
+/* session */
+.pt .topbar { left: 20px; right: 20px; top: 20px; height: 150px; padding-right: 170px; flex-wrap: wrap; align-content: center; }
+.pt .topbar .logo { height: 84px; margin-right: 16px; } .pt .topbar .sep { display: none; }
+.pt .topbar .focus { font-size: 52px; width: auto; max-width: 600px; }
+.pt .prog { width: 100%; margin: 4px 0 0; } .pt .prog .bar { height: 20px; } .pt .prog .lbl { font-size: 30px; margin-top: 2px; }
+.pt .mini-slot { display: none; }
+.pt .wcard { left: 30px; top: 190px; width: 1020px; height: auto; bottom: 860px; border-radius: 32px; }
+.pt .exname { left: 40px; top: auto; bottom: 770px; width: 1000px; font-size: 62px !important; }
+.pt .setline { left: 40px; top: auto; bottom: 650px; font-size: 40px; }
+.pt .reps { left: 40px; top: auto; bottom: 575px; font-size: 52px; }
+.pt .load { left: 40px; top: auto; bottom: 520px; font-size: 30px; width: 620px; }
+.pt .listo { left: 40px; top: auto; bottom: 405px; font-size: 44px; }
+.pt .ring, .pt .ring.rest { left: 700px; top: auto; bottom: 395px; width: 340px; height: 340px; }
+.pt .ring .mid .big, .pt .ring.rest .mid .big { font-size: 96px; } .pt .ring .mid .lab { font-size: 40px; }
+.pt .plus { left: 40px; top: auto; bottom: 660px; width: 260px; height: 90px; font-size: 52px; }
+.pt .tip { left: 40px; top: auto; bottom: 395px; width: 630px; height: 250px; font-size: 38px; }
+.pt .next { left: 40px; top: auto; bottom: 195px; width: 1000px; height: 170px; }
+.pt .next .th { width: 200px; height: 130px; } .pt .next .tx .a { font-size: 48px; } .pt .next .tx .b { font-size: 42px; }
+.pt .btns { left: 30px; top: auto; bottom: 40px; width: 1020px; height: 130px; grid-template-columns: 1fr 1.1fr 1fr; gap: 14px; }
+.pt .btn { font-size: 46px; gap: 10px; } .pt .btn svg { width: 40px; height: 40px; }
+.pt .keyhint { display: none; }
+.pt .pill { font-size: 48px; }
+.pt .overlay h2 { font-size: 150px; } .pt .overlay .btn { width: 900px; }
+.pt .frame::before, .pt .frame::after { width: 220px; height: 170px; }
+
+/* done */
+.pt .done .art { width: 1080px; height: 820px; }
+.pt .done .ok { left: 40px; top: 850px; font-size: 56px; }
+.pt .done h1 { left: 40px; top: 930px; width: 1000px; font-size: 128px; }
+.pt .stats { left: 40px; top: 1300px; width: 1000px; }
+.pt .home-btn { left: 40px; top: 1590px; width: 1000px; height: 160px; font-size: 72px; }
+
+/* pareja home */
+.pt .ph-title { left: 0; right: 0; text-align: center; top: 30px; font-size: 120px; }
+.pt .ph-img { top: 190px; width: 500px; height: 580px; } .pt .ph-a { left: 30px; } .pt .ph-b { left: 550px; }
+.pt .ph-img + .home-right, .pt .home-right[style] { top: 810px !important; }

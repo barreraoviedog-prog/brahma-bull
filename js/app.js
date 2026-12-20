@@ -619,6 +619,7 @@ function paintClockPair() {
 
 /* ---------- rendering ---------- */
 function render() {
+  fit();
   stage.dataset.theme = S.profile?.theme ?? 'none';
   stage.innerHTML = screens[S.screen]();
   stage.appendChild(musicRoot); // root-mounted: survives every screen change
@@ -953,7 +954,17 @@ window.addEventListener('keydown', (e) => {
   if (isBack(e)) { back(); e.preventDefault(); }
 });
 
+const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest']);
 function fit() {
+  const pt = innerWidth < 768 && innerHeight > innerWidth && PORTRAIT_SCREENS.has(S.screen);
+  stage.classList.toggle('pt', pt);
+  if (pt) {
+    const s = innerWidth / 1080;
+    stage.style.width = '1080px'; stage.style.height = `${Math.ceil(innerHeight / s)}px`;
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    return;
+  }
+  stage.style.width = ''; stage.style.height = '';
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
 }
