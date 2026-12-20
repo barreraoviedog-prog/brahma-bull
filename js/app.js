@@ -25,12 +25,14 @@ import { coupleDay } from '../src/engine/couple';
 import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS, EMPHASIS_OPTIONS, stepHeight } from '../src/onboarding/model';
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
+import { initSender, watchAvailability, startMirror, mirrorState } from './mirror.js';
 import MEDIA from '../src/data/exercise-media.json';
 import { CUES } from '../src/data/cues.ts';
 import { MIN_FRAMES } from '../src/data/media-rules.ts';
 import { buildChecklist } from '../src/onboarding/firststeps';
 
 const stage = document.getElementById('stage');
+initSender(stage);
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
 const musicRoot = document.createElement('div');
 musicRoot.id = 'music-root';
@@ -898,6 +900,15 @@ const actions = {
   home() { closeCast(); actions.switch(); },
   cast() { openCast(); },
   castClose() { closeCast(); },
+  async castFind() {
+    const el = () => stage.querySelector('#cast-avail');
+    const ok = await startMirror(stage, (st) => { const e = el(); if (!e) return;
+      if (st === 'on') e.textContent = 'Duplicando en la TV ✓ (la música sigue sonando en el celular).';
+      else if (st === 'off') e.textContent = 'Se cortó la conexión con la TV.';
+      else if (st === 'none') e.textContent = 'No encontré ninguna TV en esta Wi-Fi.';
+      else if (st === 'error') e.textContent = 'No se pudo conectar con la TV. Inténtalo otra vez.'; });
+    if (!ok && mirrorState() !== 'on') toast('Si tu TV no aparece, usa el duplicado del sistema');
+  },
   async castFull() {
     try { await document.documentElement.requestFullscreen?.(); } catch { /* not allowed */ }
     try { await screen.orientation?.lock?.('landscape'); } catch { /* iOS / desktop: rotate by hand */ }
@@ -941,16 +952,20 @@ function openCast() {
   ov.id = 'cast-ov'; ov.className = 'cast-ov';
   ov.innerHTML = `<div class="cast-card" role="dialog" aria-label="Proyectar en la TV">
     <h2>PROYECTAR EN LA TV</h2>
-    <p><b>1.</b> Gira el celular en horizontal.</p>
+    <p><b>1.</b> Conecta la TV y el celular a la <b>misma Wi-Fi</b> y gira el celular en horizontal.</p>
+    <button class="bigbtn" data-f data-autofocus data-act="castFind">${mirrorState() === 'on' ? 'TV CONECTADA ✓ · CAMBIAR' : 'BUSCAR TV EN MI WI-FI'}</button>
+    <p class="cast-note" id="cast-avail">Buscando TV en tu Wi-Fi…</p>
+    <p><b>Si tu TV no aparece</b> (Samsung, LG sin Chromecast):</p>
     <p><b>Android:</b> desliza el panel de arriba y pulsa <b>Transmitir</b>, <b>Smart View</b> o <b>Duplicar pantalla</b>. Elige tu TV.</p>
     <p><b>iPhone:</b> abre el Centro de control, pulsa <b>Duplicar pantalla</b> y elige tu TV o Apple TV.</p>
     <p class="cast-note">La web no puede encender la TV por sí sola: el duplicado lo activa el sistema del celular.</p>
     <div class="cast-btns">
-      <button class="bigbtn" data-f data-autofocus data-act="castFull">PANTALLA COMPLETA</button>
+      <button class="smallbtn" data-f data-act="castFull">PANTALLA COMPLETA</button>
       <button class="smallbtn" data-f data-act="castClose">CERRAR</button>
     </div></div>`;
   stage.appendChild(ov);
   ov.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
+  watchAvailability((t) => { const el = stage.querySelector('#cast-avail'); if (el) el.textContent = t; });
 }
 function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
 

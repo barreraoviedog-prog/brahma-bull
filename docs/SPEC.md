@@ -560,3 +560,10 @@ brahma-bull/
 - Reproducción: bucle continuo a 960 px (mp4) o 1280 px (namnq), `image-rendering` nítido; **L** 0,5×, **P** pausa, **▲▼** cuadro a cuadro en pausa; 2–3 pistas de técnica en español (`src/data/cues.ts`).
 - Test (`src/data/media.test.ts`): recorre MEMO, JAHZIEL y PAREJA y **falla si algún ejercicio tiene frameCount < 6**.
 
+### 16.13 Duplicar pantalla: buscar TV en la misma Wi-Fi (v1.6)
+- El botón «Proyectar» abre **BUSCAR TV EN MI WI-FI**: usa la Presentation API (`js/mirror.js`, `src/cast/presentation.ts`). El navegador del celular lista las TV con Chromecast / Google TV / Android TV que están en la **misma red Wi-Fi**; al elegir una, la TV abre esta misma app en modo espejo (`#tv-espejo`, `js/boot.js` decide qué cargar) y el celular le envía lo que se ve. Un texto en vivo dice si hay TV disponibles.
+- Se registra también como `navigator.presentation.defaultRequest`: aparece en el menú «Transmitir…» de Chrome.
+- Privacidad: el espejo es el HTML ya dibujado; se quitan las fotos del celular (`blob:`/`data:`) y los avisos/superposiciones. La música sigue sonando en el celular.
+- Límites (honestos): solo Chrome/Edge en Android (iPhone/Safari no tiene Presentation API: se usa «Duplicar pantalla» de iOS/AirPlay); las TV Samsung/LG sin Chromecast no aparecen: se usa Smart View / Duplicar pantalla del sistema (instrucciones en la misma ventana). Una web no puede descubrir TV por sí sola fuera de esta API.
+- Probado: receptor y emisor con Playwright (la TV recibe el estado y el video sigue reproduciéndose); **no probado con una TV real**.
+
