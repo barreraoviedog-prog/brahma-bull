@@ -1,3 +1,7 @@
+@font-face { font-family: 'Barlow'; font-weight: 500; font-style: normal; font-display: swap; src: url('../assets/fonts/barlow-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-style: normal; font-display: swap; src: url('../assets/fonts/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; font-style: normal; font-display: swap; src: url('../assets/fonts/barlow-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-style: italic; font-display: swap; src: url('../assets/fonts/barlow-condensed-latin-800-italic.woff2') format('woff2'); }
 /* BRHAMA BULL — TV first. Design canvas 1920×1080, scaled to the screen by app.js. */
 :root { --bg: #0B0B0B; --ink: #fff; }
 
