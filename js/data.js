@@ -1,16 +1,13 @@
 // Catalog + sample plans (F2). Real calendar/engine arrives in F3 (SPEC §10).
 // Numbers in the mockups are examples; anything the owner has not given is marked [FALTA: …].
 
-const frames = (who, id) => [1, 2, 3].map((n) => `assets/ex/${who}/${id}_${n}.jpg`);
-
-// `frames` only exists for exercises whose images were delivered (SPEC §9.3, §14).
+// Exercise images are discovered via public/assets/ex/manifest.json (`npm run frames`), not listed here (SPEC §9.3, §14).
 export const CATALOG = {
   'sentadilla': { id: 'sentadilla', nombre: 'Sentadillas', tempo_s: 3 },
   'flexiones': { id: 'flexiones', nombre: 'Flexiones', tempo_s: 3 },
   'jumping-jacks': { id: 'jumping-jacks', nombre: 'Jumping jacks', tempo_s: 1.5 },
   'press-banca-suelo': {
     id: 'press-banca-suelo', nombre: 'Press de banca en el suelo', corto: 'Press en el suelo', tempo_s: 3,
-    frames: { memo: frames('memo', 'press-banca-suelo'), jahziel: frames('jahziel', 'press-banca-suelo') },
   },
   'remo-mancuerna': { id: 'remo-mancuerna', nombre: 'Remo con mancuerna', tempo_s: 3 },
   'curl-biceps': { id: 'curl-biceps', nombre: 'Curl de bíceps', tempo_s: 3 },

@@ -10,6 +10,8 @@ import { startMusic, mountMusicPlayer, cache } from '../src/music/player';
 import { syncMusic, TokenExpiredError } from '../src/music/sync';
 import { requestAccessToken, createDriveClient } from '../src/music/drive';
 import { readMusicConfig } from '../src/music/config';
+import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
+import { framesFor } from '../src/anim/manifest.mjs';
 
 const stage = document.getElementById('stage');
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
@@ -36,8 +38,9 @@ function silhouette(color = 'var(--hdr)') {
     <circle cx="100" cy="38" r="22" fill="${color}" stroke="none"/><path d="M100 70v82M100 90l-46 34M100 90l46 34M100 152l-34 82M100 152l34 82"/></svg>`;
 }
 
+let FRAMES = {}; // manifest of delivered exercise images (public/assets/ex/manifest.json, built by `npm run frames`)
 function exImages(ex, who = S.profile?.id) {
-  const f = ex.frames?.[who];
+  const f = framesFor(FRAMES, ex.id, who);
   if (!f && !warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] faltan imágenes de "${ex.id}" (${who}); usando silueta genérica`); }
   return f;
 }
@@ -46,13 +49,14 @@ const thumb = (ex, who) => {
   return f ? `<img src="${f[0]}" alt="">` : silhouette();
 };
 
-/** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s, silhouette if frames are missing. */
+/** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s (driven by src/anim), animated silhouette if frames are missing. */
 function animator(ex, { still = false } = {}, who) {
   const f = exImages(ex, who);
+  const st = still ? ' data-still="1"' : '';
   if (!f) {
-    return `<div class="sil">${silhouette()}<div class="miss">[FALTA: imágenes de ${esc(ex.nombre)}]</div></div>`;
+    return `<div class="sil" data-tempo="${ex.tempo_s}"${st}><div data-body>${silhouette()}</div><div class="miss">[FALTA: imágenes de ${esc(ex.nombre)}]</div></div>`;
   }
-  return `<div class="anim ${still ? '' : 'on'}" style="--t:${ex.tempo_s}s">${f.map((src) => `<img src="${src}" alt="">`).join('')}</div>`;
+  return `<div class="anim" data-tempo="${ex.tempo_s}"${st}>${f.map((src, i) => `<img src="${src}" alt="" style="opacity:${i === 0 ? 1 : 0}">`).join('')}<span class="arrows" aria-hidden="true">↑↓</span></div>`;
 }
 
 function itemSummary(it) {
@@ -420,6 +424,7 @@ function render() {
   stage.dataset.theme = S.profile?.theme ?? 'none';
   stage.innerHTML = screens[S.screen]();
   stage.appendChild(musicRoot); // root-mounted: survives every screen change
+  mountAnimators(stage);
   musicRoot.dataset.screen = S.screen;
   const el = stage.querySelector('[data-autofocus]') ?? focusables(stage)[0];
   el?.focus({ preventScroll: true });
@@ -497,6 +502,7 @@ function setPaused(on) {
   const pair = S.screen === 'pairSession';
   if ((pair ? S.pair : S.sess).paused === on) return;
   if (pair) S.pair = P.togglePause(S.pair); else S.sess = togglePause(S.sess);
+  setAnimatorsPaused(on);
   const ov = stage.querySelector('#ov');
   if (ov) {
     ov.hidden = !on;
@@ -618,6 +624,7 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 mountMusicPlayer(musicRoot);
+fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); });
 render();
 
 // Handy for tests / debugging

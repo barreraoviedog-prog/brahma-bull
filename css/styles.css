@@ -101,16 +101,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .anim { position: absolute; inset: 0; }
 .anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
 .anim img:first-child { opacity: 1; }
-.anim.on img { animation: frame var(--t, 3s) linear infinite; }
-.anim.on img:nth-child(1) { animation-name: f1; opacity: 1; } .anim.on img:nth-child(2) { animation-name: f2; } .anim.on img:nth-child(3) { animation-name: f3; }
-@keyframes f1 { 0%, 8% { opacity: 1 } 18%, 82% { opacity: 0 } 92%, 100% { opacity: 1 } }
-@keyframes f2 { 0%, 12% { opacity: 0 } 25%, 30% { opacity: 1 } 40%, 60% { opacity: 0 } 70%, 80% { opacity: 1 } 90%, 100% { opacity: 0 } }
-@keyframes f3 { 0%, 32% { opacity: 0 } 45%, 55% { opacity: 1 } 68%, 100% { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) {
-  .anim.on img { animation: none !important; opacity: 0; } .anim.on img:nth-child(3) { opacity: 1; }
-}
 .sil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #111; }
-.sil svg { height: 440px; animation: bob 1.6s ease-in-out infinite; }
+.sil svg { height: 440px; }
 .sil .miss { font-size: 30px; color: #888; margin-top: 10px; }
 @keyframes bob { 50% { transform: translateY(-14px) scale(1.02); } }
 
@@ -264,3 +256,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #music-root[data-screen="session"], #music-root[data-screen="pairSession"] { width: 540px; }
 #music-root[data-screen="session"] .mp-vol, #music-root[data-screen="pairSession"] .mp-vol { display: none; }
 .mp-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.anim { will-change: transform; } .anim .arrows { display: none; position: absolute; right: 30px; bottom: 24px; font-size: 90px; color: var(--hdr); }
+.anim.reduced .arrows { display: block; }
