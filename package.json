@@ -11,6 +11,9 @@
     "exercises": "node --experimental-strip-types scripts/build-exercises.ts",
     "avatars": "node --experimental-strip-types scripts/crop-avatars.ts",
     "wger": "node --experimental-strip-types scripts/build-wger.ts",
+    "extras": "node scripts/build-extras.mjs",
+    "female-report": "vite build --ssr scripts/report-female.ts --outDir node_modules/.cache/rf --emptyOutDir --logLevel warn && node node_modules/.cache/rf/report-female.js",
+    "repdb": "node --experimental-strip-types scripts/import-repdb.ts",
     "namnq": "node --experimental-strip-types scripts/build-namnq.ts",
     "media-report": "node --experimental-strip-types scripts/media-report.ts",
     "gymvisual": "node --experimental-strip-types scripts/import-gymvisual.ts"
@@ -19,6 +22,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@types/howler": "^2.2.13",
     "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
     "fake-indexeddb": "^6.2.9",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
@@ -32,6 +36,7 @@
     "@supabase/supabase-js": "^2.120.1",
     "howler": "^2.2.4",
     "motion": "^15.0.3",
+    "qrcode": "^1.5.4",
     "qrcode-generator": "^2.0.4",
     "zod": "^4.6.7"
   }

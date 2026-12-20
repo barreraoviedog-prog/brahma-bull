@@ -25,11 +25,10 @@ export async function startMusic(mode: Mode) {
 
 const I = {
   home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cast: '<svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2h-6M3 12a8 8 0 018 8M3 16a4 4 0 014 4M3 20h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 /** Builds the mini player (top bar pill, profile colours) inside `root`. Re-parenting `root` keeps its state. */
-export interface PlayerHooks { onHome?: () => void; onCast?: () => void }
+export interface PlayerHooks { onHome?: () => void }
 
 let toastTimer: number | undefined;
 /** 3 s notice (title of the song that just started, mute, …). Lives outside the scaled stage so it never gets re-rendered away. */
@@ -42,11 +41,10 @@ export function songToast(text: string, ms = 3000) {
   toastTimer = window.setTimeout(() => el!.classList.remove('show'), ms);
 }
 
-/** No player bar: music is automatic and shuffled. Only the home and cast buttons remain, plus keys M (mute) and N (next). */
+/** No player bar: music is automatic and shuffled. Only the home button remains, plus keys M (mute) and N (next). */
 export function mountMusicPlayer(root: HTMLElement, hooks: PlayerHooks = {}) {
   root.innerHTML = `<div class="mp tools">
     <button class="mp-b tool home" data-m="home" aria-label="Menú de inicio" title="Menú de inicio">${I.home}</button>
-    <button class="mp-b tool" data-m="cast" aria-label="Proyectar en la TV" title="Proyectar en la TV">${I.cast}</button>
   </div>`;
   let lastId: string | undefined;
   engine.onChange((s) => {
@@ -61,7 +59,6 @@ export function mountMusicPlayer(root: HTMLElement, hooks: PlayerHooks = {}) {
     if (!el) return;
     e.stopPropagation();
     if (el.dataset.m === 'home') hooks.onHome?.();
-    else if (el.dataset.m === 'cast') hooks.onCast?.();
   });
   // Phones block autoplay when playback starts after an await: retry on the first tap.
   const retry = () => engine.resumeIfBlocked();

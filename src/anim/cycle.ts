@@ -16,3 +16,10 @@ export function pose(phase: number): Pose {
   const opacity: [number, number, number] = [1, Math.min(1, pos), Math.max(0, pos - 1)];
   return { weights: w, opacity, pos, y: -10 * k + 0, scale: 1 + 0.03 * k };
 }
+
+/** Flipbook of N ≥ 2 real frames (own avatar drawings): ping-pong 1→N→1 once per cycle. */
+export function seqIndex(phase: number, n: number): number {
+  if (!(n >= 2)) return 0;
+  const p = Number.isFinite(phase) ? ((phase % 1) + 1) % 1 : 0;
+  return Math.min(n - 1, Math.round((1 - Math.abs(2 * p - 1)) * (n - 1)));
+}

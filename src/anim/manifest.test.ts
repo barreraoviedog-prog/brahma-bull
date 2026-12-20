@@ -37,3 +37,13 @@ describe('framesFor', () => {
     expect(framesFor(null, 'a', 'memo')).toBeNull();
   });
 });
+
+import { buildFemaleFrames } from './manifest.mjs';
+describe('cuadros propios de JAHZIEL (≥ 6)', () => {
+  it('acepta 6+ cuadros consecutivos y descarta los incompletos', () => {
+    const six = [1, 2, 3, 4, 5, 6].map((n) => `curl-biceps_${n}.png`);
+    const out = buildFemaleFrames([...six, 'dead-bug_1.png', 'dead-bug_2.png', 'dead-bug_3.png', 'x_1.png', 'x_2.png', 'x_3.png', 'x_4.png', 'x_5.png', 'x_7.png']);
+    expect(out['curl-biceps']).toHaveLength(6); expect(out['curl-biceps'][0]).toBe('exercises/jahziel/curl-biceps_1.png');
+    expect(out['dead-bug']).toBeUndefined(); expect(out.x).toBeUndefined();
+  });
+});

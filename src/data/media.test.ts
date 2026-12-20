@@ -30,3 +30,26 @@ describe('animaciones', () => {
   it('el motor no usa ejercicios sin animación válida', () => { expect(hasValidAnimation('no-existe')).toBe(false); });
   it('cada ejercicio tiene 2–3 pistas de técnica', () => { for (const id of used) { const n = CUES[id]?.length ?? 0; expect(n, id).toBeGreaterThanOrEqual(2); expect(n, id).toBeLessThanOrEqual(3); } });
 });
+
+import { clipFor, genderOf, type MediaEntry } from './media-select';
+import MEDIA_JSON from './exercise-media.json';
+describe('fallback WebP, miniatura y género', () => {
+  it('todo ejercicio tiene miniatura y WebP animado con ≥ 6 cuadros', () => {
+    for (const [id, m] of Object.entries(MEDIA_JSON as Record<string, any>)) {
+      expect(m.thumb, id).toMatch(/\.jpg$/); expect(m.webp, id).toMatch(/\.webp$/); expect(m.webpFrames, id).toBeGreaterThanOrEqual(6);
+    }
+  });
+  it('JAHZIEL usa la versión femenina; sin ella cae a la masculina y queda marcado', () => {
+    const t: Record<string, MediaEntry> = {
+      a: { video: 'v/a.mp4', frameCount: 100, female: { video: 'v/a-f.mp4', frameCount: 90 } },
+      b: { video: 'v/b.mp4', frameCount: 100 },
+      c: { video: 'v/c.mp4', frameCount: 100, female: { video: 'v/c-f.mp4', frameCount: 3 } },
+    };
+    expect(genderOf('jahziel')).toBe('female'); expect(genderOf('memo')).toBe('male');
+    expect(clipFor('a', 'jahziel', t)).toMatchObject({ variant: 'female', wantedFemaleButMale: false });
+    expect(clipFor('a', 'memo', t)?.clip.video).toBe('v/a.mp4');
+    expect(clipFor('b', 'jahziel', t)).toMatchObject({ variant: 'male', wantedFemaleButMale: true });
+    expect(clipFor('c', 'jahziel', t)?.variant).toBe('male'); // 3 frames < 6 ⇒ ignored
+    expect(clipFor('zzz', 'memo', t)).toBeNull();
+  });
+});

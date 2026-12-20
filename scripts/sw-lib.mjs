@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export function classify(path) {
   if (path === 'sw.js' || path === 'precache.json') return 'skip';
   if (path.startsWith('models/') || path.startsWith('mediapipe/')) return 'heavy';
+  if (path.startsWith('exercises/webp/')) return 'skip'; // animated-WebP fallback: fetched from the network only if a TV's <video> fails
   return 'shell';
 }
 /** Version = hash of every shell file (path + content), so any change ships a new cache and old ones are dropped. */

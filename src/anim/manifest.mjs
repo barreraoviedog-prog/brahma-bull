@@ -26,6 +26,22 @@ export function buildManifest(files) {
   return out;
 }
 
+/**
+ * JAHZIEL's own drawings: public/exercises/jahziel/{id}_1…N.(png|jpg|webp), N ≥ 6, consecutive from 1.
+ * @param {string[]} files names inside public/exercises/jahziel
+ * @returns {Record<string, string[]>} id → ordered frame URLs
+ */
+export function buildFemaleFrames(files, min = 6) {
+  const acc = {};
+  for (const f of files) { const m = /^(.+)_(\d+)\.(png|jpe?g|webp)$/i.exec(f); if (m) (acc[m[1]] ??= {})[Number(m[2])] = `exercises/jahziel/${f}`; }
+  const out = {};
+  for (const [id, byN] of Object.entries(acc)) {
+    const list = []; for (let n = 1; byN[n]; n++) list.push(byN[n]);
+    if (list.length >= min) out[id] = list;
+  }
+  return out;
+}
+
 export function missingFrames(ids, manifest) {
   const out = [];
   for (const id of ids) for (const who of WHO) {

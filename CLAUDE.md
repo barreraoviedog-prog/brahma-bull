@@ -40,10 +40,11 @@ App web (PWA) de entrenamiento en casa para 2 perfiles (MEMO y JAHZIEL), más un
 - Análisis: la foto real es la base; nunca monigote. Nada de % de grasa, IMC, kg ni diagnóstico (texto rechazado por Zod). Fotos privadas; la API key de Anthropic solo en la Edge Function.
 - MediaPipe: delegado GPU primero (el CPU aborta con máscaras en tasks-vision 1.5.0).
 - Ejercicios: animaciones = videos de wger.de (CC-BY-SA, `npm run wger`), mínimo 6 cuadros (`MIN_FRAMES`); un ejercicio solo entra al catálogo si tiene animación real (namnq CC0 / wger CC-BY-SA); los que no, se reemplazan por equivalentes (SPEC §16.11). No publicar GIF de Gym visual sin licencia. Teclas L (0,5×), P (pausa), ▲▼ (cuadro a cuadro).
-- Responsive: bajo 768 px vertical, `#stage.pt` (1080 px de ancho); las pantallas en `PORTRAIT_SCREENS` (js/app.js) tienen diseño vertical.
+- Siempre horizontal 16:9 escalado y pantalla completa (`js/fullscreen.js`, manifest landscape). No hay diseño vertical.
 - Cada commit lleva el trailer Co-Authored-By y Claude-Session.
 - Guías de medición: avatar del perfil (`public/brand/avatar-{perfil}-{vista}.png`, generado con `npm run avatars`), gris al 38 % con contorno `var(--hdr)`. Si falta, silueta genérica en el color del perfil; nunca monigotes de puntos.
 - Animaciones: mínimo 6 cuadros reales por ejercicio (`MIN_FRAMES`, `hasValidAnimation`). Sin animación válida, el ejercicio no entra a rutinas ni se muestra; free-exercise-db solo da datos. El test falla si algún ejercicio de las rutinas tiene frameCount < 6.
 - PAREJA: cada perfil tiene su propio botón NUEVA MEDICIÓN con su avatar.
-- Proyectar en la TV: Presentation API (`js/mirror.js`); la TV abre `#tv-espejo` vía `js/boot.js`. Solo la TV en la misma Wi-Fi con Chromecast/Google TV; el resto usa el duplicado del sistema. No enviar fotos al espejo.
+- No hay "transmitir pantalla": la app se abre directo en el navegador de la TV (Ajustes › Abrir en el TV, con QR). Videos: muted/playsinline/loop/autoplay con WebP de respaldo a los 3 s; solo se precarga el siguiente. Un popup (p. ej. el de Google) saca de pantalla completa: nunca abrir popups al elegir perfil.
+- Medios por género: JAHZIEL usa `female` primero (`clipFor`); si falta, el masculino y queda en `docs/jahziel-femenino.md`. Importador RepDB listo (`npm run repdb`).
 - Plan de hoy en descanso: nunca vacío; 3 opciones (MOVILIDAD SUAVE, ENTRENAR IGUAL, ELEGIR RUTINA); EMPEZAR solo con ≥ 1 ejercicio (`canStart`). Temporizador de foto 3/5/10 s (defecto 5). PAREJA: música aleatoria sin ningún `tema-entrada*` (SPEC §16.14).

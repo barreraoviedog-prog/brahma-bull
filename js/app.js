@@ -14,6 +14,8 @@ import { createLocalRepo } from '../src/store/repo';
 import { todayPlan } from '../src/store/service';
 import { gentleMobility } from '../src/engine/generate';
 import { CAM_SECS, CAM_KEY, normalizeCamSecs } from '../src/camera/timer';
+import QRCode from 'qrcode';
+import { initFullscreen } from './fullscreen.js';
 import { canStart } from '../src/engine/startguard';
 import { pickTrainAnyway, weekSessions } from '../src/engine/restday';
 import { createAccount } from '../src/cloud/account';
@@ -27,15 +29,12 @@ import { coupleDay } from '../src/engine/couple';
 import { newDraft, toggleKg, toggleEmphasis, applyPreset, toProfile, KG_OPTIONS, EMPHASIS_OPTIONS, stepHeight } from '../src/onboarding/model';
 import { mountAnimators, stopAnimators, setAnimatorsPaused } from '../src/anim/animator';
 import { framesFor } from '../src/anim/manifest.mjs';
-import { initSender, watchAvailability, startMirror, mirrorState } from './mirror.js';
-import { castHints } from '../src/cast/presentation';
-import MEDIA from '../src/data/exercise-media.json';
+import { clipFor } from '../src/data/media-select';
 import { CUES } from '../src/data/cues.ts';
 import { MIN_FRAMES } from '../src/data/media-rules.ts';
 import { buildChecklist } from '../src/onboarding/firststeps';
 
 const stage = document.getElementById('stage');
-initSender(stage);
 const SPEED = location.hash.includes('rapido') ? 10 : 1; // #rapido: demo clock x10 (for testing only)
 const musicRoot = document.createElement('div');
 musicRoot.id = 'music-root';
@@ -79,27 +78,49 @@ function exImages(ex, who = S.profile?.id) {
   if (!warned.has(`${ex.id}/${who}`)) { warned.add(`${ex.id}/${who}`); console.warn(`[BRHAMA BULL] sin animación para "${ex.id}"; usando silueta genérica`); }
   return null;
 }
-const gifOf = (ex) => MEDIA[ex.id]?.gif ?? null;
+/** Lists use a tiny lazy <img> (no video decoding on a TV); the big card plays the video. Female clip first for JAHZIEL (SPEC §16.15). */
 const thumb = (ex, who) => {
-  const mv = MEDIA[ex.id]; if (!ownFrames(ex, who) && mv?.video && mv.frameCount >= MIN_FRAMES) return `<video src="${mv.video}#t=1" muted playsinline preload="metadata"></video>`;
-  if (!ownFrames(ex, who) && gifOf(ex)) return `<img src="${gifOf(ex)}" alt="">`;
-  const f = exImages(ex, who);
-  return f ? `<img src="${f[0]}" alt="">` : silhouette();
+  const f = ownFrames(ex, who);
+  if (f) return `<img loading="lazy" decoding="async" src="${f[0]}" alt="">`;
+  const pk = clipFor(ex.id, who ?? S.profile?.id);
+  if (pk?.clip.thumb) return `<img loading="lazy" decoding="async" src="${pk.clip.thumb}" alt="">`;
+  return silhouette();
 };
 
-/** <ExerciseAnimator frames tempo/>: 1→2→3→2→1 over tempo_s (driven by src/anim), animated silhouette if frames are missing. */
+/** <ExerciseAnimator>: own frames (≥ 6) → flipbook; else the licensed clip as <video muted playsinline loop autoplay>, with an animated-WebP fallback if it has not started in 3 s. */
 function animator(ex, { still = false } = {}, who) {
-  const mv = MEDIA[ex.id];
-  if (!ownFrames(ex, who) && mv?.video && mv.frameCount >= MIN_FRAMES) { // real animation (≥ 6 frames): continuous loop, L = slow motion, P = pause, ▲▼ = frame by frame
-    return `<div class="anim vid"><video src="${mv.video}" loop muted playsinline ${still ? '' : 'autoplay'} preload="auto" aria-label="${esc(ex.nombre)}"></video></div>`;
+  const f = ownFrames(ex, who);
+  if (f) return `<div class="anim seq" data-tempo="${ex.tempo_s}"${still ? ' data-still="1"' : ''}>${f.map((src, i) => `<img src="${src}" alt="" style="opacity:${i === 0 ? 1 : 0}">`).join('')}</div>`;
+  const pk = clipFor(ex.id, who ?? S.profile?.id);
+  if (pk?.clip.video) {
+    const c = pk.clip;
+    return `<div class="anim vid" data-webp="${c.webp ?? ''}" data-alt="${esc(ex.nombre)}"><video src="${c.video}" poster="${c.thumb ?? ''}" loop muted playsinline ${still ? '' : 'autoplay'} preload="auto" aria-label="${esc(ex.nombre)}"></video></div>`;
   }
-  if (!ownFrames(ex, who) && gifOf(ex)) return `<div class="anim gif"><img src="${gifOf(ex)}" alt="${esc(ex.nombre)}"></div>`; // GIF loops by itself
-  const f = exImages(ex, who);
-  const st = still ? ' data-still="1"' : '';
-  if (!f) {
-    return `<div class="sil" data-tempo="${ex.tempo_s}"${st}><div data-body>${silhouette()}</div><div class="miss">[FALTA: imágenes de ${esc(ex.nombre)}]</div></div>`;
+  if (pk?.clip.webp) return `<div class="anim gif"><img src="${pk.clip.webp}" alt="${esc(ex.nombre)}"></div>`;
+  return `<div class="sil" data-tempo="${ex.tempo_s}"><div data-body>${silhouette()}</div><div class="miss">[FALTA: animación de ${esc(ex.nombre)}]</div></div>`;
+}
+
+/** TV browsers sometimes refuse or stall <video>: if it is not really playing after 3 s (or errors), swap in the animated WebP. */
+function armVideoFallback() {
+  stage.querySelectorAll('.anim.vid').forEach((box) => {
+    const v = box.querySelector('video'); const webp = box.dataset.webp;
+    if (!v || !webp) return;
+    const swap = () => { if (!box.isConnected || box.dataset.fb) return; box.dataset.fb = '1'; box.classList.replace('vid', 'gif'); box.innerHTML = `<img src="${webp}" alt="${box.dataset.alt ?? ''}">`; };
+    v.addEventListener('error', swap, { once: true });
+    v.play?.()?.catch?.(() => {});
+    if (v.autoplay) setTimeout(() => { if (box.isConnected && !box.dataset.fb && (v.paused || v.readyState < 3 || v.currentTime === 0) && !v.dataset.paused) swap(); }, 3000);
+  });
+}
+
+/** Preload only the next exercise's video (hidden elements, one per person), never the whole routine. */
+const pre = new Map();
+function preloadNext(list) {
+  const want = new Map(list.map(({ id, who }) => [clipFor(id, who)?.clip.video, 1]).filter(([u]) => u));
+  for (const [u, v] of pre) if (!want.has(u)) { v.remove(); pre.delete(u); }
+  for (const u of want.keys()) if (!pre.has(u)) {
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.hidden = true; v.src = u; v.load?.();
+    document.body.appendChild(v); pre.set(u, v);
   }
-  return `<div class="anim" data-tempo="${ex.tempo_s}"${st}>${f.map((src, i) => `<img src="${src}" alt="" style="opacity:${i === 0 ? 1 : 0}">`).join('')}<span class="arrows" aria-hidden="true">↑↓</span></div>`;
 }
 
 const cuesHtml = (ex) => { const c = (CUES[ex.id] ?? []).slice(0, 3); return c.length ? `<ul class="cues">${c.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; };
@@ -221,12 +242,10 @@ function musicSession(mode) {
   S.musicMode = mode;
   const { config } = readMusicConfig(); if (!config) return;
   const hasMusic = () => cache.list().then((l) => l.some((e) => mode === 'pair' || e.profile === mode)).catch(() => false);
+  // Google's token request opens a popup, and any popup kicks the page out of fullscreen. So picking a profile only syncs
+  // when the in-memory token is still valid; otherwise the music plays from the cache and Ajustes › SINCRONIZAR reconnects (SPEC §16.15).
   if (gValid()) { void runSync(true); return; }
-  if (gLinked()) {
-    // The silent request must start now, inside the click, or the browser blocks Google's popup.
-    getToken(config, true).then(() => runSync(true)).catch(async () => { if (!(await hasMusic())) showConnectNotice(); });
-    return;
-  }
+  if (gLinked()) { void hasMusic().then((ok) => { if (!ok) showConnectNotice(); }); return; }
   void hasMusic().then((ok) => { if (!ok) showConnectNotice(); });
 }
 function showConnectNotice() {
@@ -319,6 +338,8 @@ const screens = {
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
         <p class="set-p">Temporizador de la foto: ${CAM_SECS.map((n) => `<button class="smallbtn cam-secs${normalizeCamSecs(localStorage.getItem(CAM_KEY)) === n ? ' on' : ''}" data-f data-act="camSecs" data-k="${n}">${n} s</button>`).join(' ')}</p>
         <p class="set-credits">Versión de la app: <b>${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</b></p>
+        <button class="smallbtn" data-f data-act="openTv">Abrir en el TV (dirección y QR)</button>
+        <button class="smallbtn" data-f data-act="install">Instalar app (pantalla de inicio)</button>
         <button class="smallbtn" data-f data-act="firstSteps">Primeros pasos (estado de la configuración)</button>
         <p class="set-credits"><b>Créditos</b> · Animaciones de ejercicios: namnq/workout-free-videos (CC0) y wger.de, autor Goulart, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC-BY-SA 4.0</a>. Imágenes fijas y datos: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
@@ -340,7 +361,35 @@ const screens = {
       </div></div>`;
   },
 
-  camSecs(d) { localStorage.setItem(CAM_KEY, String(normalizeCamSecs(d.k))); render(); },
+  openTv() {
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    const qr = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules; const n = qr.size; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.data[y * n + x]) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+    return `<div class="screen settings">
+      <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL" style="left:60px;top:40px;height:110px">
+      <h1 class="t set-h">ABRIR EN EL TV</h1>
+      <div class="set-card otv">
+        <p class="set-p">Abre el <b>navegador de la TV</b> (Chrome, Puffin, TV Bro…) y escribe esta dirección. La app corre directo en la TV, con el control remoto: no necesitas duplicar la pantalla del celular.</p>
+        <p class="otv-url t">${esc(url.replace(/^https?:\/\//, ''))}</p>
+        <svg class="otv-qr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Código QR de la app"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>
+        <p class="set-p">O escanea el código con el celular y ábrelo allí. En la TV toca ⋮ › <b>Añadir a favoritos</b> para volver a entrar en un clic.</p>
+        <button class="smallbtn" data-f data-act="settings" data-autofocus>Volver a Ajustes</button>
+      </div></div>`;
+  },
+
+  install() {
+    return `<div class="screen settings">
+      <img class="logo abs" src="assets/brand/logo.png" alt="BRHAMA BULL" style="left:60px;top:40px;height:110px">
+      <h1 class="t set-h">INSTALAR APP</h1>
+      <div class="set-card inst">
+        <p class="set-p"><b>Android (Chrome):</b> abre la app › ⋮ › <b>Instalar app</b> (o <b>Añadir a pantalla de inicio</b>) › Instalar.</p>
+        <p class="set-p"><b>iPhone / iPad (Safari):</b> botón Compartir › <b>Añadir a pantalla de inicio</b> › Añadir.</p>
+        <p class="set-p"><b>TV (Chrome / Android TV):</b> ⋮ › <b>Instalar</b> si aparece; si no, guárdala en favoritos.</p>
+        <p class="set-p">Instalada, abre siempre a pantalla completa y en horizontal, y funciona sin internet.</p>
+        <button class="smallbtn" data-f data-act="settings" data-autofocus>Volver a Ajustes</button>
+      </div></div>`;
+  },
+
   firstSteps() {
     const steps = buildChecklist(fsFacts());
     const done = steps.filter((x) => x.status === 'ok').length;
@@ -703,6 +752,10 @@ function render() {
   stage.innerHTML = screens[S.screen]();
   stage.appendChild(musicRoot); // root-mounted: survives every screen change
   mountAnimators(stage);
+  armVideoFallback();
+  if (S.screen === 'session' && S.sess) { const nx = S.items[currentStep(S.sess).itemIndex + 1]; preloadNext(nx ? [{ id: nx.exerciseId, who: S.profile?.id }] : []); }
+  else if (S.screen === 'pairSession' && S.pair) { const nx = S.pairs[P.cur(S.pair).pair + 1]; preloadNext(nx ? [{ id: nx.a.exerciseId, who: 'memo' }, { id: nx.b.exerciseId, who: 'jahziel' }] : []); }
+  else preloadNext([]);
   musicRoot.dataset.screen = S.screen;
   const el = stage.querySelector('[data-autofocus]') ?? focusables(stage)[0];
   el?.focus({ preventScroll: true });
@@ -933,6 +986,9 @@ const actions = {
   settings() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
   prepOff() { prepOffline(); },
   settingsBack() { S.screen = 'select'; render(); },
+  openTv() { S.screen = 'openTv'; render(); },
+  install() { S.screen = 'install'; render(); },
+  camSecs(d) { localStorage.setItem(CAM_KEY, String(normalizeCamSecs(d.k))); render(); },
   firstSteps() { S.screen = 'firstSteps'; render(); void fsCheck(); },
   fsRecheck() { void fsCheck(); },
   fsBack() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
@@ -942,23 +998,7 @@ const actions = {
   accLink() { account.sendLink(stage.querySelector('#acc-email')?.value ?? ''); },
   accSync() { account.syncNow(); },
   accOut() { account.signOut(); },
-  home() { closeCast(); actions.switch(); },
-  cast() { openCast(); },
-  castClose() { closeCast(); },
-  async castFind() {
-    const el = () => stage.querySelector('#cast-avail');
-    const ok = await startMirror(stage, (st) => { const e = el(); if (!e) return;
-      if (st === 'on') e.textContent = 'Duplicando en la TV ✓ (la música sigue sonando en el celular).';
-      else if (st === 'off') e.textContent = 'Se cortó la conexión con la TV.';
-      else if (st === 'none') e.textContent = 'No encontré ninguna TV en esta Wi-Fi.';
-      else if (st === 'error') e.textContent = 'No se pudo conectar con la TV. Inténtalo otra vez.'; });
-    if (!ok && mirrorState() !== 'on') toast('Si tu TV no aparece, usa el duplicado del sistema');
-  },
-  async castFull() {
-    try { await document.documentElement.requestFullscreen?.(); } catch { /* not allowed */ }
-    try { await screen.orientation?.lock?.('landscape'); } catch { /* iOS / desktop: rotate by hand */ }
-    closeCast();
-  },
+  home() { actions.switch(); },
   switch() { S.over = null; S.overKey = null; S.profile = null; S.screen = 'select'; render(); },
   plan() { S.screen = S.today.day.kind !== 'training' && !S.over ? 'restPlan' : 'plan'; render(); },
   start() { startSession(); },
@@ -991,39 +1031,10 @@ stage.addEventListener('click', (e) => {
   if (el) actions[el.dataset.act]?.(el.dataset);
 });
 
-function openCast() {
-  closeCast();
-  const ov = document.createElement('div');
-  ov.id = 'cast-ov'; ov.className = 'cast-ov';
-  ov.innerHTML = `<div class="cast-card" role="dialog" aria-label="Proyectar en la TV">
-    <h2>PROYECTAR EN LA TV</h2>
-    <p><b>1.</b> Conecta la TV y el celular a la <b>misma Wi-Fi</b> y gira el celular en horizontal.</p>
-    <button class="bigbtn" data-f data-autofocus data-act="castFind">${mirrorState() === 'on' ? 'TV CONECTADA ✓ · CAMBIAR' : 'BUSCAR TV EN MI WI-FI'}</button>
-    <p class="cast-note" id="cast-avail">Buscando TV en tu Wi-Fi…</p>
-    <div class="cast-note" id="cast-hints"></div>
-    <p><b>Si tu TV no aparece</b> (Samsung, LG sin Chromecast):</p>
-    <p><b>Android:</b> desliza el panel de arriba y pulsa <b>Transmitir</b>, <b>Smart View</b> o <b>Duplicar pantalla</b>. Elige tu TV.</p>
-    <p><b>iPhone:</b> abre el Centro de control, pulsa <b>Duplicar pantalla</b> y elige tu TV o Apple TV.</p>
-    <p class="cast-note">La web no puede encender la TV por sí sola: el duplicado lo activa el sistema del celular.</p>
-    <div class="cast-btns">
-      <button class="smallbtn" data-f data-act="castFull">PANTALLA COMPLETA</button>
-      <button class="smallbtn" data-f data-act="castClose">CERRAR</button>
-    </div></div>`;
-  stage.appendChild(ov);
-  ov.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
-  watchAvailability((t, a) => {
-    const el = stage.querySelector('#cast-avail'); if (el) el.textContent = t;
-    const hs = stage.querySelector('#cast-hints');
-    if (hs) hs.innerHTML = castHints({ supported: !!window.PresentationRequest, online: navigator.onLine, connType: navigator.connection?.type,
-      chrome: /Chrome\//.test(navigator.userAgent) && !/EdgA|OPR|SamsungBrowser/.test(navigator.userAgent), avail: a ?? 'none' }).map((x) => `<p class="cast-note">• ${esc(x)}</p>`).join('');
-  });
-}
-function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
-
 function back() {
-  if (stage.querySelector('#cast-ov')) { closeCast(); return; }
   if (stage.querySelector('#g-ov')) { closeGNotice(); return; }
-  if (S.screen === 'firstSteps') actions.fsBack();
+  if (S.screen === 'openTv' || S.screen === 'install') actions.settings();
+  else if (S.screen === 'firstSteps') actions.fsBack();
   else if (S.screen === 'settings') actions.settingsBack();
   else if (S.screen === 'progress') actions.progBack();
   else if (S.screen === 'measure') actions.measBack();
@@ -1073,23 +1084,15 @@ window.addEventListener('keydown', (e) => {
   if (isBack(e)) { back(); e.preventDefault(); }
 });
 
-const PORTRAIT_SCREENS = new Set(['select', 'home', 'restPlan', 'plan', 'session', 'done', 'pairHome', 'pairRest', 'chooseRoutine', 'pairChoose', 'result']);
+/** Always 16:9 landscape: the 1920×1080 stage is scaled to fit whatever screen it runs on (SPEC §16.15). */
 function fit() {
-  const pt = innerWidth < 768 && innerHeight > innerWidth && PORTRAIT_SCREENS.has(S.screen);
-  stage.classList.toggle('pt', pt);
-  if (pt) {
-    const s = innerWidth / 1080;
-    stage.style.width = '1080px'; stage.style.height = `${Math.ceil(innerHeight / s)}px`;
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-    return;
-  }
-  stage.style.width = ''; stage.style.height = '';
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
 }
 addEventListener('resize', fit);
 fit();
-mountMusicPlayer(musicRoot, { onHome: () => actions.home(), onCast: () => actions.cast() });
+initFullscreen();
+mountMusicPlayer(musicRoot, { onHome: () => actions.home() });
 void account.init();
 fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); openFromHash(); });
 render();

@@ -46,3 +46,13 @@ describe('pose (ciclo 1→2→3→2→1)', () => {
     near(pose(Infinity).weights, [1, 0, 0]);
   });
 });
+
+import { seqIndex } from './cycle';
+describe('seqIndex (flipbook de N cuadros)', () => {
+  it('ida y vuelta 0→N-1→0', () => {
+    const n = 6; const seq = [0, 0.1, 0.25, 0.5, 0.75, 0.9].map((p) => seqIndex(p, n));
+    expect(seq[0]).toBe(0); expect(seq[3]).toBe(n - 1); expect(Math.max(...seq)).toBe(n - 1);
+    expect(seqIndex(0.25, n)).toBe(seqIndex(0.75, n));
+  });
+  it('N<2 → 0', () => { expect(seqIndex(0.5, 1)).toBe(0); });
+});

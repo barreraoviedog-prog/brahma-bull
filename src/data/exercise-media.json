@@ -14,7 +14,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/push-up.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/push-up.mp4",
+  "thumb": "exercises/thumb/flexiones.jpg",
+  "webp": "exercises/webp/flexiones.webp",
+  "webpFrames": 53,
+  "gender": "male"
  },
  "puente-gluteo": {
   "source": "namnq/workout-free-videos",
@@ -31,7 +35,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-glute-bridge.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-glute-bridge.mp4",
+  "thumb": "exercises/thumb/puente-gluteo.jpg",
+  "webp": "exercises/webp/puente-gluteo.webp",
+  "webpFrames": 52,
+  "gender": "male"
  },
  "sentadilla-salto": {
   "source": "namnq/workout-free-videos",
@@ -48,7 +56,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-jump-squat.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-jump-squat.mp4",
+  "thumb": "exercises/thumb/sentadilla-salto.jpg",
+  "webp": "exercises/webp/sentadilla-salto.webp",
+  "webpFrames": 35,
+  "gender": "male"
  },
  "press-banca-suelo": {
   "source": "wger",
@@ -64,7 +76,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4",
+  "thumb": "exercises/thumb/press-banca-suelo.jpg",
+  "webp": "exercises/webp/press-banca-suelo.webp",
+  "webpFrames": 80,
+  "gender": "male"
  },
  "aperturas-suelo": {
   "source": "wger",
@@ -80,7 +96,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4"
+  "videoUrl": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",
+  "thumb": "exercises/thumb/aperturas-suelo.jpg",
+  "webp": "exercises/webp/aperturas-suelo.webp",
+  "webpFrames": 80,
+  "gender": "male"
  },
  "remo-mancuerna": {
   "source": "wger",
@@ -96,7 +116,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",
+  "thumb": "exercises/thumb/remo-mancuerna.jpg",
+  "webp": "exercises/webp/remo-mancuerna.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "remo-inclinado-dos-manos": {
   "source": "wger",
@@ -112,7 +136,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/2669/812acc12-bc73-4fed-b00f-732c43dcf369.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/2669/812acc12-bc73-4fed-b00f-732c43dcf369.mp4",
+  "thumb": "exercises/thumb/remo-inclinado-dos-manos.jpg",
+  "webp": "exercises/webp/remo-inclinado-dos-manos.webp",
+  "webpFrames": 80,
+  "gender": "male"
  },
  "remo-inclinado-barra": {
   "source": "wger",
@@ -128,7 +156,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/83/3719fa1a-33f3-44f8-a521-44f26731f7cf.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/83/3719fa1a-33f3-44f8-a521-44f26731f7cf.mp4",
+  "thumb": "exercises/thumb/remo-inclinado-barra.jpg",
+  "webp": "exercises/webp/remo-inclinado-barra.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "pullover-suelo": {
   "source": "wger",
@@ -144,7 +176,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/161/3d9b72f6-22da-49f1-93eb-3d09ba7070e4.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/161/3d9b72f6-22da-49f1-93eb-3d09ba7070e4.mp4",
+  "thumb": "exercises/thumb/pullover-suelo.jpg",
+  "webp": "exercises/webp/pullover-suelo.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "press-hombro-sentado": {
   "source": "wger",
@@ -160,7 +196,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",
+  "thumb": "exercises/thumb/press-hombro-sentado.jpg",
+  "webp": "exercises/webp/press-hombro-sentado.webp",
+  "webpFrames": 129,
+  "gender": "male"
  },
  "press-hombro-de-pie": {
   "source": "wger",
@@ -176,7 +216,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",
+  "thumb": "exercises/thumb/press-hombro-de-pie.jpg",
+  "webp": "exercises/webp/press-hombro-de-pie.webp",
+  "webpFrames": 129,
+  "gender": "male"
  },
  "elevaciones-laterales": {
   "source": "wger",
@@ -192,7 +236,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",
+  "thumb": "exercises/thumb/elevaciones-laterales.jpg",
+  "webp": "exercises/webp/elevaciones-laterales.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "curl-biceps": {
   "source": "wger",
@@ -208,7 +256,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/92/4b2bd6aa-6104-48c1-a7db-4a333dc2aff0.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/92/4b2bd6aa-6104-48c1-a7db-4a333dc2aff0.mp4",
+  "thumb": "exercises/thumb/curl-biceps.jpg",
+  "webp": "exercises/webp/curl-biceps.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "curl-martillo": {
   "source": "wger",
@@ -224,7 +276,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",
+  "thumb": "exercises/thumb/curl-martillo.jpg",
+  "webp": "exercises/webp/curl-martillo.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "extension-triceps": {
   "source": "wger",
@@ -240,7 +296,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4"
+  "videoUrl": "https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4",
+  "thumb": "exercises/thumb/extension-triceps.jpg",
+  "webp": "exercises/webp/extension-triceps.webp",
+  "webpFrames": 80,
+  "gender": "male"
  },
  "sentadilla-goblet": {
   "source": "namnq/workout-free-videos",
@@ -257,7 +317,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dumbbell-goblet-squat.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dumbbell-goblet-squat.mp4",
+  "thumb": "exercises/thumb/sentadilla-goblet.jpg",
+  "webp": "exercises/webp/sentadilla-goblet.webp",
+  "webpFrames": 33,
+  "gender": "male"
  },
  "peso-muerto-rumano": {
   "source": "wger",
@@ -273,7 +337,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+  "thumb": "exercises/thumb/peso-muerto-rumano.jpg",
+  "webp": "exercises/webp/peso-muerto-rumano.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "hip-thrust": {
   "source": "wger",
@@ -289,7 +357,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",
+  "thumb": "exercises/thumb/hip-thrust.jpg",
+  "webp": "exercises/webp/hip-thrust.webp",
+  "webpFrames": 80,
+  "gender": "male"
  },
  "zancada-atras": {
   "source": "wger",
@@ -305,7 +377,11 @@
   "author": "Goulart",
   "license": "CC-BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "videoUrl": "https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4"
+  "videoUrl": "https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4",
+  "thumb": "exercises/thumb/zancada-atras.jpg",
+  "webp": "exercises/webp/zancada-atras.webp",
+  "webpFrames": 160,
+  "gender": "male"
  },
  "patada-gluteo": {
   "source": "namnq/workout-free-videos",
@@ -322,7 +398,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/glute-kick-back.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/glute-kick-back.mp4",
+  "thumb": "exercises/thumb/patada-gluteo.jpg",
+  "webp": "exercises/webp/patada-gluteo.webp",
+  "webpFrames": 36,
+  "gender": "male"
  },
  "dead-bug": {
   "source": "namnq/workout-free-videos",
@@ -339,7 +419,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dead-bug.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dead-bug.mp4",
+  "thumb": "exercises/thumb/dead-bug.jpg",
+  "webp": "exercises/webp/dead-bug.webp",
+  "webpFrames": 37,
+  "gender": "male"
  },
  "rotacion-toracica": {
   "source": "namnq/workout-free-videos",
@@ -356,7 +440,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/quadruped-extension-rotation.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/quadruped-extension-rotation.mp4",
+  "thumb": "exercises/thumb/rotacion-toracica.jpg",
+  "webp": "exercises/webp/rotacion-toracica.webp",
+  "webpFrames": 36,
+  "gender": "male"
  },
  "sentadilla-profunda": {
   "video": "exercises/vid/sentadilla-profunda.mp4",
@@ -367,7 +455,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/deep-squat-prying.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/deep-squat-prying.mp4",
+  "thumb": "exercises/thumb/sentadilla-profunda.jpg",
+  "webp": "exercises/webp/sentadilla-profunda.webp",
+  "webpFrames": 64,
+  "gender": "male"
  },
  "zancada-lateral-alcance": {
   "video": "exercises/vid/zancada-lateral-alcance.mp4",
@@ -378,7 +470,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/alternating-lateral-lunge-with-overhead-reach.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/alternating-lateral-lunge-with-overhead-reach.mp4",
+  "thumb": "exercises/thumb/zancada-lateral-alcance.jpg",
+  "webp": "exercises/webp/zancada-lateral-alcance.webp",
+  "webpFrames": 64,
+  "gender": "male"
  },
  "zancada-cruzada": {
   "video": "exercises/vid/zancada-cruzada.mp4",
@@ -389,7 +485,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/curtsy-lunge.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/curtsy-lunge.mp4",
+  "thumb": "exercises/thumb/zancada-cruzada.jpg",
+  "webp": "exercises/webp/zancada-cruzada.webp",
+  "webpFrames": 45,
+  "gender": "male"
  },
  "circulos-cadera": {
   "video": "exercises/vid/circulos-cadera.mp4",
@@ -400,7 +500,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/fire-hydrant-circles.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/fire-hydrant-circles.mp4",
+  "thumb": "exercises/thumb/circulos-cadera.jpg",
+  "webp": "exercises/webp/circulos-cadera.webp",
+  "webpFrames": 55,
+  "gender": "male"
  },
  "abdominales": {
   "video": "exercises/vid/abdominales.mp4",
@@ -411,7 +515,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/sit-up.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/sit-up.mp4",
+  "thumb": "exercises/thumb/abdominales.jpg",
+  "webp": "exercises/webp/abdominales.webp",
+  "webpFrames": 40,
+  "gender": "male"
  },
  "elevacion-piernas-suelo": {
   "video": "exercises/vid/elevacion-piernas-suelo.mp4",
@@ -422,7 +530,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/lying-floor-leg-raise.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/lying-floor-leg-raise.mp4",
+  "thumb": "exercises/thumb/elevacion-piernas-suelo.jpg",
+  "webp": "exercises/webp/elevacion-piernas-suelo.webp",
+  "webpFrames": 64,
+  "gender": "male"
  },
  "plancha-lateral-cadera": {
   "video": "exercises/vid/plancha-lateral-cadera.mp4",
@@ -433,7 +545,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/side-plank-with-hip-dip.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/side-plank-with-hip-dip.mp4",
+  "thumb": "exercises/thumb/plancha-lateral-cadera.jpg",
+  "webp": "exercises/webp/plancha-lateral-cadera.webp",
+  "webpFrames": 32,
+  "gender": "male"
  },
  "superman": {
   "video": "exercises/vid/superman.mp4",
@@ -444,7 +560,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/superman.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/superman.mp4",
+  "thumb": "exercises/thumb/superman.jpg",
+  "webp": "exercises/webp/superman.webp",
+  "webpFrames": 64,
+  "gender": "male"
  },
  "cruce-cadera-90-90": {
   "video": "exercises/vid/cruce-cadera-90-90.mp4",
@@ -455,7 +575,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/90-90-hip-crossover.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/90-90-hip-crossover.mp4",
+  "thumb": "exercises/thumb/cruce-cadera-90-90.jpg",
+  "webp": "exercises/webp/cruce-cadera-90-90.webp",
+  "webpFrames": 36,
+  "gender": "male"
  },
  "balanceo-rana": {
   "video": "exercises/vid/balanceo-rana.mp4",
@@ -466,7 +590,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/rocking-frog-stretch.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/rocking-frog-stretch.mp4",
+  "thumb": "exercises/thumb/balanceo-rana.jpg",
+  "webp": "exercises/webp/balanceo-rana.webp",
+  "webpFrames": 52,
+  "gender": "male"
  },
  "caminata-cuna": {
   "video": "exercises/vid/caminata-cuna.mp4",
@@ -477,7 +605,11 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/cradle-walk-to-forward-lunge.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/cradle-walk-to-forward-lunge.mp4",
+  "thumb": "exercises/thumb/caminata-cuna.jpg",
+  "webp": "exercises/webp/caminata-cuna.webp",
+  "webpFrames": 87,
+  "gender": "male"
  },
  "movilidad-cadera-rodillas": {
   "video": "exercises/vid/movilidad-cadera-rodillas.mp4",
@@ -488,6 +620,10 @@
   "author": "namnq",
   "license": "CC0 1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/kneeling-posterior-hip-capsule-mobilization.mp4"
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/kneeling-posterior-hip-capsule-mobilization.mp4",
+  "thumb": "exercises/thumb/movilidad-cadera-rodillas.jpg",
+  "webp": "exercises/webp/movilidad-cadera-rodillas.webp",
+  "webpFrames": 52,
+  "gender": "male"
  }
 }
