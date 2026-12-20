@@ -15,6 +15,7 @@ import { todayPlan } from '../src/store/service';
 import { createAccount } from '../src/cloud/account';
 import { measurePhoto } from '../src/analysis/client';
 import { makeProgress } from './progress.js';
+import { browserHeavy, missingHeavy, prepareHeavy } from '../src/pwa/heavy';
 import { readCloudConfig } from '../src/cloud/config';
 import { todayISO } from '../src/engine/calendar';
 import { coupleDay } from '../src/engine/couple';
@@ -92,6 +93,24 @@ function planModel() {
   });
   const total = steps.reduce((a, s) => a + (s.kind === 'work' ? s.targetMs : s.durationMs), 0);
   return { steps, items, per, total };
+}
+
+/* ---------- medición sin internet (Ajustes) ---------- */
+S.off = { busy: false, text: '' };
+const setOff = (t) => { S.off.text = t; const el = stage.querySelector('#off-status'); if (el) el.textContent = t; };
+async function refreshOff() {
+  try { const { manifest, deps } = await browserHeavy(); const miss = await missingHeavy(manifest, deps);
+    setOff(miss.length ? 'Aún no está en este dispositivo.' : 'Lista: puedes medir sin internet ✓'); }
+  catch { setOff('Disponible en la app instalada (versión publicada).'); }
+}
+async function prepOffline() {
+  if (S.off.busy) return; S.off.busy = true;
+  try {
+    const { manifest, deps } = await browserHeavy();
+    const r = await prepareHeavy(manifest, deps, (p) => setOff(`Descargando… ${(p.doneBytes / 1048576).toFixed(0)} de ${(p.totalBytes / 1048576).toFixed(0)} MB`));
+    setOff(r.ok ? 'Lista: puedes medir sin internet ✓' : 'No se pudo descargar. Revisa tu conexión y reintenta.');
+  } catch { setOff('Disponible en la app instalada (versión publicada).'); }
+  finally { S.off.busy = false; }
 }
 
 /* ---------- music sync (Ajustes) ---------- */
@@ -209,6 +228,10 @@ const screens = {
             <input id="acc-email" class="limit acc-in" data-f type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl">
             <button class="bigbtn primary t sm" data-f data-act="accLink" ${A.busy ? 'disabled' : ''}>ENVIAR ENLACE</button>`}
         <p id="acc-status" class="set-status acc-status">${esc(A.text)}</p>
+        <h2 class="t acc-h off-h">MEDICIÓN SIN INTERNET</h2>
+        <p class="set-p off-p">Baja el modelo de medición (~23 MB) para medir sin conexión.</p>
+        <button class="smallbtn" data-f data-act="prepOff">Preparar</button>
+        <p id="off-status" class="set-status acc-status">${esc(S.off.text)}</p>
       </div></div>`;
   },
 
@@ -689,7 +712,8 @@ const actions = {
   restInfo() { toast('Hoy toca descanso total. Mañana sigue el plan 💪'); },
   editProfile() { startOnb(S.profile.id); },
   ...onbActions(),
-  settings() { S.screen = 'settings'; render(); refreshLib(); },
+  settings() { S.screen = 'settings'; render(); refreshLib(); refreshOff(); },
+  prepOff() { prepOffline(); },
   settingsBack() { S.screen = 'select'; render(); },
   sync() { runSync(); },
   accLink() { account.sendLink(stage.querySelector('#acc-email')?.value ?? ''); },

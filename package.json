@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/frames.mjs && vite --host",
-    "build": "node scripts/frames.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/frames.mjs && tsc --noEmit && vite build && node scripts/build-sw.mjs",
     "preview": "vite preview --host",
     "test": "vitest run && node --test tests/pair.test.mjs tests/session.test.mjs",
     "frames": "node scripts/frames.mjs"
