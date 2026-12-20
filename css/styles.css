@@ -438,3 +438,5 @@ body.receiver { cursor: none; overflow: hidden; background: #000; } .rc-wait { p
 .vis-list { width: 70vw; } .vis-r { display: grid; grid-template-columns: 14vw 20vw 8vw 14vw auto; align-items: center; gap: 1.5vmin; font-size: 3vmin; border-bottom: 2px solid #333; padding: .8vmin 0; text-align: left; } .vis-r b { font-size: 5vmin; color: var(--num); }
 #vis-root [data-f]:focus-visible, #vis-root [data-f]:focus { outline: .8vmin solid #fff; outline-offset: .6vmin; }
 .home-right .bigbtn { height: 150px; font-size: 76px; } .home-right .bigbtn.sm { font-size: 58px; }
+.back-btn { position: fixed; right: 50px; bottom: 36px; z-index: 5; font-size: 40px; padding: 14px 34px; border-radius: 26px; border: 3px solid rgba(255,255,255,.75); background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+.back-btn:active { background: var(--btn); color: var(--btn-ink); }
