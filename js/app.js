@@ -722,6 +722,14 @@ const actions = {
   accLink() { account.sendLink(stage.querySelector('#acc-email')?.value ?? ''); },
   accSync() { account.syncNow(); },
   accOut() { account.signOut(); },
+  home() { closeCast(); actions.switch(); },
+  cast() { openCast(); },
+  castClose() { closeCast(); },
+  async castFull() {
+    try { await document.documentElement.requestFullscreen?.(); } catch { /* not allowed */ }
+    try { await screen.orientation?.lock?.('landscape'); } catch { /* iOS / desktop: rotate by hand */ }
+    closeCast();
+  },
   switch() { S.profile = null; S.screen = 'select'; render(); },
   plan() { S.screen = 'plan'; render(); },
   start() { startSession(); },
@@ -754,7 +762,27 @@ stage.addEventListener('click', (e) => {
   if (el) actions[el.dataset.act]?.(el.dataset);
 });
 
+function openCast() {
+  closeCast();
+  const ov = document.createElement('div');
+  ov.id = 'cast-ov'; ov.className = 'cast-ov';
+  ov.innerHTML = `<div class="cast-card" role="dialog" aria-label="Proyectar en la TV">
+    <h2>PROYECTAR EN LA TV</h2>
+    <p><b>1.</b> Gira el celular en horizontal.</p>
+    <p><b>Android:</b> desliza el panel de arriba y pulsa <b>Transmitir</b>, <b>Smart View</b> o <b>Duplicar pantalla</b>. Elige tu TV.</p>
+    <p><b>iPhone:</b> abre el Centro de control, pulsa <b>Duplicar pantalla</b> y elige tu TV o Apple TV.</p>
+    <p class="cast-note">La web no puede encender la TV por sí sola: el duplicado lo activa el sistema del celular.</p>
+    <div class="cast-btns">
+      <button class="bigbtn" data-f data-autofocus data-act="castFull">PANTALLA COMPLETA</button>
+      <button class="smallbtn" data-f data-act="castClose">CERRAR</button>
+    </div></div>`;
+  stage.appendChild(ov);
+  ov.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
+}
+function closeCast() { stage.querySelector('#cast-ov')?.remove(); }
+
 function back() {
+  if (stage.querySelector('#cast-ov')) { closeCast(); return; }
   if (S.screen === 'settings') actions.settingsBack();
   else if (S.screen === 'progress') actions.progBack();
   else if (S.screen === 'measure') actions.measBack();
@@ -809,7 +837,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
-mountMusicPlayer(musicRoot);
+mountMusicPlayer(musicRoot, { onHome: () => actions.home(), onCast: () => actions.cast() });
 void account.init();
 fetch('assets/ex/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { FRAMES = m; render(); openFromHash(); });
 render();

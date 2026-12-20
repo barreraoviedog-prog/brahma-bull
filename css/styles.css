@@ -219,9 +219,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* completed */
 .pd-title { position: absolute; left: 0; right: 0; top: 24px; text-align: center; font-size: 150px; }
 .pd-title span { color: #FFD400; } .pd-title b { color: #FF4FA3; font-weight: inherit; }
-.pd-half { position: absolute; top: 200px; width: 900px; }
+.pd-half { position: absolute; top: 200px; width: 820px; }
 .pd-half.h0 { left: 40px; } .pd-half.h1 { left: 980px; }
-.pd-half img { width: 900px; height: 500px; object-fit: cover; object-position: 50% 28%; border-radius: 36px; border: 5px solid var(--card-line); }
+.pd-half img { width: 820px; height: 500px; object-fit: cover; object-position: 50% 28%; border-radius: 36px; border: 5px solid var(--card-line); }
 .pd-half .nm { position: absolute; left: 24px; top: 440px; font-size: 80px; text-shadow: 0 0 20px #000; }
 .pd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
 .pd-stats .stat { height: 150px; padding-top: 12px; } .pd-stats .stat .k { font-size: 40px; } .pd-stats .stat .v { font-size: 66px; margin-top: 2px; }
@@ -230,7 +230,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---- Music player (root-mounted; top-bar pill in profile colours) ---- */
 .mini-slot { margin-left: auto; width: 540px; height: 92px; }
-#music-root { position: absolute; right: 50px; top: 49px; width: 640px; height: 92px; z-index: 20; }
+#music-root { position: absolute; right: 50px; top: 49px; width: 820px; height: 92px; z-index: 20; }
 #music-root[data-screen="select"], #music-root[data-screen="home"], #music-root[data-screen="plan"], #music-root[data-screen="done"],
 #music-root[data-screen="pairHome"], #music-root[data-screen="pairPlan"], #music-root[data-screen="pairDone"], #music-root[data-screen="settings"] { top: auto; bottom: 36px; right: 50px; }
 #music-root[data-screen="select"] { right: auto; left: 50%; transform: translateX(-50%); }
@@ -294,7 +294,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .prog-h { position: absolute; left: 80px; top: 50px; font-size: 84px; color: var(--hdr); }
 .prog-p { position: absolute; left: 80px; top: 170px; width: 1500px; font-size: 38px; color: #ddd; } .prog-p b { color: var(--num); }
 .prog-btns { position: absolute; left: 80px; top: 330px; display: flex; flex-direction: column; gap: 34px; align-items: flex-start; }
-.prog-btns .bigbtn { width: 900px; justify-content: center; }
+.prog-btns .bigbtn { width: 820px; justify-content: center; }
 .prog-btns .bigbtn[disabled] { opacity: .4; }
 .pp-cols { position: absolute; left: 80px; top: 280px; display: flex; gap: 120px; } .pp-col { width: 780px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; } .pp-col h2 { font-size: 80px; color: var(--hdr); } .pp-col p { font-size: 34px; color: #ddd; }
 .pgs .pp-cols + .prog-btns { top: 760px; }
@@ -340,3 +340,28 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :root { --memo-num: #FFD400; --jahziel-num: #FF4FA3; }
 .who-m { color: var(--memo-num); } .who-j { color: var(--jahziel-num); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ---- Player bar v2: icon buttons (home, cast, transport, volume) ---- */
+.mp { gap: 8px; padding: 8px 14px 8px 10px; }
+.mp-b { width: 64px; height: 64px; border-color: var(--edge-a); color: var(--num); }
+.mp-b svg { width: 30px; height: 30px; }
+.mp-b.main { width: 72px; height: 72px; } .mp-b.main svg { width: 34px; height: 34px; }
+.mp-b:not(.main):not(.sh):not(.tool):not(.vol) { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+.mp-b.tool { border-color: #888; color: #fff; }
+.mp-b.vol { border-color: #777; color: #ddd; }
+.mp-ico { display: none; }
+.mp-txt { margin: 0 4px; }
+#music-root[data-screen="select"] .mp-b.home, #music-root[data-screen="session"] .mp-b.home, #music-root[data-screen="pairSession"] .mp-b.home { display: none; }
+#music-root[data-screen="select"] { width: 820px; }
+#music-root[data-screen="session"], #music-root[data-screen="pairSession"] { width: 700px; }
+#music-root[data-screen="session"] .mp-b.vol, #music-root[data-screen="pairSession"] .mp-b.vol,
+#music-root[data-screen="session"] .mp-ico, #music-root[data-screen="pairSession"] .mp-ico,
+#music-root[data-screen="session"] .mp-b.sh, #music-root[data-screen="pairSession"] .mp-b.sh { display: none; }
+#music-root.empty .mp-b.tool { opacity: 1; pointer-events: auto; }
+.cast-ov { position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,.82); display: grid; place-items: center; }
+.cast-card { width: 1300px; padding: 50px 60px; border: 4px solid var(--edge-a, #888); border-radius: 36px; background: #0B0B0B; display: flex; flex-direction: column; gap: 22px; }
+.cast-card h2 { font-size: 78px; color: var(--hdr, #fff); }
+.cast-card p { font-size: 38px; line-height: 1.25; color: #eee; } .cast-card p b { color: var(--num, #fff); }
+.cast-note { font-size: 30px !important; color: #aaa !important; }
+.cast-btns { display: flex; gap: 30px; align-items: center; margin-top: 10px; }
+.cast-btns .bigbtn { width: 640px; height: 120px; font-size: 52px; justify-content: center; }

@@ -18,6 +18,8 @@ export interface PlayerSnapshot { mode: Mode | null; track: Track | null; playin
 export interface PlayerEngine {
   start(mode: Mode): Promise<void>;
   play(): void; pause(): void; next(): void; prev(): void;
+  /** If the browser blocked autoplay (no user gesture yet), start again — call it from the next tap. */
+  resumeIfBlocked(): void;
   toggleShuffle(): void; setVolume(v: number): void; seek(sec: number): void;
   duck(on: boolean): void;
   save(): void;
@@ -114,6 +116,7 @@ export function createEngine(d: EngineDeps): PlayerEngine {
     },
     play() { if (cur) { cur.play(); wantPlaying = true; emit(); } },
     pause() { if (cur) { cur.pause(); wantPlaying = false; persist(); emit(); } },
+    resumeIfBlocked() { if (cur && wantPlaying && !cur.playing()) { cur.play(); emit(); } },
     next() { if (queue.length) void playIndex(nextIdx(queue, index), 0, true); },
     prev() { if (queue.length) void playIndex(prevIdx(queue, index, cur ? Number(cur.seek()) || 0 : 0), 0, true); },
     toggleShuffle() {

@@ -56,6 +56,20 @@ describe('engine', () => {
     expect(sounds[1].fades[0]).toEqual([0, 1, CROSSFADE_MS]);
     expect(e.snapshot().track?.id).toBe('m1');
   });
+  it('resumeIfBlocked reintenta si el navegador bloqueó el autoplay', async () => {
+    const e = createEngine(deps());
+    await e.start('memo');
+    sounds[0].isPlaying = false; // el navegador rechazó play() fuera de un gesto
+    e.resumeIfBlocked();
+    expect(sounds[0].isPlaying).toBe(true);
+  });
+  it('resumeIfBlocked respeta una pausa hecha por el usuario', async () => {
+    const e = createEngine(deps());
+    await e.start('memo');
+    e.pause();
+    e.resumeIfBlocked();
+    expect(sounds[0].isPlaying).toBe(false);
+  });
   it('duck(true) baja a 30 % y duck(false) restablece', async () => {
     const e = createEngine(deps());
     await e.start('memo');
