@@ -1,0 +1,38 @@
+export type ProfileId = 'memo' | 'jahziel';
+export type Group = 'pecho' | 'espalda' | 'hombros' | 'biceps' | 'triceps' | 'piernas' | 'gluteos' | 'core' | 'cuerpo';
+export type Equip = 'mancuernas' | 'barra' | 'colchoneta';
+export type Tipo = 'calentamiento' | 'fuerza' | 'hiit' | 'movilidad';
+export type Level = 'principiante' | 'intermedio';
+
+export interface Exercise {
+  id: string; nombre: string; corto?: string;
+  musculos: Group[]; tipo: Tipo; equipo: Equip[];
+  requiereBanco: boolean;        // needs a bench or sturdy chair
+  nivel: Level;                  // minimum level
+  tempo_s: number;
+  espacioPareja: boolean;        // fits 1.5 × 1.5 m per person (SPEC §10.3)
+  perfiles: ProfileId[];
+  variantes?: { sinBanco?: string; pareja?: string };
+}
+
+export interface Equipment {
+  dumbbells: { kg: number; pairs: number; adjustable: boolean }[];
+  barbell?: { barKg: number; plates: { kg: number; count: number }[] } | null;
+  mat: boolean; bench: boolean; chair: boolean;
+  space: [number, number];
+}
+
+export interface Item { exerciseId: string; sets: number; reps?: number; workSec?: number; restSec: number; load?: string; loadKg?: number }
+export interface Block { key: 'calentamiento' | 'fuerza' | 'hiit' | 'movilidad'; label: string; items: Item[] }
+export interface DayPlan { key: string; focus: string; kind: 'training' | 'active-rest' | 'rest'; blocks: Block[]; notes?: string[] }
+
+export interface ProfileData {
+  id: ProfileId; goal: string; emphasis: Partial<Record<Group, number>>;
+  level: Level; heightCm?: number; limitations?: string; equipment: Equipment; onboardedAt: string;
+}
+export interface Week { n: number; deload: boolean; days: Record<string, DayPlan> }
+export interface Program { profile: ProfileId; startDate: string; weeks: Week[] }
+export interface SessionLog {
+  date: string; profile: ProfileId; day: string; week: number; completed: boolean; mode: 'solo' | 'pareja';
+  sets: { exerciseId: string; planned: number; done: number; reps?: number; loadKg?: number }[];
+}
