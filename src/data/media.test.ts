@@ -20,7 +20,7 @@ describe('animaciones', () => {
   it('rutinas de MEMO, JAHZIEL y PAREJA usan ejercicios del catálogo', () => { expect(used.size).toBeGreaterThan(20); for (const id of used) expect(EXERCISES[id], id).toBeDefined(); });
   it('todo ejercicio usado tiene frameCount registrado', () => { for (const id of used) expect(typeof media[id]?.frameCount, id).toBe('number'); });
   it('lo que se muestra como video tiene ≥ 6 cuadros, autor y licencia', () => {
-    for (const id of used) { const m = media[id]; if (m?.video) { expect(m.frameCount!, id).toBeGreaterThanOrEqual(MIN_FRAMES); expect(m.author, id).toBeTruthy(); expect(m.license, id).toContain('CC-BY-SA'); } }
+    for (const id of used) { const m = media[id]; if (m?.video) { expect(m.frameCount!, id).toBeGreaterThanOrEqual(MIN_FRAMES); expect(m.author, id).toBeTruthy(); expect(m.license, id).toMatch(/CC-BY-SA|CC0/); } }
   });
   it('informe «ejercicios sin animación» (se mantienen con 2 cuadros por decisión del usuario)', () => {
     const sin = [...used].filter((id) => !(media[id]?.video && media[id].frameCount! >= MIN_FRAMES));

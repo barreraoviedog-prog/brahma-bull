@@ -311,7 +311,7 @@ const screens = {
         <div id="sync-lib" class="set-lib">${esc(libText())}</div>
         <div id="sync-diag" class="set-diag">${diagHtml()}</div>
         <button class="smallbtn" data-f data-act="firstSteps">Primeros pasos (estado de la configuración)</button>
-        <p class="set-credits"><b>Créditos</b> · Animaciones de ejercicios: wger.de, autor Goulart, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC-BY-SA 4.0</a>. Imágenes fijas y datos: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
+        <p class="set-credits"><b>Créditos</b> · Animaciones de ejercicios: namnq/workout-free-videos (CC0) y wger.de, autor Goulart, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC-BY-SA 4.0</a>. Imágenes fijas y datos: free-exercise-db (dominio público). Música: tus carpetas de Drive.</p>
         <button class="smallbtn" data-f data-act="settingsBack">Volver</button>
       </div>
       <div class="acc-card">

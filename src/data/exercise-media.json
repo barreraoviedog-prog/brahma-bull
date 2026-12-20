@@ -20,14 +20,21 @@
   "frameCount": 2
  },
  "flexiones": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Pushups",
   "frames": [
    "exercises/img/flexiones_0.jpg",
    "exercises/img/flexiones_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 160,
+  "video": "exercises/vid/flexiones.mp4",
+  "fps": 24,
+  "sourceSlug": "push-up",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/push-up.mp4"
  },
  "flexiones-rodillas": {
   "source": "free-exercise-db",
@@ -70,14 +77,21 @@
   "frameCount": 2
  },
  "puente-gluteo": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Butt_Lift_Bridge",
   "frames": [
    "exercises/img/puente-gluteo_0.jpg",
    "exercises/img/puente-gluteo_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 156,
+  "video": "exercises/vid/puente-gluteo.mp4",
+  "fps": 24,
+  "sourceSlug": "bodyweight-glute-bridge",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-glute-bridge.mp4"
  },
  "escaladores": {
   "source": "free-exercise-db",
@@ -90,14 +104,21 @@
   "frameCount": 2
  },
  "sentadilla-salto": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Freehand_Jump_Squat",
   "frames": [
    "exercises/img/sentadilla-salto_0.jpg",
    "exercises/img/sentadilla-salto_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 104,
+  "video": "exercises/vid/sentadilla-salto.mp4",
+  "fps": 24,
+  "sourceSlug": "bodyweight-jump-squat",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/bodyweight-jump-squat.mp4"
  },
  "burpee-sin-salto": {
   "source": "free-exercise-db",
@@ -302,14 +323,21 @@
   "videoUrl": "https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4"
  },
  "sentadilla-goblet": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Goblet_Squat",
   "frames": [
    "exercises/img/sentadilla-goblet_0.jpg",
    "exercises/img/sentadilla-goblet_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 100,
+  "video": "exercises/vid/sentadilla-goblet.mp4",
+  "fps": 24,
+  "sourceSlug": "dumbbell-goblet-squat",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dumbbell-goblet-squat.mp4"
  },
  "peso-muerto-rumano": {
   "source": "wger",
@@ -380,14 +408,21 @@
   "videoUrl": "https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4"
  },
  "patada-gluteo": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Glute_Kickback",
   "frames": [
    "exercises/img/patada-gluteo_0.jpg",
    "exercises/img/patada-gluteo_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 108,
+  "video": "exercises/vid/patada-gluteo.mp4",
+  "fps": 24,
+  "sourceSlug": "glute-kick-back",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/glute-kick-back.mp4"
  },
  "abduccion-lateral": {
   "source": "free-exercise-db",
@@ -420,14 +455,21 @@
   "frameCount": 2
  },
  "dead-bug": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Dead_Bug",
   "frames": [
    "exercises/img/dead-bug_0.jpg",
    "exercises/img/dead-bug_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 112,
+  "video": "exercises/vid/dead-bug.mp4",
+  "fps": 24,
+  "sourceSlug": "dead-bug",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/dead-bug.mp4"
  },
  "gato-vaca": {
   "source": "free-exercise-db",
@@ -440,14 +482,21 @@
   "frameCount": 2
  },
  "rotacion-toracica": {
-  "source": "free-exercise-db",
+  "source": "namnq/workout-free-videos",
   "fed": "Dancers_Stretch",
   "frames": [
    "exercises/img/rotacion-toracica_0.jpg",
    "exercises/img/rotacion-toracica_1.jpg"
   ],
   "gif": null,
-  "frameCount": 2
+  "frameCount": 108,
+  "video": "exercises/vid/rotacion-toracica.mp4",
+  "fps": 24,
+  "sourceSlug": "quadruped-extension-rotation",
+  "author": "namnq",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "videoUrl": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/quadruped-extension-rotation.mp4"
  },
  "apertura-cadera": {
   "source": "free-exercise-db",

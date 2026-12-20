@@ -537,3 +537,9 @@ brahma-bull/
 - Cobertura: 15 de 41 ejercicios con video (≥ 6 cuadros). **Decisión del usuario: los 26 restantes se mantienen con 2 cuadros** (no se sacan de las rutinas) y figuran en el informe hasta tener animaciones propias (`public/exercises/{perfil}/{id}_1…_N.png`, solo si hay 6 o más).
 - Reproducción: bucle continuo a tamaño grande; **L** = cámara lenta 0,5×; **P** = pausa en un cuadro; **▲▼** avanzan/retroceden un cuadro mientras está en pausa. Debajo del nombre, 2–3 pistas de técnica (`src/data/cues.ts`).
 - Test `src/data/media.test.ts`: recorre las rutinas de MEMO, JAHZIEL y PAREJA (variantes incluidas); exige `frameCount` registrado, ≥ 6 cuadros + autor + licencia en todo lo que se muestre como video, 2–3 pistas por ejercicio, y reporta los que no llegan a 6.
+
+### 16.10 Segunda fuente de animaciones: namnq/workout-free-videos (v1.3)
+- `npm run namnq` integra videos CC0 (commit fijado, SHA-256 verificado, mp4 sin tocar, 24 fps) para: flexiones, puente de glúteo, sentadilla con salto, sentadilla goblet, patada de glúteo, dead bug y rotación torácica. Con wger: **22 de 40 ejercicios animados**. El detalle (ES/EN, equipo, fuente, licencia, cuadros, fps) está en `docs/ejercicios-animaciones.md` (`npm run media-report`).
+- Auditoría de licencias: Alejor-Dev/ejercicios-dataset («solo educativo, uso comercial prohibido»), Naillel/dataset-ejercicios (© Gym visual) y omercotkd/exercises-gifs («no soy dueño del contenido») NO conceden derechos de redistribución sobre los medios; no se incorporan a un sitio público.
+- Pendientes (18): sin fuente libre exacta; no se reemplazan por ejercicios distintos ni se simulan (sin zoom, sin interpolación). Siguen con 2 cuadros hasta conseguir animaciones con licencia o propias.
+
